@@ -1,3 +1,4 @@
 #!/bin/sh
-# Zdroj appky je ../vinted-checker, tady je jen kopie pro projekty.shotbylaro.eu
-cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vinted-checker/cokoliv.html vinted/
+# Zdroje appek jsou ../vinted-checker a ../kalorie, tady jsou jen kopie pro projekty.shotbylaro.eu
+cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vinted-checker/cokoliv.html vinted/ \
+  && mkdir -p kalorie/supabase && cp ../kalorie/index.html ../kalorie/logika.js kalorie/ && cp ../kalorie/supabase/zdroje.js kalorie/supabase/
