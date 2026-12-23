@@ -86,16 +86,20 @@
   .sit button { position:relative; isolation:isolate; height:54px; border:0; background:none; padding:0 0 14px; font-size:15px; }
   .sit button:disabled { color:var(--dim); cursor:default; }
   .sit b { display:inline-grid; place-items:center; width:34px; height:34px; border:1.5px solid transparent; border-radius:50%; font-weight:inherit; }
-  .sit .o b { border:1.5px dashed var(--odhad); }
   .sit .m { color:#fff; font-weight:600; }
-  .sit .m::before { content:""; position:absolute; z-index:-1; inset:2px 0 16px; background:var(--cervena); }
-  .sit .zac::before { border-top-left-radius:14px; border-bottom-left-radius:14px; }
-  .sit .kon::before { border-top-right-radius:14px; border-bottom-right-radius:14px; }
+  .sit .m::before, .sit .o::before, .sit .f::before { content:""; position:absolute; z-index:-1; inset:2px 0 16px; background:#fdeedd; }
+  .sit .m::before { background:var(--cervena); }
+  .sit .m:not(.kon)::before, .sit .f:not(.kon)::before { right:-1px; } /* zacelí spáry mezi dny */
+  .sit .o::before { background:#fde6ee; border:1.5px dashed var(--odhad); border-width:1.5px 0; }
+  .sit .o.zac::before { border-left-width:1.5px; }
+  .sit .o.kon::before { border-right-width:1.5px; }
+  .sit .zac::before { border-top-left-radius:18px; border-bottom-left-radius:18px; }
+  .sit .kon::before { border-top-right-radius:18px; border-bottom-right-radius:18px; }
   .sit .dnes b { border:1.5px solid currentColor; font-weight:700; }
   .znacky { position:absolute; left:0; right:0; bottom:2px; height:12px; display:flex; justify-content:center; align-items:center; gap:3px; }
-  .znacky svg { width:10px; height:10px; }
+  .znacky svg { width:12px; height:12px; }
   .legenda { display:flex; flex-wrap:wrap; gap:6px 18px; margin:14px 0 0; padding:0; list-style:none; font-size:14px; color:var(--dim); }
-  .legenda svg { width:14px; height:14px; margin-right:6px; vertical-align:-2px; }
+  .legenda svg { width:18px; height:18px; margin-right:6px; vertical-align:-4px; }
 
   h3 { font-size:18px; font-weight:600; margin:32px 0 8px; }
   dl { display:grid; grid-template-columns:1fr auto; gap:8px 16px; margin:0; }
@@ -232,12 +236,12 @@
   </div>
   <div class="sit" id="sit"></div>
   <ul class="legenda">
-    <li><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="5" fill="#c2185b"/></svg>menstruace</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="tecka"><circle cx="7" cy="7" r="3" fill="#b9743a"/></svg>spíš plodné dny</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kosoctverec"><path d="M7 1l6 6-6 6-6-6Z" fill="#b9743a"/></svg>ovulace (odhad)</li>
-    <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#4a1535" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="carka"><path d="M2 7h10" stroke="#4a1535" stroke-width="3" stroke-linecap="round"/></svg>zápis</li>
+    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#c2185b"/></svg>menstruace</li>
+    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x=".75" y="3.75" width="16.5" height="10.5" rx="5.25" fill="#fde6ee" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
+    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#f8d9b8"/></svg>spíš plodné dny</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#e59a3c"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#fff"/></svg>ovulace (odhad)</li>
+    <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#8a56b8" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="tecka"><circle cx="7" cy="7" r="3" fill="#4a1535"/></svg>zápis</li>
   </ul>
   <button type="button" class="btn tichy" id="doKalendare">Přidat do kalendáře</button>
 
@@ -843,13 +847,13 @@ function vykresliKalendar(v) {
   const prvky = ["po", "út", "st", "čt", "pá", "so", "ne"].map(t => { const s = document.createElement("span"); s.textContent = t; return s; });
   for (let i = 0; i < pocet; i++) {
     const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)];
-    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex" && k !== "cas")); // sex má srdíčko, čárku jen zbytek
+    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex" && k !== "cas")); // sex má srdíčko, tečku jen zbytek
     b.type = "button"; c.textContent = i + 1; b.append(c); b.disabled = n > dnes;
     if (!i) b.style.gridColumn = posun + 1;
     const stejny = k => druh(data.obdobi, v, k, dnes) === d; // menstruace přes konec řádku nebo měsíce zůstane rovná
     b.className = [d, d && !stejny(n - 1) && "zac", d && !stejny(n + 1) && "kon", n === dnes && "dnes"].filter(Boolean).join(" ");
     const znacky = document.createElement("span"); znacky.className = "znacky"; b.append(znacky);
-    for (const id of [ovu ? "kosoctverec" : d === "f" && "tecka", z?.sex && "srdce", jiny && "carka"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
+    for (const id of [ovu && "kvet", z?.sex && "srdce", jiny && "tecka"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
     if (n === dnes) b.setAttribute("aria-current", "date");
     b.setAttribute("aria-label", [kratce(n), NAZVY[d], ovu && "asi ovulace", z?.sex && `sex ${z.sex}`, jiny && "je tu zápis"].filter(Boolean).join(", "));
     b.onclick = () => otevri(n);
