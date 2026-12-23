@@ -142,17 +142,20 @@
   .krok h2:focus { outline:none; }
   .krok > svg { display:block; height:clamp(90px, 18dvh, 140px); margin:0 auto 16px; }
   @media (max-height:600px) { .krok > svg { height:64px; margin-bottom:8px; } .krok .jazyky { margin-bottom:10px; } #plocha { gap:6px; } #plocha > svg { height:56px; } #plocha li { padding-top:5px; padding-bottom:5px; } #plocha li + li { margin-top:4px; } }
-  #den { height:92dvh; }
+  #den { height:fit-content; }
+  #den .krok { flex:1 1 auto; padding-bottom:4px; }
+  #den fieldset { margin-top:14px; gap:6px; }
+  #den legend { padding-bottom:6px; font-size:15px; }
   #den .hlava { grid-template-columns:1fr 44px; margin:0 -8px 4px 0; }
   #den .hlava p { margin:0; }
   #denStav:empty { display:none; }
   #den h2:focus { outline:none; }
-  #den .cip span { padding:9px 14px; }
+  #den .cip span { padding:9px 12px; font-size:15px; }
   .dvojice { display:flex; gap:8px; }
   .dvojice .btn { margin:0; padding:10px 4px; min-height:48px; font-size:15px; }
   .ctyri { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
-  #den .ctyri .cip span { padding:10px 2px; font-size:15px; text-align:center; }
-  #dalsiZapis { margin-top:16px; border-top:1px solid var(--ln); }
+  #den .ctyri .cip span { padding:9px 2px; text-align:center; }
+  #dalsiZapis { margin-top:14px; border-top:1px solid var(--ln); border-bottom:0; }
   #dalsiZapis > fieldset:first-of-type { margin-top:0; }
   /* páčka */
   .packa { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:52px; cursor:pointer; }
@@ -432,11 +435,12 @@
     <fieldset id="krvaceni" class="ctyri"><legend>Krvácení</legend></fieldset>
     <fieldset id="bolest" class="ctyri"><legend>Bolest</legend></fieldset>
     <fieldset id="emoce"><legend>Nálada</legend></fieldset>
-    <fieldset id="priznaky"><legend>Tělo</legend></fieldset>
     <fieldset id="sex" data-intimni><legend>Sex</legend></fieldset>
     <label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label>
-    <fieldset id="antikoncepce" data-intimni><legend>Antikoncepce</legend></fieldset>
-    <details id="dalsiZapis"><summary>Ještě něco</summary>
+    <details id="dalsiZapis"><summary>Víc</summary>
+      <fieldset id="emoce2"><legend>Další nálady</legend></fieldset>
+      <fieldset id="priznaky"><legend>Tělo</legend></fieldset>
+      <fieldset id="antikoncepce" data-intimni><legend>Antikoncepce</legend></fieldset>
       <fieldset id="vytok"><legend>Výtok</legend></fieldset>
       <fieldset id="test" data-intimni><legend>Těhotenský test</legend></fieldset>
       <div data-plodne>
@@ -466,14 +470,14 @@
     <button type="button" class="btn tichy" id="uvodPrenos">Mám zápisy z jiné appky</button>
   </section>
   <section class="krok" id="uvodPosledni"><h2 tabindex="-1">Kdy ti naposledy začala menstruace?</h2><p class="note">Stačí přibližně.</p><input type="date" class="cas" id="uDatum" aria-label="První den poslední menstruace"></section>
-  <section class="krok"><h2 tabindex="-1">Kolik dní obvykle trvá?</h2><fieldset id="uTrva" class="cisla" data-sam aria-label="Kolik dní trvá"></fieldset></section>
+  <section class="krok"><h2 tabindex="-1">Kolik dní obvykle trvá?</h2><fieldset id="uTrva" class="cisla" aria-label="Kolik dní trvá"></fieldset></section>
   <section class="krok"><h2 tabindex="-1">Po kolika dnech přichází?</h2><p class="note">Počítej od prvního dne jedné do prvního dne další. Často to bývá kolem 28. Když nevíš, přeskoč.</p><input type="number" class="cas" id="uCyklus" min="15" max="60" inputmode="numeric" aria-label="Délka cyklu ve dnech"></section>
   <section class="krok"><h2 tabindex="-1">Jaká obvykle bývá?</h2><fieldset id="uBolest"><legend>Bolest</legend></fieldset><fieldset id="uSila"><legend>Síla</legend></fieldset></section>
   <section class="krok"><h2 tabindex="-1">Něco o tobě</h2><p class="note">Věk a váha posouvají odhad jen o pár dní. Vyplň, co chceš.</p>
     <label class="pole">Rok narození<input type="number" class="cas" id="tRok" min="1950" max="2020" inputmode="numeric"></label>
     <label class="pole">Výška v cm<input type="number" class="cas" id="tVyska" min="120" max="220" inputmode="numeric"></label>
     <label class="pole">Váha v kg<input type="number" class="cas" id="tVaha" min="25" max="250" inputmode="numeric"></label></section>
-  <section class="krok"><h2 tabindex="-1">Bereš hormonální antikoncepci?</h2><p class="note">Prášky, náplast, kroužek, injekce, implantát nebo hormonální tělísko. Ovulaci a plodné dny pak neukazuju, neseděly by.</p><fieldset id="uHormony" class="seznam" data-sam aria-label="Hormonální antikoncepce"></fieldset></section>
+  <section class="krok"><h2 tabindex="-1">Bereš hormonální antikoncepci?</h2><p class="note">Prášky, náplast, kroužek, injekce, implantát nebo hormonální tělísko. Ovulaci a plodné dny pak neukazuju, neseděly by.</p><fieldset id="uHormony" class="seznam" aria-label="Hormonální antikoncepce"></fieldset></section>
   <section class="krok" data-tlacitko="Jdeme na to"><h2 tabindex="-1">Hotovo</h2><p id="uvodKonec"></p><p class="note">Odpovědi změníš kdykoli na stránce Více.</p></section>
   <button type="button" class="btn" data-dal></button>
 </dialog>
@@ -556,7 +560,7 @@ const EN = {
   "V nabídce vyber Kalendář. Když tam není, dej Uložit do Souborů a soubor tam otevři. Když budeš chtít jiný čas, starou připomínku v kalendáři nejdřív smaž.": "Choose Calendar in the share menu. If it isn't there, tap Save to Files and open the file there. If you want a different time, delete the old reminder from your calendar first.",
   "Tvoje data": "Your data", "Všechno je jen v tomhle telefonu. Bez účtu a bez reklam, appka sama nic nikam neposílá. Proto si občas ulož zálohu.": "Everything stays on this phone. No account, no ads, and the app itself sends nothing anywhere. So save a backup now and then.",
   "Přenést z jiné appky": "Import from another app", "Obnovit ze zálohy": "Restore from backup", "Smazat všechno": "Delete everything", "Dnes": "Today", "Více": "More",
-  "Zpět": "Back", "Uložit a zavřít": "Save and close", "Bolest": "Pain", "Tělo": "Body", "Krvácení": "Bleeding", "Antikoncepce": "Contraception", "Sex": "Sex", "Ještě něco": "Anything else",
+  "Zpět": "Back", "Uložit a zavřít": "Save and close", "Bolest": "Pain", "Tělo": "Body", "Krvácení": "Bleeding", "Antikoncepce": "Contraception", "Sex": "Sex", 
   "V kolik asi": "Around what time", 
   "Výtok": "Discharge", "Těhotenský test": "Pregnancy test", "Poznámka": "Note", "Smazat tuhle menstruaci": "Delete this period",
   "Úvodní otázky": "Getting started", "Pár otázek na začátek": "A few questions to start", "Díky nim bude odhad přesnější. Cokoli můžeš přeskočit a všechno zůstává jen v tomhle telefonu.": "They make the estimate more accurate. You can skip anything, and it all stays on this phone.", "Mám zápisy z jiné appky": "I have entries in another app",
@@ -680,10 +684,10 @@ const EN = {
   "Face ID se nepodařilo zapnout. Kód funguje dál.": "Face ID couldn't be turned on. Your code still works.",
   "Face ID nebo otisk": "Face ID or fingerprint",
   "Smazat číslici": "Delete digit",
-  "Verze": "Version", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
+  "Verze": "Version", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
 // zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
-const VERZE = { cislo: "1.0", den: "2026-12-23" };
+const VERZE = { cislo: "1.1", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -1265,11 +1269,6 @@ function pruvodce(id, { vynech = () => false, poKroku = () => {} } = {}) {
   zpet.onclick = () => ukaz(vedle(-1), -1);
   d.querySelector("[data-zavrit]").onclick = () => d.close();
   d.addEventListener("input", popisek);
-  // u otázky s jednou odpovědí jde appka dál sama
-  d.addEventListener("change", e => {
-    const tady = i;
-    if (e.target.checked && e.target.closest("[data-sam]")) setTimeout(() => { if (d.open && i === tady && e.target.checked) jdiDal(); }, 220);
-  });
   return { otevri: () => { d.showModal(); ukaz(0, 0); }, dal: jdiDal };
 }
 
@@ -1282,12 +1281,13 @@ function cip(kam, p) {
 const jedno = (id, moznosti) => { for (const p of moznosti) { const i = cip(id, p); i.onchange = () => { for (const c of $(id).querySelectorAll("input")) if (c !== i) c.checked = false; }; } };
 const vybrane = id => $(id).querySelector("input:checked")?.value;
 const nastav = (id, hodnoty) => { for (const c of $(id).querySelectorAll("input")) c.checked = hodnoty.includes(c.value); };
-for (const p of PRIZNAKY) cip(EMOCE.includes(p) ? "emoce" : "priznaky", p);
+const ZAKLAD = ["dobrá nálada", "klid", "smutek", "úzkost"]; // vejdou se na jeden řádek, ostatní jsou pod Víc
+for (const p of PRIZNAKY) cip(ZAKLAD.includes(p) ? "emoce" : EMOCE.includes(p) ? "emoce2" : "priznaky", p);
 for (const k in VOLBY) jedno(k, VOLBY[k]);
 const ukazCas = () => { $("casPole").hidden = !intimni() || vybrane("sex") !== "nechráněný"; };
 
 const zaznam = () => {
-  const p = [...$("den").querySelectorAll("#emoce input:checked, #priznaky input:checked")].map(i => i.value), t = $("poznamka").value.trim();
+  const je = [...$("den").querySelectorAll("#emoce input:checked, #emoce2 input:checked, #priznaky input:checked")].map(i => i.value), p = PRIZNAKY.filter(x => je.includes(x)), t = $("poznamka").value.trim();
   const volby = vyber({ ...Object.fromEntries(Object.keys(VOLBY).map(k => [k, vybrane(k)])), cas: $("cas").value, teplota: $("teplota").validity.valid && $("teplota").value ? +$("teplota").value : undefined });
   return p.length || t || Object.keys(volby).length ? { p, t, ...volby } : undefined;
 };
@@ -1308,10 +1308,10 @@ function otevri(n) {
   otevreny = n;
   const z = data.dny[naIso(n)] || { p: [], t: "" };
   $("denNazev").textContent = n === dnes ? tr("Dnes") : datum(n, { weekday: "long", day: "numeric", month: "long" });
-  nastav("emoce", z.p); nastav("priznaky", z.p);
+  for (const k of ["emoce", "emoce2", "priznaky"]) nastav(k, z.p);
   for (const k in VOLBY) nastav(k, [z[k]]);
   $("cas").value = z.cas || ""; $("poznamka").value = z.t; $("teplota").value = z.teplota ?? ""; ukazCas();
-  $("dalsiZapis").open = !!(z.vytok || z.t || (intimni() && z.test) || (nast.plodne && (z.lh || z.teplota)));
+  $("dalsiZapis").open = !!(z.p.some(p => !ZAKLAD.includes(p)) || z.vytok || z.t || (intimni() && z.antikoncepce) || (intimni() && z.test) || (nast.plodne && (z.lh || z.teplota)));
   vykresliDen(); $("den").showModal(); $("den").querySelector(".krok").scrollTop = 0; $("denNazev").focus({ preventScroll: true });
 }
 $("den").addEventListener("change", () => { ukazCas(); ulozDen(); });
