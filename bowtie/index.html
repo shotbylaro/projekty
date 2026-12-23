@@ -24,7 +24,7 @@
   button { cursor:pointer; }
   :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 
-  #stav { position:relative; background:var(--stav); min-height:calc(100dvh - 124px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; border-radius:0 0 32px 32px; }
+  #stav { position:relative; background:var(--stav); min-height:calc(100dvh - 124px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; }
   #stav.menstruace { --stav:var(--stavM); }
   #stav.plodne { --stav:var(--stavP); }
   #stav.zpozdeni { --stav:var(--stavZ); }
@@ -722,7 +722,7 @@ const EN = {
   "Červeně je menstruace, tečka je odhad ovulace. Klepni na cyklus a uvidíš víc.": "Red is your period, the dot is estimated ovulation. Tap a cycle to see more.", "Červeně je menstruace. Klepni na cyklus a uvidíš víc.": "Red is your period. Tap a cycle to see more.", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
 // zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
-const VERZE = { cislo: "1.2", den: "2026-12-23" };
+const VERZE = { cislo: "1.2.2", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -1161,9 +1161,9 @@ function vykresliStav(v) {
   $("zapsat").onclick = () => x ? otevri(dnes) : ukaz("sKalendar");
 }
 
-// horní lišta telefonu má barvu hlavičky, na ostatních stránkách barvu pozadí
+// celá obrazovka i horní lišta telefonu mají na Dnes barvu fáze, na ostatních stránkách barvu pozadí
 function barvaListy() {
-  document.querySelector("meta[name=theme-color]").content = getComputedStyle($("stav")).getPropertyValue($("sDnes").hidden && $("plocha").hidden ? "--papir" : "--stav").trim();
+  document.body.style.background = document.querySelector("meta[name=theme-color]").content = getComputedStyle($("stav")).getPropertyValue($("sDnes").hidden && $("plocha").hidden ? "--papir" : "--stav").trim();
 }
 
 function vykresliPlanB() {
@@ -1689,7 +1689,8 @@ function nastavJazyk(j) {
 }
 for (const b of document.querySelectorAll("[data-jazyk]")) b.onclick = () => { try { localStorage.setItem(KLIC + "-jazyk", b.dataset.jazyk); } catch {} nastavJazyk(b.dataset.jazyk); };
 let ulozenyJazyk = null; try { ulozenyJazyk = localStorage.getItem(KLIC + "-jazyk"); } catch {}
-nastavJazyk(vychoziJazyk(ulozenyJazyk, navigator.language, poskozeno || data.obdobi.length > 0 || !!data.telo || Object.keys(data.dny).length > 0));
+// ?lang= dává pozvánka invite/cz a invite/en; vlastní volba v appce má přednost
+nastavJazyk(vychoziJazyk(ulozenyJazyk ?? new URLSearchParams(location.search).get("lang"), navigator.language, poskozeno || data.obdobi.length > 0 || !!data.telo || Object.keys(data.dny).length > 0));
 if (chcePlochu(navigator)) {
   $("plocha").hidden = false; $("krokSafari").hidden = /Version\/.*Safari\//.test(navigator.userAgent); // Instagram apod. přidání na plochu neumí
   document.querySelector("main").hidden = document.querySelector("nav").hidden = true;
