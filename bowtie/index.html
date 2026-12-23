@@ -86,7 +86,8 @@
   .volba [aria-pressed=true] { background:var(--bila); color:var(--akcent); }
   .volba.tri { grid-template-columns:repeat(3, auto); }
   .volba.tri button { padding:0 6px; font-size:15px; }
-  #zpravaObsah dt { max-width:46vw; }
+  #zpravaObsah dl { grid-template-columns:minmax(0, 46%) minmax(0, 1fr); }
+  #zpravaObsah dd { overflow-wrap:anywhere; }
   .rok { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 12px; }
   .rok button { border:0; padding:0; background:none; font-size:13px; font-weight:700; text-align:left; }
   .rok svg { display:block; width:100%; height:auto; margin-top:4px; }
@@ -168,6 +169,13 @@
   .dvojice .btn { margin:0; padding:10px 4px; min-height:48px; font-size:15px; }
   .ctyri { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
   #den .ctyri .cip span { padding:9px 2px; text-align:center; }
+  #den .obrazky .cip span { display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; padding:8px 2px; border-radius:18px; font-size:13px; line-height:1.2; text-align:center; }
+  #den .obrazky svg { width:40px; height:40px; flex:none; }
+  #den .tri { grid-template-columns:repeat(3, 1fr); }
+  #den .dva { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  #den .dva .cip { margin:0; }
+  #den .dva .cip span { flex-direction:row; justify-content:center; gap:8px; font-size:15px; }
+  #den .dva svg { width:28px; height:28px; }
   #dalsiZapis { margin-top:14px; border-top:1px solid var(--ln); border-bottom:0; }
   #dalsiZapis > fieldset:first-of-type { margin-top:0; }
   /* páčka */
@@ -381,20 +389,37 @@
   </details>
   <details>
     <summary>Sex bez ochrany nebo zapomenutá antikoncepce</summary>
-    <p>Nouzová antikoncepce funguje tím líp, čím dřív ji vezmeš. Pilulka s levonorgestrelem do 3 dnů, pilulka s ulipristalem nebo měděné tělísko do 5 dnů. Pilulky mají v lékárně bez receptu a poradí ti tam, tělísko zavádí gynekolog. Těhotenský test má smysl ode dne, kdy měla přijít menstruace, nebo nejdřív 21 dní po sexu, když to nevíš. Co dělat se zapomenutým práškem, najdeš v jeho příbalovém letáku.</p>
+    <p>Nouzová antikoncepce funguje tím líp, čím dřív ji vezmeš. Pilulka s levonorgestrelem do 3 dnů, pilulka s ulipristalem nebo měděné tělísko do 5 dnů. Pilulky mají v lékárně bez receptu a poradí ti tam, tělísko zavádí gynekolog. Řekni jim, jaké léky bereš, i třezalka může pilulku zeslabit. Když po ní do 3 hodin zvracíš, hned se v lékárně zeptej, jestli potřebuješ další. Do příští menstruace pak používej kondom.</p>
+    <p>Zapomenutý prášek: postup najdeš v jeho příbalovém letáku. Aspoň 7 dní k tomu používej kondom.</p>
+    <p>Těhotenský test má smysl ode dne, kdy měla přijít menstruace, nebo nejdřív 21 dní po sexu, když to nevíš. Po sexu bez kondomu se vyplatí i test na pohlavní infekce, často nemají žádné příznaky.</p>
+  </details>
+  <details>
+    <summary>Kdy hned volat 155</summary>
+    <ul>
+      <li>prudce tě bolí břicho a k tomu máš závrať, omdlíváš, je ti na zvracení nebo jsi bledá</li>
+      <li>krvácíš tolik, že se ti motá hlava nebo omdlíváš</li>
+      <li>máš tampon nebo kalíšek a najednou přijde horečka, vyrážka, bolest svalů nebo zmatenost: vyndej ho a řekni jim o něm</li>
+    </ul>
+    <p>Když tě napadá si ublížit, zavolej zdarma a kdykoli 116 123, do 26 let taky 116 111. Když jde o život, volej 155.</p>
   </details>
   <details>
     <summary>Kdy zajít k doktorovi</summary>
     <ul>
       <li>cyklus bývá kratší než 21 nebo delší než 35 dní</li>
+      <li>je ti 15 a první menstruace ještě nepřišla</li>
       <li>pravidelný cyklus se najednou rozhodí</li>
       <li>menstruace trvá déle než 7 dní</li>
       <li>vložku nebo tampon musíš měnit častěji než po 2 hodinách</li>
+      <li>krev ti prosakuje na oblečení nebo z tebe jdou sraženiny větší než desetikoruna</li>
+      <li>jsi pořád unavená nebo se snadno zadýcháš, může ti chybět železo</li>
       <li>menstruace nepřišla 3 měsíce</li>
       <li>bolest ti brání v normálním dni</li>
+      <li>bolest je silná a léky na ni nezabírají, to se objednej hned</li>
+      <li>bolí tě sex, čůrání nebo velká</li>
       <li>výtok změní barvu, pach nebo hustotu, nebo to svědí či pálí</li>
       <li>krvácíš mimo menstruaci nebo po sexu</li>
     </ul>
+    <p>První roky po první menstruaci bývá cyklus nepravidelný a běžně trvá i 45 dní.</p>
     <p>Vezmi si s sebou souhrn pro gynekologa, najdeš ho na stránce Přehled.</p>
   </details>
   <details>
@@ -406,6 +431,7 @@
       <li>typický nález na ultrazvuku vaječníků</li>
     </ul>
     <p>Sedí na tebe první dvě? Objednej se na gynekologii a řekni rovnou, že chceš probrat PCOS.</p>
+    <p>První roky po první menstruaci se PCOS určuje opatrněji a ultrazvuk se k tomu nepoužívá.</p>
   </details>
 
   <h3>O tobě</h3>
@@ -473,11 +499,11 @@
     <div class="dvojice"><button type="button" class="btn tichy" id="zacala">Začala menstruace</button><button type="button" class="btn tichy" id="skoncila">Skončila</button></div>
     <fieldset id="krvaceni" class="ctyri"><legend>Krvácení</legend></fieldset>
     <fieldset id="bolest" class="ctyri"><legend>Bolest</legend></fieldset>
-    <fieldset id="emoce"><legend>Nálada</legend></fieldset>
-    <fieldset id="sex" data-intimni><legend>Sex</legend></fieldset>
+    <fieldset id="emoce" class="ctyri obrazky"><legend>Nálada</legend></fieldset>
+    <fieldset id="sex" class="obrazky dva" data-intimni><legend>Sex</legend></fieldset>
     <label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label>
     <details id="dalsiZapis"><summary>Víc</summary>
-      <fieldset id="emoce2"><legend>Další nálady</legend></fieldset>
+      <fieldset id="emoce2" class="ctyri obrazky tri"><legend>Další nálady</legend></fieldset>
       <fieldset id="priznaky"><legend>Tělo</legend></fieldset>
       <fieldset id="antikoncepce" data-intimni><legend>Antikoncepce</legend></fieldset>
       <fieldset id="vytok"><legend>Výtok</legend></fieldset>
@@ -563,10 +589,28 @@
   <button type="button" class="btn pryc" id="cyklusZavrit">Zavřít</button>
 </dialog>
 
+<dialog id="doktor" aria-labelledby="doktorNazev">
+  <h2 id="doktorNazev">Než půjdeš k doktorovi</h2>
+  <p class="note">Na tohle se gynekolog obvykle ptá. Vyplň, co chceš, stačí jednou. Uvidíš to jen ty a bude to v souhrnu.</p>
+  <label class="pole">V kolika letech ti přišla první menstruace<input type="number" class="cas" id="dPrvni" min="7" max="20" inputmode="numeric"></label>
+  <label class="pole">Léky a doplňky, které bereš<input type="text" class="cas" data-doktor="leky" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Alergie<input type="text" class="cas" data-doktor="alergie" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Nemoci a operace<input type="text" class="cas" data-doktor="nemoci" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Trombóza, embolie nebo rakovina v rodině<input type="text" class="cas" data-doktor="rodina" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Očkování proti HPV, kdy a čím<input type="text" class="cas" data-doktor="hpv" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Poslední prohlídka a stěr<input type="text" class="cas" data-doktor="prohlidka" maxlength="200" autocomplete="off"></label>
+  <label class="pole" data-intimni>Jakou antikoncepci bereš a jak dlouho<input type="text" class="cas" data-doktor="antikoncepce" maxlength="200" autocomplete="off"></label>
+  <label class="pole" data-intimni>Předchozí těhotenství<input type="text" class="cas" data-doktor="tehotenstvi" maxlength="200" autocomplete="off"></label>
+  <label class="pole">Co chceš probrat<input type="text" class="cas" data-doktor="otazky" maxlength="200" autocomplete="off"></label>
+  <p class="note">Patří sem i bolest při sexu, svědění, pálení nebo cokoli, na co se stydíš zeptat.</p>
+  <button type="button" class="btn" id="doktorHotovo">Hotovo</button>
+</dialog>
+
 <dialog id="zprava" aria-labelledby="zpravaNazev">
   <h2 id="zpravaNazev">Souhrn pro gynekologa</h2>
   <p class="note">Přesně tohle bude v PDF. Sex ani poznámky v něm nejsou.</p>
   <div class="volba tri" role="group" aria-label="Za jak dlouho"><button type="button" data-mesicu="3">3 měsíce</button><button type="button" data-mesicu="6">6 měsíců</button><button type="button" data-mesicu="12">Rok</button></div>
+  <button type="button" class="btn tichy" id="doktorOtevrit">Doplnit, na co se doktor ptá</button>
   <div id="zpravaObsah"></div>
   <button type="button" class="btn" id="zpravaPdf">Uložit nebo poslat PDF</button>
   <button type="button" class="btn pryc" id="zpravaZavrit">Zavřít</button>
@@ -651,7 +695,7 @@ const EN = {
   "Ne spolehlivě. Plodné dny jsou odhad z délky cyklů a ovulace se může posunout třeba stresem nebo nemocí. Den bez označení neznamená, že otěhotnět nejde. Jako ochranu kalendář nepoužívej.": "Not reliably. Fertile days are an estimate based on cycle length, and ovulation can shift, for example with stress or illness. An unmarked day does not mean you can't get pregnant. Don't use the calendar as contraception.",
   "Menstruace se zpozdila": "My period is late", "Pár dní sem nebo tam je běžných. Pokud je možnost těhotenství, test má smysl zhruba ode dne, kdy měla menstruace přijít. Když vyjde negativně a pořád nic, zopakuj ho za pár dní.": "A few days either way is common. If you could be pregnant, a test makes sense from about the day your period was due. If it's negative and your period still hasn't come, repeat it in a few days.",
   "Sex bez ochrany nebo zapomenutá antikoncepce": "Unprotected sex or missed contraception",
-  "Nouzová antikoncepce funguje tím líp, čím dřív ji vezmeš. Pilulka s levonorgestrelem do 3 dnů, pilulka s ulipristalem nebo měděné tělísko do 5 dnů. Pilulky mají v lékárně bez receptu a poradí ti tam, tělísko zavádí gynekolog. Těhotenský test má smysl ode dne, kdy měla přijít menstruace, nebo nejdřív 21 dní po sexu, když to nevíš. Co dělat se zapomenutým práškem, najdeš v jeho příbalovém letáku.": "Emergency contraception works better the sooner you take it. The levonorgestrel pill within 3 days, the ulipristal pill or a copper IUD within 5 days. In Czechia, pharmacies sell the pills without a prescription and can advise you; an IUD is fitted by a gynaecologist. A pregnancy test makes sense from the day your period was due, or at least 21 days after sex if you don't know when that is. For a missed pill, follow the leaflet in its pack.",
+  "Nouzová antikoncepce funguje tím líp, čím dřív ji vezmeš. Pilulka s levonorgestrelem do 3 dnů, pilulka s ulipristalem nebo měděné tělísko do 5 dnů. Pilulky mají v lékárně bez receptu a poradí ti tam, tělísko zavádí gynekolog. Řekni jim, jaké léky bereš, i třezalka může pilulku zeslabit. Když po ní do 3 hodin zvracíš, hned se v lékárně zeptej, jestli potřebuješ další. Do příští menstruace pak používej kondom.": "Emergency contraception works better the sooner you take it. A levonorgestrel pill within 3 days, a ulipristal pill or a copper IUD within 5 days. In Czechia, pharmacies sell the pills without a prescription and can advise you; an IUD is fitted by a gynaecologist. Tell them which medicines you take, even St John's wort can make the pill weaker. If you vomit within 3 hours of taking it, ask the pharmacy right away whether you need another one. Then use condoms until your next period.",
   "Kdy zajít k doktorovi": "When to see a doctor", "cyklus bývá kratší než 21 nebo delší než 35 dní": "your cycles are usually shorter than 21 or longer than 35 days", "pravidelný cyklus se najednou rozhodí": "your regular cycle suddenly becomes irregular",
   "menstruace trvá déle než 7 dní": "your period lasts longer than 7 days", "vložku nebo tampon musíš měnit častěji než po 2 hodinách": "you need to change your pad or tampon more often than every 2 hours", "menstruace nepřišla 3 měsíce": "you haven't had a period for 3 months",
   "bolest ti brání v normálním dni": "pain stops you from having a normal day", "výtok změní barvu, pach nebo hustotu, nebo to svědí či pálí": "your discharge changes colour, smell or texture, or it itches or burns", "krvácíš mimo menstruaci nebo po sexu": "you bleed between periods or after sex",
@@ -695,12 +739,12 @@ const EN = {
   "tohle není záloha z Bowtie": "this is not a Bowtie backup", "záloha je poškozená": "the backup is damaged", "soubor nejde otevřít": "the file can't be opened", "uvnitř nejsou zápisy, které znám": "there are no entries inside that I recognise",
   "soubor je zamčený heslem. Rozbal ho nejdřív v Souborech, heslo hledej v e-mailu, a vyber soubor uvnitř": "the file is password protected. Unzip it in Files first, look for the password in the e-mail, and choose the file inside",
   "🎀 Zapiš si dnešek": "🎀 Log your day", "Nepodařilo se to uložit. Zkontroluj, jestli nejsi v anonymním okně.": "Couldn't save it. Check that you're not in a private window.",
-  "Začala dnes": "Started today", "Test je pozitivní": "Test is positive", "Další menstruaci neodhaduju. Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned.": "I'm not estimating your next period. Talk to a doctor, whatever you decide. If you're bleeding or your belly hurts, call them right away.",
+  "Začala dnes": "Started today", "Test je pozitivní": "Test is positive", "Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned. Při prudké bolesti, závrati nebo mdlobách volej 155.": "Talk to a doctor, whatever you decide. If you're bleeding or your belly hurts, call them right away. If the pain is sharp, or you feel dizzy or faint, call 155 (ambulance in Czechia).",
   "Ahoj": "Hi", "{0}. den": "Day {0}", "Obvykle trvá {0} {1}.": "It usually lasts {0} {1}.", "Dneska je poslední den.": "Today is the last day.", "Dneska končí": "Ends today", "Dlouho nic": "Nothing for a while",
   "Poslední zápis je z {0}. Když menstruace opravdu nepřišla, zajdi k doktorovi.": "The last entry is from {0}. If your period really hasn't come, see a doctor.", "Čekala se {0}. Odhad se může o pár dní splést.": "It was expected on {0}. The estimate can be off by a few days.",
   "Zítra": "Tomorrow", "Za {0} {1}": "In {0} {1}", "Menstruace asi {0} ± {1} {2}.": "Period around {0} ± {1} {2}.", "dnes": "today", " Spíš plodné dny, ovulace asi {0}.": " Likely fertile days, ovulation around {0}.", " Ovulace asi {0}.": " Ovulation around {0}.", " Spíš plodné dny.": " Likely fertile days.",
   "Uložené zápisy nejdou přečíst. Obnov je ze zálohy na stránce Více.": "Your saved entries can't be read. Restore them from a backup on the More page.", "Zapsat dnešek": "Log today", "Jiný den": "Another day",
-  "Pilulka s levonorgestrelem": "Levonorgestrel pill", "Pilulka s ulipristalem nebo měděné tělísko": "Ulipristal pill or copper IUD", "Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog.": "The sooner, the better it works. In Czechia, pharmacies sell the pill without a prescription; an IUD is fitted by a gynaecologist.", " Počítám od půlnoci, čas můžeš doplnit u toho dne.": " I'm counting from midnight, you can add the time in that day's entry.",
+  "Pilulka s levonorgestrelem": "Levonorgestrel pill", "Pilulka s ulipristalem nebo měděné tělísko": "Ulipristal pill or copper IUD", "Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog. Řekni jim, jaké léky bereš, a když po pilulce do 3 hodin zvracíš, hned se jich zeptej na další.": "The sooner, the better it works. In Czechia, pharmacies sell the pill without a prescription; an IUD is fitted by a gynaecologist. Tell them which medicines you take, and if you vomit within 3 hours of the pill, ask them about another one right away.", " Počítám od půlnoci, čas můžeš doplnit u toho dne.": " I'm counting from midnight, you can add the time in that day's entry.",
   "odhad menstruace": "estimated period", "spíš plodný den": "likely fertile day", "asi ovulace": "ovulation around this day", "sex {0}": "{0} sex", "je tu zápis": "has an entry",
   "{0}. den: {1}": "Day {0}: {1}", "Co jsi zapsala, najdeš v měsíčním přehledu.": "You'll find what you logged in the monthly overview.",
   "menstruace {0} {1}": "period {0} {1}", "odhad od {0}": "estimated from {0}", " a ": " and ", "Menstruace začne asi": "Period starts around", "Ovulace asi": "Ovulation around", "Emoce": "Emotions", "Silná bolest": "Strong pain", "Zapsané dny": "Days logged",
@@ -708,7 +752,7 @@ const EN = {
   "Ovulaci a plodné dny teď neukazuju, s hormonální antikoncepcí by neseděly.": "I'm hiding ovulation, fertile days and the mood chart, they wouldn't be right with hormonal contraception.", "Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi.": "You don't have to put up with pain that stops you from having a normal day. Tell a doctor about it.",
   "Máš zapsané aspoň tři cykly, počítám už jen z nich.": "You've logged at least three cycles, so I only use those now.", "Zatím počítám s cyklem {0} {1}.": "For now I'm counting on a cycle of {0} {1}.",
   "Obvyklý cyklus": "Usual cycle", "Nejkratší a nejdelší": "Shortest and longest", "{0} a {1}": "{0} and {1}", 
-  "cyklus bývá kratší než 21 dní": "your cycles are usually shorter than 21 days", "cyklus bývá delší než 35 dní": "your cycles are usually longer than 35 days", "délka cyklů hodně kolísá": "your cycle length varies a lot", "Podle zápisů: {0}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.": "Based on your entries: {0}. It may mean nothing, but it's worth telling a doctor.",
+  "cyklus bývá kratší než 21 dní": "your cycles are usually shorter than 21 days", "cyklus bývá delší než {0} dní": "your cycles are usually longer than {0} days", "délka cyklů hodně kolísá": "your cycle length varies a lot", "Podle zápisů: {0}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.": "Based on your entries: {0}. It may mean nothing, but it's worth telling a doctor.",
   "Pokračovat": "Continue", "Přeskočit": "Skip", "Hotovo": "Done", "Začít": "Start", "Jdeme na to": "Let's go", "Smazat celou tuhle menstruaci?": "Delete this whole period?",
   "Další menstruaci čekej asi {0} ± {1} {2}. S každým zápisem se to zpřesní.": "Expect your next period around {0} ± {1} {2}. Every entry makes it more accurate.", "S každým zápisem se odhad zpřesní.": "Every entry makes the estimate more accurate.", "Až ti začne menstruace, klepni na Začala dnes. Pak začnu odhadovat.": "When your period starts, tap Started today. Then I'll start estimating.",
   "Čtu soubor. U exportu ze Zdraví to může chvíli trvat.": "Reading the file. A Health export can take a while.", "V souboru nic nového není.": "There's nothing new in the file.", " (od {0})": " (from {0})", "Nové menstruace: {0}{1}. Nové zápisy dnů: {2}. Přidat je?": "New periods: {0}{1}. New day entries: {2}. Add them?", "Přidáno. Projdi si to v kalendáři.": "Added. Check them in the calendar.",
@@ -746,6 +790,7 @@ const EN = {
   "Měř hned po probuzení, než vstaneš. Po ovulaci obvykle stoupne asi o 0,2 až 0,4 °C.": "Measure right after waking, before you get up. It usually rises by about 0.2 to 0.4 °C after ovulation.",
   "Ranní teplota": "Morning temperature",
   "Po ovulaci teplota obvykle stoupne a drží se výš až do menstruace.": "After ovulation the temperature usually rises and stays higher until your period.",
+  "Doplnit, na co se doktor ptá": "Add what doctors ask about", "Než půjdeš k doktorovi": "Before you see a doctor", "Na tohle se gynekolog obvykle ptá. Vyplň, co chceš, stačí jednou. Uvidíš to jen ty a bude to v souhrnu.": "Gynaecologists usually ask about these. Fill in what you like, once is enough. Only you can see it, and it goes into the summary.", "V kolika letech ti přišla první menstruace": "How old were you when you got your first period", "Léky a doplňky, které bereš": "Medicines and supplements you take", "Alergie": "Allergies", "Nemoci a operace": "Illnesses and operations", "Trombóza, embolie nebo rakovina v rodině": "Blood clots or cancer in your family", "Očkování proti HPV, kdy a čím": "HPV vaccination, when and which one", "Poslední prohlídka a stěr": "Last check-up and smear test", "Jakou antikoncepci bereš a jak dlouho": "Which contraception you use and for how long", "Předchozí těhotenství": "Previous pregnancies", "Co chceš probrat": "What you want to talk about", "Patří sem i bolest při sexu, svědění, pálení nebo cokoli, na co se stydíš zeptat.": "Pain during sex, itching, burning or anything you feel shy asking about belongs here too.", "Léky a doplňky": "Medicines and supplements", "Nemoci v rodině": "Family history", "Očkování proti HPV": "HPV vaccination", "Těhotenství": "Pregnancies", "Chci probrat": "I want to talk about", "O mně": "About me", "První menstruace": "First period", "v {0} letech": "at age {0}", "ano, krvácení může být jen z pauzy": "yes, bleeding may just be from the break", "Zapomenutý prášek: postup najdeš v jeho příbalovém letáku. Aspoň 7 dní k tomu používej kondom.": "Missed pill: follow the leaflet in the pack. Use condoms as well for at least 7 days.", "Těhotenský test má smysl ode dne, kdy měla přijít menstruace, nebo nejdřív 21 dní po sexu, když to nevíš. Po sexu bez kondomu se vyplatí i test na pohlavní infekce, často nemají žádné příznaky.": "A pregnancy test makes sense from the day your period was due, or at least 21 days after sex if you're not sure. After sex without a condom, a test for sexually transmitted infections is worth it too, they often have no symptoms.", "je ti 15 a první menstruace ještě nepřišla": "you're 15 and haven't had your first period yet", "krev ti prosakuje na oblečení nebo z tebe jdou sraženiny větší než desetikoruna": "you bleed through your clothes or pass clots larger than about 2.5 cm", "jsi pořád unavená nebo se snadno zadýcháš, může ti chybět železo": "you're always tired or short of breath, you may be low on iron", "bolest je silná a léky na ni nezabírají, to se objednej hned": "the pain is severe and painkillers don't help, get an appointment right away", "bolí tě sex, čůrání nebo velká": "it hurts during sex, or when you pee or poo", "První roky po první menstruaci bývá cyklus nepravidelný a běžně trvá i 45 dní.": "In the first years after your first period, cycles are often irregular and can normally last up to 45 days.", "prudce tě bolí břicho a k tomu máš závrať, omdlíváš, je ti na zvracení nebo jsi bledá": "you have sharp belly pain and also feel dizzy, faint, sick or look very pale", "krvácíš tolik, že se ti motá hlava nebo omdlíváš": "you're bleeding so much that you feel dizzy or faint", "máš tampon nebo kalíšek a najednou přijde horečka, vyrážka, bolest svalů nebo zmatenost: vyndej ho a řekni jim o něm": "you're using a tampon or cup and suddenly get a fever, rash, muscle aches or confusion: take it out and tell them about it", "Kdy hned volat 155": "When to call 155 right away", "Když tě napadá si ublížit, zavolej zdarma a kdykoli 116 123, do 26 let taky 116 111. Když jde o život, volej 155.": "If you think about hurting yourself, call 116 123 in Czechia, free and any time, or 116 111 if you're under 26. If a life is at risk, call 155.", "První roky po první menstruaci se PCOS určuje opatrněji a ultrazvuk se k tomu nepoužívá.": "In the first years after your first period, PCOS is diagnosed more carefully and ultrasound isn't used for it.",
   "Souhrn pro gynekologa": "Summary for your gynaecologist",
   "Přesně tohle bude v PDF. Sex ani poznámky v něm nejsou.": "This is exactly what the PDF will contain. Sex and notes are left out.",
   "Za jak dlouho": "Time range",
@@ -794,7 +839,7 @@ const EN = {
   "Červeně je menstruace, tečka je odhad ovulace. Klepni na cyklus a uvidíš víc.": "Red is your period, the dot is estimated ovulation. Tap a cycle to see more.", "Červeně je menstruace. Klepni na cyklus a uvidíš víc.": "Red is your period. Tap a cycle to see more.", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
 // zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
-const VERZE = { cislo: "1.2.3", den: "2026-12-23" };
+const VERZE = { cislo: "1.3", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -855,7 +900,7 @@ function spocitej(o, dnes, tehotna, telo) {
   v.pristi = o.at(-1).od + delka;
   v.zpozdeni = Math.max(0, dnes - v.pristi);
   // Kalendářní metoda: nejkratší cyklus - 18 až nejdelší - 11, vždy aspoň 8. až 19. den.
-  const f1 = Math.min(26, ...cykly) - 18, f2 = Math.max(30, ...cykly) - 11;
+  const f1 = Math.min(26, delka, ...cykly) - 18, f2 = Math.max(30, delka, ...cykly) - 11;
   for (const x of o) v.plodne.push([x.od + f1 - 1, x.od + f2 - 1]);
   // Ovulace bývá asi 14 dní před další menstruací. U cyklů mimo 21 až 60 dní se neodhaduje.
   const ovulace = (dalsi, cyklus) => { if (cyklus >= 21 && cyklus <= 60) v.ovulace.push(dalsi - 14); };
@@ -870,8 +915,15 @@ function spocitej(o, dnes, tehotna, telo) {
   return v;
 }
 
+// Do tří let od první menstruace (bez ní zhruba do 15 let) jsou běžné cykly až 45 dní a kolísání (AAFP 2024).
+const mlada = ({ telo, doktor }, dnes) => { const vek = telo?.rok && new Date(dnes * 864e5).getUTCFullYear() - telo.rok; return !!vek && (doktor?.prvni ? vek - doktor.prvni <= 3 : vek < 16); };
+// Co stojí za řeč s doktorem. S hormony je krvácení často jen z pauzy, délka cyklu pak nic neříká.
+function naPozor(v, d, dnes) {
+  const m = mlada(d, dnes), x = d.obdobi.at(-1), dlouha = v.typ > 7 || (x?.do != null && x.do - x.od > 6);
+  return [...(v.hormony || !v.cykly.length ? [] : [v.delka < 21 && tr("cyklus bývá kratší než 21 dní"), v.delka > (m ? 45 : 35) && tr("cyklus bývá delší než {0} dní", m ? 45 : 35), v.max - v.min >= (m ? 20 : 10) && tr("délka cyklů hodně kolísá")]), dlouha && tr("menstruace trvá déle než 7 dní")].filter(Boolean);
+}
 // nejistota odhadu ve dnech, roste s každým dalším cyklem dopředu
-const nejistota = (v, k) => Math.round((v.cykly.length > 1 ? Math.max(2, (v.max - v.min) / 2) : 4) * Math.sqrt(k + 1));
+const nejistota = (v, k) => Math.round((v.cykly.length > 1 ? Math.max(v.cykly.length > 3 ? 2 : 4, (v.max - v.min) / 2) : 4) * Math.sqrt(k + 1));
 
 function druh(o, v, den, dnes) {
   if (o.some(x => den >= x.od && den <= konec(x, v.typ, dnes))) return "m";
@@ -967,7 +1019,9 @@ const vyber = d => {
 const HODINA = 36e5;
 // Nechráněný sex bez antikoncepce za posledních 5 dní. Lhůty běží od nejstaršího, bez času od půlnoci, ať odhad není delší než skutečnost.
 function planB(dny, ted, hormony) {
-  const klice = Object.keys(dny).filter(k => dny[k].sex === "nechráněný" && (dny[k].antikoncepce === "zapomenutá" || (!hormony && !dny[k].antikoncepce)))
+  // s hormony jen když je kolem toho dne zapomenutý prášek, ne nutně ve stejný den
+  const zapomenuta = k => Object.keys(dny).some(d => dny[d].antikoncepce === "zapomenutá" && Math.abs(naCislo(d) - naCislo(k)) <= 7);
+  const klice = Object.keys(dny).filter(k => dny[k].sex === "nechráněný" && (dny[k].antikoncepce === "zapomenutá" || (!dny[k].antikoncepce || (hormony && dny[k].antikoncepce === "vzatá")) && (!hormony || zapomenuta(k))))
     .filter(k => ted < sexV(k, dny[k]) + 120 * HODINA).sort();
   if (!klice.length) return null;
   const od = sexV(klice[0], dny[klice[0]]);
@@ -1013,7 +1067,7 @@ const cistNastaveni = j => ({ plodne: j?.plodne !== false, intimni: typeof j?.in
 
 const predMesici = (n, m) => { const d = new Date(n * 864e5); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - m, d.getUTCDate()) / 864e5; };
 // Souhrn pro doktora: oddíly s řádky [co, hodnota]. Sex ani poznámky v něm schválně nejsou.
-function zprava({ obdobi, dny, telo = {} }, v, dnes, mesicu, intimni, d) {
+function zprava({ obdobi, dny, telo = {}, doktor = {} }, v, dnes, mesicu, intimni, d) {
   const od = predMesici(dnes, mesicu);
   const dlouhe = n => `${n} ${dnu(n)}`, zapisy = Object.entries(dny).map(([k, z]) => [naCislo(k), z]).filter(([n]) => n >= od && n <= dnes).sort((a, b) => a[0] - b[0]);
   const dnyKde = f => zapisy.filter(([, z]) => f(z)).map(([n]) => d(n)).join(", "), pocty = {};
@@ -1025,8 +1079,9 @@ function zprava({ obdobi, dny, telo = {} }, v, dnes, mesicu, intimni, d) {
   }).filter(([n]) => n >= od).map(x => x[1]).reverse();
   const mimo = zapisy.filter(([n, z]) => z.krvaceni && !obdobi.some(x => n >= x.od && n <= konec(x, v.typ, dnes))).map(([n, z]) => `${d(n)} (${tr(z.krvaceni)})`).join(", ");
   return [
-    [tr("Přehled"), [[tr("Poslední menstruace začala"), obdobi.length && d(obdobi.at(-1).od)], [tr("Obvyklý cyklus"), v.cykly.length && dlouhe(v.delka)], [tr("Nejkratší a nejdelší"), v.cykly.length && tr("{0} a {1}", v.min, dlouhe(v.max))], [tr("Menstruace trvá"), obdobi.length && dlouhe(v.typ)],
-      [tr("Rok narození"), telo.rok], [tr("Výška"), telo.vyska && `${telo.vyska} cm`], [tr("Váha"), telo.vaha && `${telo.vaha} kg`], [tr("Hormonální antikoncepce"), telo.hormony && tr("ano")]]],
+    [tr("Přehled"), [[tr("Poslední menstruace začala"), obdobi.length && d(obdobi.at(-1).od)], [tr("Obvyklý cyklus"), v.cykly.length && dlouhe(median(v.cykly))], [tr("Nejkratší a nejdelší"), v.cykly.length && tr("{0} a {1}", v.min, dlouhe(v.max))], [tr("Menstruace trvá"), obdobi.some(x => x.do != null) && dlouhe(v.typ)], [tr("První menstruace"), doktor.prvni && tr("v {0} letech", doktor.prvni)],
+      [tr("Rok narození"), telo.rok], [tr("Výška"), telo.vyska && `${telo.vyska} cm`], [tr("Váha"), telo.vaha && `${telo.vaha} kg`], [tr("Hormonální antikoncepce"), telo.hormony && tr("ano, krvácení může být jen z pauzy")]]],
+    [tr("O mně"), Object.entries(DOKTOR).filter(([k]) => intimni || !INTIMNI.includes(k)).map(([k, n]) => [tr(n), doktor[k]])],
     [tr("Menstruace a bolest"), cykly],
     [tr("Další zápisy"), [[tr("Krvácení mimo menstruaci"), mimo], [tr("Neobvyklý výtok"), dnyKde(z => z.vytok === "neobvyklý")], [tr("Pozitivní ovulační test"), dnyKde(z => z.lh === "pozitivní")],
       ...(intimni ? [[tr("Pozitivní těhotenský test"), dnyKde(z => z.test === "pozitivní")], [tr("Nouzová antikoncepce"), dnyKde(z => z.antikoncepce === "nouzová")], [tr("Zapomenutá antikoncepce"), dnyKde(z => z.antikoncepce === "zapomenutá")]] : [])]],
@@ -1051,6 +1106,14 @@ function pdf(stranky) {
   pis(`xref\n0 ${kde.length + 1}\n0000000000 65535 f \n${kde.map(n => `${String(n).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size ${kde.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(kusy, { type: "application/pdf" });
 }
+// Na co se gynekolog obvykle ptá (NZIP, LF UP Olomouc). Vlastní text, jen do souhrnu; intimní řádky se schovají s ostatními.
+const DOKTOR = { antikoncepce: "Antikoncepce", leky: "Léky a doplňky", alergie: "Alergie", nemoci: "Nemoci a operace", rodina: "Nemoci v rodině", hpv: "Očkování proti HPV", prohlidka: "Poslední prohlídka a stěr", tehotenstvi: "Těhotenství", otazky: "Chci probrat" };
+const INTIMNI = ["antikoncepce", "tehotenstvi"];
+function cistDoktor(t) {
+  const v = Number.isInteger(t?.prvni) && t.prvni >= 7 && t.prvni <= 20 ? { prvni: t.prvni } : {};
+  for (const k in DOKTOR) if (typeof t?.[k] === "string" && t[k].trim()) v[k] = t[k].trim().slice(0, 200);
+  return v;
+}
 // Soubor zálohy je cizí vstup: vezme se jen to, co má správný tvar.
 function nacti(text) {
   const j = JSON.parse(text), datum = s => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) && Number.isInteger(naCislo(s)) && naIso(naCislo(s)) === s;
@@ -1061,8 +1124,8 @@ function nacti(text) {
   }).sort((a, b) => a.od - b.od);
   const dny = {};
   for (const [k, d] of Object.entries(j.dny || {})) if (datum(k)) dny[k] = { p: PRIZNAKY.filter(p => Array.isArray(d?.p) && d.p.includes(p)), t: String(d?.t ?? "").slice(0, 500), ...vyber(d) };
-  const telo = cistTelo(j.telo);
-  return { obdobi, dny, ...(Object.keys(telo).length && { telo }) };
+  const telo = cistTelo(j.telo), doktor = cistDoktor(j.doktor);
+  return { obdobi, dny, ...(Object.keys(telo).length && { telo }), ...(Object.keys(doktor).length && { doktor }) };
 }
 // co se za měsíc zapsalo a co se v něm čeká
 function souhrn({ obdobi, dny }, v, r, m, dnes) {
@@ -1182,7 +1245,7 @@ async function precti(f) {
   }
 }
 
-const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny, telo: d.telo });
+const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny, telo: d.telo, doktor: d.doktor });
 
 </script>
 <script>
@@ -1218,7 +1281,7 @@ function vykresliStav(v) {
   // dva týdny po začátku se další nečeká, tlačítko by svádělo k překlepu (v kalendáři to jde pořád)
   hlavni.hidden = !!x && dnes - x.od < 15; hlavni.textContent = tr("Začala dnes"); hlavni.onclick = () => zmenObdobi(zacni(data.obdobi, dnes));
   if (test != null) {
-    hlavni.hidden = true; velke = tr("Test je pozitivní"); popis = tr("Další menstruaci neodhaduju. Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned.");
+    hlavni.hidden = true; velke = tr("Test je pozitivní"); popis = tr("Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned. Při prudké bolesti, závrati nebo mdlobách volej 155.");
   } else if (!x) {
     velke = tr("Ahoj"); popis = tr("Kdy ti naposledy začala menstruace?");
   } else if (dnes >= x.od && dnes <= konec(x, v.typ, dnes)) {
@@ -1254,7 +1317,7 @@ function vykresliPlanB() {
   const radky = [[tr("Pilulka s levonorgestrelem"), p.levonorgestrel], [tr("Pilulka s ulipristalem nebo měděné tělísko"), p.ulipristal]].filter(([, t]) => t > ted);
   $("planBZbyva").textContent = `${zbyva(radky[0][1] - ted)} ›`;
   radkyDo("lhuty", radky.map(([a, t]) => [a, zbyva(t - ted)]));
-  $("planBText").textContent = tr("Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog.") + (p.bezCasu ? tr(" Počítám od půlnoci, čas můžeš doplnit u toho dne.") : "");
+  $("planBText").textContent = tr("Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog. Řekni jim, jaké léky bereš, a když po pilulce do 3 hodin zvracíš, hned se jich zeptej na další.") + (p.bezCasu ? tr(" Počítám od půlnoci, čas můžeš doplnit u toho dne.") : "");
   const oznac = antikoncepce => zmena({ ...data, dny: { ...data.dny, ...Object.fromEntries(p.klice.map(k => [k, { ...data.dny[k], ...vyber({ ...data.dny[k], antikoncepce }) }])) } });
   $("vzalaPlanB").onclick = () => oznac("nouzová"); $("jinaMetoda").onclick = () => oznac("jiná metoda");
 }
@@ -1418,7 +1481,7 @@ function vykresliPrehled(v) {
   $("prehled").hidden = !v.cykly.length; $("prazdno").hidden = !!v.cykly.length;
   const radky = [[tr("Obvyklý cyklus"), `${v.delka} ${dnu(v.delka)}`], [tr("Nejkratší a nejdelší"), tr("{0} a {1}", v.min, v.max)], [tr("Menstruace trvá"), `${v.typ} ${dnu(v.typ)}`]];
   radkyDo("cisla", radky);
-  const proc = [v.delka < 21 && tr("cyklus bývá kratší než 21 dní"), v.delka > 35 && tr("cyklus bývá delší než 35 dní"), v.max - v.min >= 20 && tr("délka cyklů hodně kolísá"), v.typ > 7 && tr("menstruace trvá déle než 7 dní")].filter(Boolean);
+  const proc = naPozor(v, data, dnes);
   $("pozor").hidden = !proc.length;
   $("pozor").textContent = tr("Podle zápisů: {0}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.", proc.join(", "));
 }
@@ -1473,9 +1536,28 @@ function pruvodce(id, { vynech = () => false, poKroku = () => {} } = {}) {
   return { otevri: () => { d.showModal(); ukaz(0, 0); }, dal: jdiDal };
 }
 
+// malé obrázky k náladám a sexu: naše kapka s výrazem, u sexu srdíčko (chráněný ho má ve štítu)
+const OCI = '<path d="M44 80v3M76 80v3" stroke-width="9"/>', TVARE = {
+  "dobrá nálada": ["#fff", OCI + '<path d="M48 92q12 12 24 0"/>'],
+  "klid": ["#e3f3ec", '<path d="M36 80q7 7 14 0M70 80q7 7 14 0M53 95q7 5 14 0"/>'],
+  "smutek": ["#dbe9fb", OCI + '<path d="M50 100q10-9 20 0"/><path d="M34 90q-6 8 0 11 6-3 0-11Z" fill="#5aa5ee" stroke="none"/>'],
+  "úzkost": ["#eae3f8", OCI + '<path d="M36 70l12-4M84 70l-12-4M44 98q4-6 8 0t8 0 8 0 8 0"/>'],
+  "plno energie": ["#fff0b8", '<path d="M36 82q7-9 14 0M70 82q7-9 14 0"/><path d="M46 91h28q-2 14-14 14t-14-14Z" fill="#4a1535"/>'],
+  "zamilovanost": ["#ffd9e6", '<path d="M43 90l-9-9a5 5 0 0 1 9-5 5 5 0 0 1 9 5ZM77 90l-9-9a5 5 0 0 1 9-5 5 5 0 0 1 9 5Z" fill="#c2185b" stroke="none"/><path d="M50 98q10 8 20 0"/>'],
+  "přecitlivělost": ["#e6effb", '<circle cx="43" cy="82" r="9" fill="#4a1535" stroke="none"/><circle cx="77" cy="82" r="9" fill="#4a1535" stroke="none"/><circle cx="46" cy="79" r="3.5" fill="#fff" stroke="none"/><circle cx="80" cy="79" r="3.5" fill="#fff" stroke="none"/><path d="M53 101q7-6 14 0"/>'],
+  "podrážděnost": ["#ffc4c4", OCI + '<path d="M34 70l15 6M86 70l-15 6M50 99q10-7 20 0"/>'],
+  "špatná nálada": ["#e9e2e6", '<path d="M37 81h13M70 81h13M50 98h20"/>'],
+};
+const SRDCE = "M60 100C30 78 22 66 22 50a20 20 0 0 1 38-9 20 20 0 0 1 38 9C98 66 90 78 60 100Z";
+function obrazek(p) {
+  if (p === "nechráněný") return `<path d="${SRDCE}" fill="#ff7fab"/>`;
+  if (p === "chráněný") return `<path d="M60 14 104 28V64C104 92 84 110 60 120 36 110 16 92 16 64V28Z" fill="#fff"/><path d="${SRDCE}" fill="#ff7fab" transform="translate(27 26) scale(.55)"/>`;
+  return TVARE[p] && `<path d="M60 12C74 40 106 56 106 85a46 37 0 0 1-92 0C14 56 46 40 60 12Z" fill="${TVARE[p][0]}"/>${TVARE[p][1]}`;
+}
 function cip(kam, p) {
   const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("span");
   l.className = "cip"; i.type = "checkbox"; i.value = p; s.textContent = p; l.append(i, s); $(kam).append(l);
+  if ($(kam).classList.contains("obrazky")) s.insertAdjacentHTML("afterbegin", `<svg viewBox="0 4 120 122" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${obrazek(p)}</svg>`);
   return i;
 }
 // zaškrtávátka místo přepínačů, aby šla volba dalším klepnutím zrušit
@@ -1649,6 +1731,19 @@ function vykresliZpravu() {
 }
 for (const b of document.querySelectorAll("[data-mesicu]")) b.onclick = () => { mesicu = +b.dataset.mesicu; vykresliZpravu(); };
 $("souhrnDoktor").onclick = () => { vykresliZpravu(); $("zprava").showModal(); $("zprava").scrollTop = 0; };
+$("doktorOtevrit").onclick = () => {
+  const t = data.doktor || {};
+  $("dPrvni").value = t.prvni ?? ""; for (const i of document.querySelectorAll("[data-doktor]")) i.value = t[i.dataset.doktor] ?? "";
+  $("doktor").showModal(); $("doktor").scrollTop = 0;
+};
+$("doktorHotovo").onclick = () => $("doktor").close();
+$("doktor").onclick = e => { if (e.target === $("doktor")) $("doktor").close(); };
+function ulozDoktor() {
+  const { doktor: stare, ...zbytek } = data, doktor = cistDoktor({ prvni: +$("dPrvni").value, ...Object.fromEntries([...document.querySelectorAll("[data-doktor]")].map(i => [i.dataset.doktor, i.value])) });
+  if (JSON.stringify(cistDoktor(stare)) !== JSON.stringify(doktor)) zmena({ ...zbytek, ...(Object.keys(doktor).length && { doktor }) });
+  vykresliZpravu();
+}
+$("doktor").addEventListener("change", ulozDoktor); $("doktor").onclose = ulozDoktor;
 $("zpravaZavrit").onclick = () => $("zprava").close();
 $("zprava").onclick = e => { if (e.target === $("zprava")) $("zprava").close(); };
 // stránka A4 při 150 bodech na palec
@@ -1770,7 +1865,7 @@ function nastavJazyk(j) {
 }
 for (const b of document.querySelectorAll("[data-jazyk]")) b.onclick = () => { try { localStorage.setItem(KLIC + "-jazyk", b.dataset.jazyk); } catch {} nastavJazyk(b.dataset.jazyk); };
 let ulozenyJazyk = null; try { ulozenyJazyk = localStorage.getItem(KLIC + "-jazyk"); } catch {}
-const maZapisy = poskozeno || data.obdobi.length > 0 || !!data.telo || Object.keys(data.dny).length > 0;
+const maZapisy = poskozeno || data.obdobi.length > 0 || !!data.telo || !!data.doktor || Object.keys(data.dny).length > 0;
 // ?lang= dává pozvánka invite/cz a invite/en; vlastní volba v appce má přednost. Uloží se, protože appka z plochy na Androidu startuje bez něj
 if (!ulozenyJazyk && !maZapisy && /^(cs|en)$/.test(ulozenyJazyk = new URLSearchParams(location.search).get("lang"))) try { localStorage.setItem(KLIC + "-jazyk", ulozenyJazyk); } catch {}
 nastavJazyk(vychoziJazyk(ulozenyJazyk, navigator.language, maZapisy));
