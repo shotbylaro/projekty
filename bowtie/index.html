@@ -12,7 +12,11 @@
 <link rel="icon" href="ikona.png">
 <title>Bowtie</title>
 <style>
-  :root { --ink:#4a1535; --dim:#7a5568; --ln:#eed7e3; --papir:#fdfbfb; --jemna:#faeaf0; --cervena:#c2185b; --odhad:#d6587c; --stav:#fbedf2; }
+  :root { --ink:#4a1535; --dim:#7a5568; --ln:#eed7e3; --papir:#fdfbfb; --jemna:#faeaf0; --cervena:#c2185b; --odhad:#d6587c; --stav:#fbedf2; --stavM:#f8dbe5; --stavP:#fdeee8; --stavZ:#eeeaf6;
+    --akcent:#c2185b; --bila:#fff; --tl:#fff; --okraj:#b07f9a; --plod:#fdeedd; --plodL:#f8d9b8; --odh:#fde6ee; --prazdny:#f3e6ec; --stin:rgb(74 21 53 / .35); color-scheme:light; }
+  /* --akcent je červená pro text: na tmavém musí být světlejší než --cervena pod bílým písmem */
+  :root[data-tmavy] { --ink:#f7e6ee; --dim:#c9abba; --ln:#4a3140; --papir:#1b1117; --jemna:#38242f; --odhad:#e8809f; --stav:#2e1a25; --stavM:#45192d; --stavP:#3a2720; --stavZ:#2d2740;
+    --akcent:#ff93b7; --bila:#2a1a22; --tl:#ffffff1f; --okraj:#8d6579; --plod:#4a3424; --plodL:#7d583a; --odh:#47202f; --prazdny:#3a2731; --stin:rgb(0 0 0 / .6); color-scheme:dark; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   body { margin:0 auto; max-width:560px; background:var(--papir); color:var(--ink); font:16px/1.5 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:calc(112px + env(safe-area-inset-bottom)); overflow-wrap:anywhere; }
@@ -21,9 +25,9 @@
   :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 
   #stav { position:relative; background:var(--stav); min-height:calc(100dvh - 124px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; border-radius:0 0 32px 32px; }
-  #stav.menstruace { --stav:#f8dbe5; }
-  #stav.plodne { --stav:#fdeee8; }
-  #stav.zpozdeni { --stav:#eeeaf6; }
+  #stav.menstruace { --stav:var(--stavM); }
+  #stav.plodne { --stav:var(--stavP); }
+  #stav.zpozdeni { --stav:var(--stavZ); }
   .vrsek { display:flex; flex-direction:column-reverse; align-items:center; gap:12px; margin-bottom:14px; }
   /* velikost podle výšky displeje, ať se Dnes vejde bez posouvání */
   #kapka { height:clamp(72px, 22dvh, 190px); width:auto; flex:none; }
@@ -31,33 +35,30 @@
   .klid .usmev, .menstruace .spi, .plodne .srdicka, .zpozdeni .nejista { display:inline !important; }
   #stav h1 { font-size:clamp(38px, 12vw, 56px); line-height:1.05; letter-spacing:-.03em; font-weight:700; margin:0; overflow-wrap:normal; }
   #stav p { margin:0 0 6px; max-width:36ch; }
-  #stav #veta { margin-top:12px; font-weight:600; }
   #tlacitka { display:flex; gap:10px; width:100%; margin-top:8px; }
   #tlacitka .btn { flex:1; padding:12px 8px; }
-  #stav #planBRadek { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; padding:10px 18px; background:#fff; color:var(--ink); font-size:15px; text-align:left; }
+  #stav #planBRadek { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; padding:10px 18px; background:var(--tl); color:var(--ink); font-size:15px; text-align:left; }
   @media (max-height:680px) { #kapka { height:18dvh; } #stav { padding-top:max(14px, env(safe-area-inset-top)); padding-bottom:14px; } }
-  @media (max-height:600px) { #kapka { height:72px; } #stav #veta { display:none; } #stav p { font-size:15px; } }
-  #planBRadek b { color:var(--cervena); white-space:nowrap; }
+  @media (max-height:600px) { #kapka { height:72px; } #stav p { font-size:15px; } }
+  #planBRadek b { color:var(--akcent); white-space:nowrap; }
   .btn { display:block; width:100%; min-height:52px; border:0; border-radius:26px; padding:12px 20px; margin-top:12px; font-weight:600; background:var(--cervena); color:#fff; }
   a.btn { text-align:center; text-decoration:none; }
   #planB dl { margin:16px 0; }
-  #planB dd { color:var(--cervena); }
-  #cas, .cas { display:block; width:100%; min-height:48px; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:8px 14px; background:#fff; font-weight:400; }
+  #planB dd { color:var(--akcent); }
+  /* iPhone: nativní pole pro čas a datum ignoruje box-sizing a přeteče o okraje, proto appearance:none */
+  #cas, .cas { display:block; -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; width:100%; min-height:48px; margin-top:8px; border:1px solid var(--okraj); border-radius:16px; padding:8px 14px; background:var(--bila); font-weight:400; }
   .btn.tichy { background:var(--jemna); color:var(--ink); }
-  .btn.pryc { background:none; color:var(--cervena); }
-  #stav .btn.tichy { background:#fff; }
+  .btn.pryc { background:none; color:var(--akcent); }
+  #stav .btn.tichy { background:var(--tl); }
 
   .stranka { padding:max(20px, calc(env(safe-area-inset-top) + 12px)) 16px 0; }
   .stranka > h2 { font-size:28px; line-height:1.1; font-weight:700; letter-spacing:-.02em; margin:8px 0 16px; }
-  #graf { display:block; width:100%; height:auto; overflow:visible; }
-  #graf text { font-size:12px; fill:var(--dim); }
-  #denCyklu { display:block; width:100%; height:44px; margin:0; accent-color:var(--cervena); }
   #faze { font-size:22px; font-weight:700; margin:8px 0 2px; }
   #emoceFazi { grid-template-columns:auto 1fr; }
   /* v Safari ubírají místo lišty, všechno se proto řídí výškou, která zbývá */
-  #plocha { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2dvh, 18px); background:#fbedf2; padding:max(14px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom)); text-align:center; }
+  #plocha { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2dvh, 18px); background:var(--stav); padding:max(14px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom)); text-align:center; }
   #plocha p { margin:0; font-size:15px; }
-  #plocha .jazyky { margin:0; background:#f8dbe5; }
+  #plocha .jazyky { margin:0; background:var(--stavM); }
   #plocha .jazyky button { min-height:44px; padding:0 18px; font-size:15px; }
   body:has(#plocha:not([hidden])) { padding:0; }
   #plocha > svg { height:clamp(56px, 18dvh, 150px); width:auto; flex:none; }
@@ -68,16 +69,19 @@
   #stareZapisy { width:100%; }
   #plocha .btn { margin-top:8px; min-height:46px; padding:8px; }
   #plocha li::before { content:counter(krok); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--cervena); color:#fff; font-size:15px; font-weight:700; }
-  nav { position:fixed; z-index:1; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 28px), 420px); display:grid; grid-template-columns:repeat(5, 1fr); padding:6px; border-radius:32px; background:#fff; box-shadow:0 4px 20px rgb(74 21 53 / .1); }
+  nav { position:fixed; z-index:1; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 28px), 420px); display:grid; grid-template-columns:repeat(5, 1fr); padding:6px; border-radius:32px; background:var(--bila); box-shadow:0 4px 20px rgb(74 21 53 / .1); }
   nav button { min-height:52px; border:0; border-radius:26px; padding:5px 0; background:none; color:var(--dim); font-size:11px; font-weight:500; }
   nav svg { display:block; width:24px; height:24px; margin:0 auto 1px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  nav [aria-current] { background:var(--jemna); color:var(--cervena); }
+  nav [aria-current] { background:var(--jemna); color:var(--akcent); }
   .tip { background:var(--jemna); border-radius:16px; padding:12px 16px; margin:16px 0 0; font-size:15px; }
   .mesic { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
   .mesic h2 { font-size:20px; font-weight:700; margin:0; }
   .volba { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:16px; border-radius:26px; background:var(--jemna); }
   .volba button { min-height:44px; border:0; border-radius:22px; background:none; font-weight:700; }
-  .volba [aria-pressed=true] { background:#fff; color:var(--cervena); }
+  .volba [aria-pressed=true] { background:var(--bila); color:var(--akcent); }
+  .volba.tri { grid-template-columns:repeat(3, auto); }
+  .volba.tri button { padding:0 6px; font-size:15px; }
+  #zpravaObsah dt { max-width:46vw; }
   .rok { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 12px; }
   .rok button { border:0; padding:0; background:none; font-size:13px; font-weight:700; text-align:left; }
   .rok svg { display:block; width:100%; height:auto; margin-top:4px; }
@@ -89,10 +93,10 @@
   .sit button:disabled { color:var(--dim); cursor:default; }
   .sit b { display:inline-grid; place-items:center; width:34px; height:34px; border:1.5px solid transparent; border-radius:50%; font-weight:inherit; }
   .sit .m { color:#fff; font-weight:600; }
-  .sit .m::before, .sit .o::before, .sit .f::before { content:""; position:absolute; z-index:-1; inset:2px 0 16px; background:#fdeedd; }
+  .sit .m::before, .sit .o::before, .sit .f::before { content:""; position:absolute; z-index:-1; inset:2px 0 16px; background:var(--plod); }
   .sit .m::before { background:var(--cervena); }
   .sit .m:not(.kon)::before, .sit .f:not(.kon)::before { right:-1px; } /* zacelí spáry mezi dny */
-  .sit .o::before { background:#fde6ee; border:1.5px dashed var(--odhad); border-width:1.5px 0; }
+  .sit .o::before { background:var(--odh); border:1.5px dashed var(--odhad); border-width:1.5px 0; }
   .sit .o.zac::before { border-left-width:1.5px; }
   .sit .o.kon::before { border-right-width:1.5px; }
   .sit .zac::before { border-top-left-radius:18px; border-bottom-left-radius:18px; }
@@ -109,15 +113,15 @@
   details { border-bottom:1px solid var(--ln); }
   summary { display:flex; justify-content:space-between; gap:12px; padding:15px 0; font-weight:700; cursor:pointer; list-style:none; }
   summary::-webkit-details-marker { display:none; }
-  summary::after { content:"+"; color:var(--cervena); font-size:22px; line-height:1.1; }
+  summary::after { content:"+"; color:var(--akcent); font-size:22px; line-height:1.1; }
   [open] > summary::after { content:"–"; }
   details ul { margin:0; padding:0 0 4px 20px; }
   details li { margin-bottom:6px; }
   details p { margin:0 0 14px; }
   .note { color:var(--dim); font-size:14px; }
 
-  dialog { background:var(--papir); width:100%; max-width:560px; margin:auto auto 0; border:0; border-radius:28px 28px 0 0; padding:24px 20px max(24px, env(safe-area-inset-bottom)); color:var(--ink); max-height:92dvh; overflow-y:auto; }
-  dialog::backdrop { background:rgb(74 21 53 / .35); }
+  dialog { background:var(--papir); width:100%; max-width:560px; margin:auto auto 0; border:0; border-radius:28px 28px 0 0; padding:24px 20px max(24px, env(safe-area-inset-bottom)); color:var(--ink); max-height:92dvh; overflow:hidden auto; }
+  dialog::backdrop { background:var(--stin); }
   dialog h2 { font-size:24px; line-height:1.2; letter-spacing:-.01em; font-weight:700; margin:0 0 4px; }
   fieldset { border:0; margin:20px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
   legend { font-weight:700; padding:0 0 8px; }
@@ -133,22 +137,53 @@
   .hlava button { height:44px; border:0; border-radius:50%; background:none; font-size:24px; line-height:1; color:var(--dim); }
   .postup { grid-column:2; height:4px; border-radius:2px; background:var(--ln); overflow:hidden; }
   .postup i { display:block; height:100%; border-radius:2px; background:var(--cervena); transform-origin:0 50%; transition:transform .24s ease-out; }
-  .krok { flex:1; min-height:0; overflow-y:auto; padding:4px 0 16px; }
+  .krok { flex:1; min-height:0; overflow:hidden auto; padding:4px 0 16px; }
   .krok h2 { margin:0 0 4px; }
   .krok h2:focus { outline:none; }
   .krok > svg { display:block; height:clamp(90px, 18dvh, 140px); margin:0 auto 16px; }
   @media (max-height:600px) { .krok > svg { height:64px; margin-bottom:8px; } .krok .jazyky { margin-bottom:10px; } #plocha { gap:6px; } #plocha > svg { height:56px; } #plocha li { padding-top:5px; padding-bottom:5px; } #plocha li + li { margin-top:4px; } }
+  #den { height:92dvh; }
+  #den .hlava { grid-template-columns:1fr 44px; margin:0 -8px 4px 0; }
+  #den .hlava p { margin:0; }
+  #denStav:empty { display:none; }
+  #den h2:focus { outline:none; }
+  #den .cip span { padding:9px 14px; }
+  .dvojice { display:flex; gap:8px; }
+  .dvojice .btn { margin:0; padding:10px 4px; min-height:48px; font-size:15px; }
+  .ctyri { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  #den .ctyri .cip span { padding:10px 2px; font-size:15px; text-align:center; }
+  #dalsiZapis { margin-top:16px; border-top:1px solid var(--ln); }
+  #dalsiZapis > fieldset:first-of-type { margin-top:0; }
+  /* páčka */
+  .packa { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:52px; cursor:pointer; }
+  .packa input { -webkit-appearance:none; appearance:none; flex:none; position:relative; width:52px; height:32px; margin:0; border-radius:16px; background:var(--okraj); transition:background .2s; }
+  .packa input::after { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .packa input:checked { background:var(--cervena); }
+  .packa input:checked::after { transform:translateX(20px); }
+  /* zámek zakrývá úplně všechno, i ostatní okna */
+  #zamek { width:100%; max-width:none; height:100dvh; max-height:none; margin:0; border-radius:0; padding:max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background:var(--stav); text-align:center; }
+  #zamek[open] { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2dvh, 18px); animation:none; }
+  #zamek::backdrop { background:var(--stav); animation:none; }
+  #zamek svg { height:clamp(56px, 14dvh, 110px); flex:none; }
+  #zamek h2:focus { outline:none; }
+  #zamek p { margin:0; min-height:24px; }
+  .tecky { display:flex; gap:16px; }
+  .tecky i { width:14px; height:14px; border:2px solid var(--akcent); border-radius:50%; }
+  .tecky i.plna { background:var(--akcent); }
+  .klavesy { display:grid; grid-template-columns:repeat(3, clamp(56px, 11dvh, 76px)); gap:clamp(8px, 1.6dvh, 14px) 22px; }
+  .klavesy button { aspect-ratio:1; border:0; border-radius:50%; padding:0; background:var(--tl); font-size:24px; font-weight:600; }
+  .klavesy .mala { background:none; font-size:14px; }
+  #zamek .btn { width:auto; margin:0; min-height:44px; }
+  #teploty svg { display:block; width:100%; height:auto; }
+  #teploty text { font-size:11px; fill:var(--dim); }
   .seznam { flex-direction:column; }
   .seznam .cip span { padding:15px 18px; border-radius:16px; }
   .cisla { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
   .cisla .cip { text-align:center; }
   .cisla .cip span { padding:12px 0; }
-  .radky { margin:12px 0 0; padding:0; list-style:none; }
-  .radky button { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; min-height:46px; border:0; border-bottom:1px solid var(--ln); padding:10px 0; background:none; text-align:left; }
-  .radky span { color:var(--dim); text-align:right; }
   .pruvodce > .btn { flex:none; margin-top:4px; }
   .pole { display:block; font-weight:700; margin-top:20px; }
-  textarea { width:100%; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:12px 14px; min-height:76px; resize:vertical; font-weight:400; }
+  textarea { width:100%; margin-top:8px; background:var(--bila); border:1px solid var(--okraj); border-radius:16px; padding:12px 14px; min-height:76px; resize:vertical; font-weight:400; }
   .srdce { position:absolute; left:50%; top:45%; width:22px; height:22px; margin:-11px; fill:#c2185b; stroke:#fff; stroke-width:2; pointer-events:none; }
   .vrsek { position:relative; }
   #kapka { cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -223,7 +258,6 @@
     </svg>
   </div>
   <p id="popis" role="status"></p>
-  <p id="veta"></p>
   <button type="button" class="btn" id="planBRadek" hidden><span>Nouzová antikoncepce</span><b id="planBZbyva"></b></button>
   <div id="tlacitka">
     <button type="button" class="btn" id="hlavni"></button>
@@ -241,11 +275,11 @@
   <div class="sit" id="sit"></div>
   <ul class="legenda">
     <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#c2185b"/></svg>menstruace</li>
-    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x=".75" y="3.75" width="16.5" height="10.5" rx="5.25" fill="#fde6ee" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
-    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#f8d9b8"/></svg>spíš plodné dny</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#e59a3c"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#fff"/></svg>ovulace (odhad)</li>
-    <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#8a56b8" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="tecka"><circle cx="7" cy="7" r="3" fill="#4a1535"/></svg>zápis</li>
+    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x=".75" y="3.75" width="16.5" height="10.5" rx="5.25" style="fill:var(--odh)" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
+    <li data-plodne><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" style="fill:var(--plodL)"/></svg>spíš plodné dny</li>
+    <li data-plodne><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#e59a3c"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#fff"/></svg>ovulace (odhad)</li>
+    <li data-intimni><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#8a56b8" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="tecka"><circle cx="7" cy="7" r="3" style="fill:var(--ink)"/></svg>zápis</li>
   </ul>
   <button type="button" class="btn tichy" id="doKalendare">Přidat do kalendáře</button>
 
@@ -253,13 +287,11 @@
 
 <section id="sNalada" class="stranka" hidden>
   <h2>Nálada</h2>
-  <p id="bezGrafu" class="tip" hidden></p>
-  <div id="sGrafem">
-    <svg id="graf" viewBox="0 0 340 150" aria-hidden="true"></svg>
-    <input type="range" id="denCyklu" min="1" aria-label="Den cyklu">
+  <p id="bezFaze" class="tip" hidden></p>
+  <div id="sFazi">
     <p id="faze"></p>
     <p id="fazeText"></p>
-    <p class="note">Orientační obrázek, ne předpověď. Každá to má jinak a někdo žádný rozdíl necítí.</p>
+    <p class="note">Každá to má jinak a někdo žádný rozdíl necítí.</p>
   </div>
   <button type="button" class="btn" id="zapsatNaladu">Zapsat, jak se cítím</button>
   <h3>Tvoje emoce</h3>
@@ -291,6 +323,8 @@
     <dl id="cisla"></dl>
     <p class="tip" id="pozor" hidden></p>
   </div>
+  <div id="teploty" hidden><h3>Ranní teplota</h3><div id="teplotyGraf"></div><p class="note">Po ovulaci teplota obvykle stoupne a drží se výš až do menstruace.</p></div>
+  <button type="button" class="btn tichy" id="souhrnDoktor">Souhrn pro gynekologa</button>
 </section>
 
 <section id="sVice" class="stranka" hidden>
@@ -319,7 +353,7 @@
       <li>výtok změní barvu, pach nebo hustotu, nebo to svědí či pálí</li>
       <li>krvácíš mimo menstruaci nebo po sexu</li>
     </ul>
-    <p>Vezmi s sebou délky cyklů odsud, bude se na ně ptát.</p>
+    <p>Vezmi si s sebou souhrn pro gynekologa, najdeš ho na stránce Přehled.</p>
   </details>
   <details>
     <summary>Nemám PCOS?</summary>
@@ -336,6 +370,24 @@
   <dl id="oTobe"></dl>
   <p class="note" id="teloText"></p>
   <button type="button" class="btn tichy" id="upravit">Upravit odpovědi</button>
+
+  <h3>Vzhled</h3>
+  <div class="volba tri" role="group" aria-label="Vzhled"><button type="button" data-vzhled="svetly">Světlý</button><button type="button" data-vzhled="tmavy">Tmavý</button><button type="button" data-vzhled="auto">Podle telefonu</button></div>
+
+  <h3>Zámek</h3>
+  <p class="note" id="zamekStav"></p>
+  <button type="button" class="btn tichy" id="zamekZapnout">Nastavit kód</button>
+  <button type="button" class="btn tichy" id="zamekFace">Přidat Face ID nebo otisk</button>
+  <button type="button" class="btn pryc" id="zamekVypnout">Vypnout zámek</button>
+
+  <h3>Co se zobrazuje</h3>
+  <details>
+    <summary>Vybrat, co chci vidět</summary>
+    <label class="packa">Ovulace a plodné dny<input type="checkbox" role="switch" id="pPlodne"></label>
+    <label class="packa">Sex, antikoncepce a těhotenský test<input type="checkbox" role="switch" id="pIntimni"></label>
+    <p class="note" id="do15">Do 15 let je to vypnuté. Jestli to potřebuješ, zapni si to, vidíš to jen ty. Kdyby tě někdo do něčeho nutil nebo sis nevěděla rady, zavolej zdarma na Linku bezpečí 116 111, kdykoli.</p>
+    <p class="note">Vypnutím se nic nesmaže, jen schová.</p>
+  </details>
 
   <h3>Denní připomínka</h3>
   <p class="note">Každý den v tenhle čas ti telefon připomene, ať si zapíšeš dnešek. Funguje přes tvůj kalendář.</p>
@@ -368,27 +420,32 @@
 
 <dialog id="den" class="pruvodce" aria-labelledby="denNazev">
   <div class="hlava">
-    <button type="button" data-zpet aria-label="Zpět">‹</button>
-    <div class="postup"><i></i></div>
-    <button type="button" data-zavrit aria-label="Uložit a zavřít">×</button>
+    <div><h2 id="denNazev" tabindex="-1"></h2><p class="note" id="denStav" role="status"></p></div>
+    <button type="button" id="denZavrit" aria-label="Uložit a zavřít">×</button>
   </div>
-  <p class="note" id="denNazev" style="margin:0"></p>
-  <section class="krok" data-nazev="Nálada"><h2 tabindex="-1" data-dnes="Jak se dneska cítíš?">Jak ses cítila?</h2><p class="note">Vyber klidně víc věcí.</p><fieldset id="emoce" aria-label="Nálada"></fieldset></section>
-  <section class="krok" data-nazev="Bolest"><h2 tabindex="-1" data-dnes="Bolí tě něco?">Bolelo tě něco?</h2><fieldset id="bolest" class="seznam" data-sam aria-label="Bolest"></fieldset></section>
-  <section class="krok" data-nazev="Tělo"><h2 tabindex="-1" data-dnes="Všimla sis něčeho dalšího?">Všimla sis něčeho dalšího?</h2><p class="note">Vyber klidně víc věcí.</p><fieldset id="priznaky" aria-label="Tělo"></fieldset></section>
-  <section class="krok" data-nazev="Krvácení"><h2 tabindex="-1" data-dnes="Krvácíš dneska?">Krvácela jsi?</h2><fieldset id="krvaceni" class="seznam" data-sam aria-label="Krvácení"></fieldset><button type="button" class="btn tichy" id="zacalaTed">Menstruace začala tento den</button></section>
-  <section class="krok" data-nazev="Antikoncepce"><h2 tabindex="-1" data-dnes="Co dneska antikoncepce?">Co antikoncepce?</h2><fieldset id="antikoncepce" class="seznam" data-sam aria-label="Antikoncepce"></fieldset></section>
-  <section class="krok" data-nazev="Sex"><h2 tabindex="-1" data-dnes="Měla jsi dneska sex?">Měla jsi sex?</h2><p class="note">Vidíš to jen ty, zůstává to v telefonu.</p><fieldset id="sex" class="seznam" data-sam aria-label="Sex"></fieldset><label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label></section>
-  <section class="krok" data-nazev="Ještě něco"><h2 tabindex="-1" data-dnes="Chceš přidat ještě něco?">Chceš přidat ještě něco?</h2>
-    <fieldset id="vytok"><legend>Výtok</legend></fieldset>
-    <fieldset id="test"><legend>Těhotenský test</legend></fieldset>
-    <label class="pole">Poznámka<textarea id="poznamka" maxlength="500"></textarea></label></section>
-  <section class="krok" data-tlacitko="Hotovo"><h2 tabindex="-1" id="denShrnuti">Zápis dne</h2>
-    <button type="button" class="btn tichy" id="zacala">Menstruace začala tento den</button>
-    <button type="button" class="btn tichy" id="skoncila">Tento den byl poslední</button>
-    <ul class="radky" id="denRadky"></ul>
-    <button type="button" class="btn pryc" id="smazat">Smazat tuhle menstruaci</button></section>
-  <button type="button" class="btn" data-dal></button>
+  <div class="krok">
+    <div class="dvojice"><button type="button" class="btn tichy" id="zacala">Začala menstruace</button><button type="button" class="btn tichy" id="skoncila">Skončila</button></div>
+    <fieldset id="krvaceni" class="ctyri"><legend>Krvácení</legend></fieldset>
+    <fieldset id="bolest" class="ctyri"><legend>Bolest</legend></fieldset>
+    <fieldset id="emoce"><legend>Nálada</legend></fieldset>
+    <fieldset id="priznaky"><legend>Tělo</legend></fieldset>
+    <fieldset id="sex" data-intimni><legend>Sex</legend></fieldset>
+    <label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label>
+    <fieldset id="antikoncepce" data-intimni><legend>Antikoncepce</legend></fieldset>
+    <details id="dalsiZapis"><summary>Ještě něco</summary>
+      <fieldset id="vytok"><legend>Výtok</legend></fieldset>
+      <fieldset id="test" data-intimni><legend>Těhotenský test</legend></fieldset>
+      <div data-plodne>
+        <fieldset id="lh"><legend>Ovulační test</legend></fieldset>
+        <p class="note">Test z lékárny. Pozitivní znamená, že ovulace přijde asi do dne a půl.</p>
+        <label class="pole">Ranní teplota ve °C<input type="number" class="cas" id="teplota" min="35" max="42" step="0.01" inputmode="decimal"></label>
+        <p class="note">Měř hned po probuzení, než vstaneš. Po ovulaci obvykle stoupne asi o 0,2 až 0,4 °C.</p>
+      </div>
+      <label class="pole">Poznámka<textarea id="poznamka" maxlength="500"></textarea></label>
+    </details>
+    <button type="button" class="btn pryc" id="smazat">Smazat tuhle menstruaci</button>
+  </div>
+  <button type="button" class="btn" id="denHotovo">Hotovo</button>
 </dialog>
 
 <dialog id="uvod" class="pruvodce" aria-label="Úvodní otázky">
@@ -449,6 +506,23 @@
   <button type="button" class="btn pryc" id="kalendareZavrit">Zavřít</button>
 </dialog>
 
+<dialog id="zprava" aria-labelledby="zpravaNazev">
+  <h2 id="zpravaNazev">Souhrn pro gynekologa</h2>
+  <p class="note">Přesně tohle bude v PDF. Sex ani poznámky v něm nejsou.</p>
+  <div class="volba tri" role="group" aria-label="Za jak dlouho"><button type="button" data-mesicu="3">3 měsíce</button><button type="button" data-mesicu="6">6 měsíců</button><button type="button" data-mesicu="12">Rok</button></div>
+  <div id="zpravaObsah"></div>
+  <button type="button" class="btn" id="zpravaPdf">Uložit nebo poslat PDF</button>
+  <button type="button" class="btn pryc" id="zpravaZavrit">Zavřít</button>
+</dialog>
+
+<dialog id="zamek" aria-labelledby="zamekNazev">
+  <h2 id="zamekNazev" tabindex="-1"></h2>
+  <div class="tecky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p id="zamekText" role="status"></p>
+  <div class="klavesy" id="klavesy"></div>
+  <button type="button" class="btn pryc" id="zamekJinak"></button>
+</dialog>
+
 <script id="kod">
 // Anglicky: klíč je český text přesně tak, jak je v appce. {0}, {1} jsou dosazené hodnoty. Ukládají se pořád české hodnoty.
 const EN = {
@@ -458,7 +532,7 @@ const EN = {
   "Uložit zálohu": "Save a backup", "Nouzová antikoncepce": "Emergency contraception",
   "Kalendář": "Calendar", "Předchozí měsíc": "Previous month", "Další měsíc": "Next month", "Předchozí": "Previous", "Další": "Next", "Stránky": "Pages", "Jazyk": "Language",
   "menstruace": "period", "odhad": "estimate", "spíš plodné dny": "likely fertile days", "ovulace (odhad)": "ovulation (estimate)", "zápis": "entry", "Přidat do kalendáře": "Add to calendar",
-  "Nálada": "Mood", "Den cyklu": "Cycle day", "Orientační obrázek, ne předpověď. Každá to má jinak a někdo žádný rozdíl necítí.": "A rough picture, not a prediction. Everyone is different and some people feel no change at all.",
+  "Nálada": "Mood", 
   "Zapsat, jak se cítím": "Log how I feel", "Tvoje emoce": "Your emotions", "Zapisuj si emoce a uvidíš tu, co cítíš v jaké části cyklu.": "Log your emotions and see here what you feel in each part of your cycle.",
   "Přehled": "Overview", "Měsíc": "Month", "Rok": "Year", "Tady zatím nic není.": "Nothing here yet.", "Další menstruace": "Next periods", "Čím dál dopředu, tím je odhad nejistější.": "The further ahead, the less certain the estimate.",
   "Tvoje cykly": "Your cycles", "Až zapíšeš druhou menstruaci, uvidíš tu, jak dlouhé máš cykly.": "Once you log a second period, you'll see how long your cycles are.",
@@ -470,7 +544,6 @@ const EN = {
   "Kdy zajít k doktorovi": "When to see a doctor", "cyklus bývá kratší než 21 nebo delší než 35 dní": "your cycles are usually shorter than 21 or longer than 35 days", "pravidelný cyklus se najednou rozhodí": "your regular cycle suddenly becomes irregular",
   "menstruace trvá déle než 7 dní": "your period lasts longer than 7 days", "vložku nebo tampon musíš měnit častěji než po 2 hodinách": "you need to change your pad or tampon more often than every 2 hours", "menstruace nepřišla 3 měsíce": "you haven't had a period for 3 months",
   "bolest ti brání v normálním dni": "pain stops you from having a normal day", "výtok změní barvu, pach nebo hustotu, nebo to svědí či pálí": "your discharge changes colour, smell or texture, or it itches or burns", "krvácíš mimo menstruaci nebo po sexu": "you bleed between periods or after sex",
-  "Vezmi s sebou délky cyklů odsud, bude se na ně ptát.": "Bring your cycle lengths from here, the doctor will ask about them.",
   "Nemám PCOS?": "Could I have PCOS?", "Kvíz ani appka to neurčí, doktor ano. Obvykle hledá aspoň dvě z těchto tří věcí a vyloučí jiné příčiny:": "A quiz or an app can't tell, a doctor can. They usually look for at least two of these three things and rule out other causes:",
   "nepravidelná nebo řídká menstruace": "irregular or infrequent periods", "víc mužských hormonů: v krvi, nebo je to vidět jako chloupky na obličeji a těle, výrazné akné či řídnoucí vlasy": "higher levels of male hormones: in the blood, or visible as facial and body hair, severe acne or thinning hair", "typický nález na ultrazvuku vaječníků": "a typical finding on an ovarian ultrasound",
   "Sedí na tebe první dvě? Objednej se na gynekologii a řekni rovnou, že chceš probrat PCOS.": "Do the first two sound like you? Book a gynaecologist and say straight away that you want to discuss PCOS.",
@@ -480,10 +553,8 @@ const EN = {
   "Tvoje data": "Your data", "Všechno je jen v tomhle telefonu. Bez účtu a bez reklam, appka sama nic nikam neposílá. Proto si občas ulož zálohu.": "Everything stays on this phone. No account, no ads, and the app itself sends nothing anywhere. So save a backup now and then.",
   "Přenést z jiné appky": "Import from another app", "Obnovit ze zálohy": "Restore from backup", "Smazat všechno": "Delete everything", "Dnes": "Today", "Více": "More",
   "Zpět": "Back", "Uložit a zavřít": "Save and close", "Bolest": "Pain", "Tělo": "Body", "Krvácení": "Bleeding", "Antikoncepce": "Contraception", "Sex": "Sex", "Ještě něco": "Anything else",
-  "Jak se dneska cítíš?": "How do you feel today?", "Jak ses cítila?": "How did you feel?", "Vyber klidně víc věcí.": "Pick as many as you like.", "Bolí tě něco?": "Are you in pain?", "Bolelo tě něco?": "Were you in pain?", "Všimla sis něčeho dalšího?": "Did you notice anything else?",
-  "Krvácíš dneska?": "Are you bleeding today?", "Krvácela jsi?": "Were you bleeding?", "Menstruace začala tento den": "My period started this day", "Co dneska antikoncepce?": "What about contraception today?", "Co antikoncepce?": "What about contraception?",
-  "Měla jsi dneska sex?": "Did you have sex today?", "Měla jsi sex?": "Did you have sex?", "Vidíš to jen ty, zůstává to v telefonu.": "Only you can see this, it stays on your phone.", "V kolik asi": "Around what time", "Chceš přidat ještě něco?": "Anything else to add?",
-  "Výtok": "Discharge", "Těhotenský test": "Pregnancy test", "Poznámka": "Note", "Zápis dne": "Day entry", "Tento den byl poslední": "This was the last day", "Smazat tuhle menstruaci": "Delete this period",
+  "V kolik asi": "Around what time", 
+  "Výtok": "Discharge", "Těhotenský test": "Pregnancy test", "Poznámka": "Note", "Smazat tuhle menstruaci": "Delete this period",
   "Úvodní otázky": "Getting started", "Pár otázek na začátek": "A few questions to start", "Díky nim bude odhad přesnější. Cokoli můžeš přeskočit a všechno zůstává jen v tomhle telefonu.": "They make the estimate more accurate. You can skip anything, and it all stays on this phone.", "Mám zápisy z jiné appky": "I have entries in another app",
   "Kdy ti naposledy začala menstruace?": "When did your last period start?", "Stačí přibližně.": "A rough date is fine.", "První den poslední menstruace": "First day of your last period", "Kolik dní obvykle trvá?": "How many days does it usually last?", "Kolik dní trvá": "How many days it lasts",
   "Po kolika dnech přichází?": "How often does it come?", "Počítej od prvního dne jedné do prvního dne další. Často to bývá kolem 28. Když nevíš, přeskoč.": "Count the days from the first day of one period to the first day of the next. Often it's around 28. Skip it if you're not sure.", "Délka cyklu ve dnech": "Cycle length in days",
@@ -506,7 +577,7 @@ const EN = {
   "Menstruace": "Period", "Po menstruaci": "After your period", "Kolem ovulace": "Around ovulation", "Po ovulaci": "After ovulation", "Před menstruací": "Before your period",
   "Můžeš být unavená a mít křeče. Jestli ti bylo před menstruací hůř, obvykle se to během pár dní zlepší.": "You may be tired and have cramps. If you felt worse before your period, it usually gets better within a few days.",
   "Estrogen stoupá. Někdo má víc energie a lepší náladu.": "Oestrogen is rising. Some people have more energy and a better mood.",
-  "Estrogen bývá nejvýš. Někdo má víc energie a větší chuť na sex, někoho píchne v podbřišku.": "Oestrogen is usually at its highest. Some people have more energy and a higher sex drive, some feel a twinge in the lower belly.",
+  "Estrogen bývá nejvýš. Někdo má víc energie, někoho píchne v podbřišku.": "Oestrogen is usually at its highest. Some people have more energy and a higher sex drive, some feel a twinge in the lower belly.",
   "Stoupá progesteron. Můžeš mít citlivější prsa a chtít spíš klid.": "Progesterone is rising. Your breasts may be more tender and you may want some peace.",
   "Estrogen i progesteron klesají. Může přijít podrážděnost, smutek, úzkost, únava, chutě nebo horší spánek. Když ti to pravidelně kazí normální dny, řekni to doktorovi.": "Oestrogen and progesterone are falling. You may feel irritable, sad, anxious or tired, have cravings or sleep worse. If it regularly spoils normal days, tell a doctor.",
   // hlášky a věty skládané v kódu
@@ -520,30 +591,91 @@ const EN = {
   "Uložené zápisy nejdou přečíst. Obnov je ze zálohy na stránce Více.": "Your saved entries can't be read. Restore them from a backup on the More page.", "Zapsat dnešek": "Log today", "Jiný den": "Another day",
   "Pilulka s levonorgestrelem": "Levonorgestrel pill", "Pilulka s ulipristalem nebo měděné tělísko": "Ulipristal pill or copper IUD", "Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog.": "The sooner, the better it works. In Czechia, pharmacies sell the pill without a prescription; an IUD is fitted by a gynaecologist.", " Počítám od půlnoci, čas můžeš doplnit u toho dne.": " I'm counting from midnight, you can add the time in that day's entry.",
   "odhad menstruace": "estimated period", "spíš plodný den": "likely fertile day", "asi ovulace": "ovulation around this day", "sex {0}": "{0} sex", "je tu zápis": "has an entry",
-  "Máš zapsaný pozitivní test, graf cyklu teď neplatí.": "You logged a positive test, so the cycle chart doesn't apply now.", "S hormonální antikoncepcí se hormony mění jinak, tenhle graf by nesedel.": "Hormonal contraception changes your hormones, so this chart wouldn't be right.", "Cykly máš kratší než 21 dní, odhad nálady by nesedel.": "Your cycles are shorter than 21 days, so the mood estimate wouldn't be right.",
-  "líp": "better", "hůř": "worse", "{0}. den, {1}": "Day {0}, {1}", "{0}. den: {1}": "Day {0}: {1}", " Menstruace se zpozdila, dnešek proto v grafu není.": " Your period is late, so today isn't on the chart.", "Co jsi zapsala, najdeš v měsíčním přehledu.": "You'll find what you logged in the monthly overview.",
+  "{0}. den: {1}": "Day {0}: {1}", "Co jsi zapsala, najdeš v měsíčním přehledu.": "You'll find what you logged in the monthly overview.",
   "menstruace {0} {1}": "period {0} {1}", "odhad od {0}": "estimated from {0}", " a ": " and ", "Menstruace začne asi": "Period starts around", "Ovulace asi": "Ovulation around", "Emoce": "Emotions", "Silná bolest": "Strong pain", "Zapsané dny": "Days logged",
   "Menstruace trvá": "Period lasts", "Délka cyklu": "Cycle length", "Výška": "Height", "Váha": "Weight", "Zatím tu nic není. Pár odpovědí pomůže s odhadem, hlavně na začátku.": "Nothing here yet. A few answers help the estimate, mainly at the start.",
-  "Ovulaci, plodné dny a graf nálady teď neukazuju, s hormonální antikoncepcí by neseděly.": "I'm hiding ovulation, fertile days and the mood chart, they wouldn't be right with hormonal contraception.", "Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi.": "You don't have to put up with pain that stops you from having a normal day. Tell a doctor about it.",
+  "Ovulaci a plodné dny teď neukazuju, s hormonální antikoncepcí by neseděly.": "I'm hiding ovulation, fertile days and the mood chart, they wouldn't be right with hormonal contraception.", "Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi.": "You don't have to put up with pain that stops you from having a normal day. Tell a doctor about it.",
   "Máš zapsané aspoň tři cykly, počítám už jen z nich.": "You've logged at least three cycles, so I only use those now.", "Zatím počítám s cyklem {0} {1}.": "For now I'm counting on a cycle of {0} {1}.",
-  "asi {0} ± {1} {2}": "around {0} ± {1} {2}", "Obvyklý cyklus": "Usual cycle", "Nejkratší a nejdelší": "Shortest and longest", "{0} a {1}": "{0} and {1}", "Poslední cykly": "Recent cycles",
+  "Obvyklý cyklus": "Usual cycle", "Nejkratší a nejdelší": "Shortest and longest", "{0} a {1}": "{0} and {1}", "Poslední cykly": "Recent cycles",
   "cyklus bývá kratší než 21 dní": "your cycles are usually shorter than 21 days", "cyklus bývá delší než 35 dní": "your cycles are usually longer than 35 days", "délka cyklů hodně kolísá": "your cycle length varies a lot", "Podle zápisů: {0}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.": "Based on your entries: {0}. It may mean nothing, but it's worth telling a doctor.",
-  "Pokračovat": "Continue", "Přeskočit": "Skip", "Hotovo": "Done", "Začít": "Start", "Jdeme na to": "Let's go", "výtok {0}": "discharge: {0}", "test {0}": "{0} test", "poznámka": "note", "nic, přidat": "nothing, add", "Smazat celou tuhle menstruaci?": "Delete this whole period?",
+  "Pokračovat": "Continue", "Přeskočit": "Skip", "Hotovo": "Done", "Začít": "Start", "Jdeme na to": "Let's go", "Smazat celou tuhle menstruaci?": "Delete this whole period?",
   "Další menstruaci čekej asi {0} ± {1} {2}. S každým zápisem se to zpřesní.": "Expect your next period around {0} ± {1} {2}. Every entry makes it more accurate.", "S každým zápisem se odhad zpřesní.": "Every entry makes the estimate more accurate.", "Až ti začne menstruace, klepni na Začala dnes. Pak začnu odhadovat.": "When your period starts, tap Started today. Then I'll start estimating.",
   "Čtu soubor. U exportu ze Zdraví to může chvíli trvat.": "Reading the file. A Health export can take a while.", "V souboru nic nového není.": "There's nothing new in the file.", " (od {0})": " (from {0})", "Nové menstruace: {0}{1}. Nové zápisy dnů: {2}. Přidat je?": "New periods: {0}{1}. New day entries: {2}. Add them?", "Přidáno. Projdi si to v kalendáři.": "Added. Check them in the calendar.",
   "Tomuhle souboru nerozumím. Vyber export z Flo, Clue nebo Zdraví.": "I don't understand this file. Choose an export from Flo, Clue or Health.", "Nejde to: {0}.": "That didn't work: {0}.",
   "Menstruace asi {0}{1}. V kalendáři se to jmenuje jen {2}, ať to nikdo nepozná. Přidej si to každý cyklus znovu, odhad se mění.": "Period around {0}{1}. In your calendar it's only called {2}, so nobody can tell. Add it again every cycle, the estimate changes.", ", ovulace asi {0}": ", ovulation around {0}",
   "Počet menstruací v záloze: {0}. Nahradí to všechno, co je teď v telefonu. Pokračovat?": "Periods in the backup: {0}. This replaces everything on your phone now. Continue?", "Obnovit to nejde: {0}.": "Can't restore it: {0}.", "soubor není záloha z Bowtie": "the file is not a Bowtie backup", "Smazat všechny zápisy z telefonu? Bez zálohy to nejde vrátit.": "Delete all entries from this phone? Without a backup this can't be undone.",
-  // věta na den
-  "Dneska stačí být na padesát procent. Zbytek je bonus.": "Fifty percent is enough today. The rest is a bonus.", "Voda, jídlo, spánek. Zní to jako návod na kytku, ale funguje to.": "Water, food, sleep. Sounds like plant care, but it works.", "Nemusíš mít plán. Stačí mít svačinu.": "You don't need a plan. You need a snack.",
-  "Kdo dneska vstal, ten už něco dokázal.": "You got up today. That already counts.", "Odpočinek není odměna. Je to údržba.": "Rest isn't a reward. It's maintenance.", "Jestli tě dneska všichni štvou, možná fakt všichni štvou.": "If everyone is annoying today, maybe everyone really is annoying.",
-  "Dej si čokoládu. Je to skoro luštěnina.": "Have some chocolate. It's practically a bean.", "Malý krok je pořád krok. I když vede do ledničky.": "A small step is still a step. Even if it leads to the fridge.", "Tvoje tělo dělá těžkou práci. Zaslouží si tepláky.": "Your body is working hard. It deserves sweatpants.",
-  "Dneska je dobrý den na to neodepsat hned.": "Today is a good day not to text back right away.", "Buď na sebe tak hodná jako na cizího psa.": "Be as nice to yourself as you are to a stranger's dog.", "Svět počká. Čaj vystydne.": "The world can wait. Tea gets cold.", "Říct ne je celá věta.": "No is a full sentence.",
-  "Když nevíš, dej si sprchu. Když víš, dej si ji taky.": "If you don't know what to do, take a shower. If you do know, take one anyway.", "Nikdo si nepamatuje, co jsi řekla ve třeťáku. Fakt.": "Nobody remembers what you said in third year. Really.", "Produktivita je fajn. Deka taky.": "Productivity is nice. So is a blanket.",
-  "Dneska můžeš být hlavní postava, která si jde zdřímnout.": "Today you can be the main character who goes for a nap.", "Zvládla jsi všechny svoje nejhorší dny. Zatím sto procent.": "You've survived all of your worst days. One hundred percent so far.", "Nemusí to být hezké, stačí když to bude hotové.": "It doesn't have to be pretty, it just has to be done.",
-  "Tři hluboké nádechy. Ten čtvrtý je zdarma.": "Three deep breaths. The fourth one is free.", "Termofor je taky vztah.": "A hot water bottle is a relationship too.", "Dneska se počítá i to, co nikdo neviděl.": "Today even the things nobody saw count.", "Kdyby bylo nejhůř, existují hranolky.": "If all else fails, there are fries.",
-  "Zítra to bude jiné. Možná i lepší, uvidíme.": "Tomorrow will be different. Maybe even better, we'll see.", "Pochval se nahlas. Kočka to nikomu neřekne.": "Praise yourself out loud. The cat won't tell anyone.", "Neporovnávej svoje pondělí s cizí dovolenou.": "Don't compare your Monday to someone else's holiday.",
-  "Otevři okno, pusť písničku, zbytek se nějak poddá.": "Open a window, put on a song, the rest will sort itself out.", "Máš nárok na druhou porci. I bez důvodu.": "You're allowed seconds. No reason needed.",
+  "Každá to má jinak a někdo žádný rozdíl necítí.": "Everyone is different and some people feel no change at all.",
+  "Uprostřed cyklu": "Mid-cycle",
+  "Druhá půlka cyklu": "Second half of the cycle",
+  "Máš zapsaný pozitivní test, fáze cyklu teď neplatí.": "You logged a positive test, so cycle phases don't apply now.",
+  "S hormonální antikoncepcí se hormony mění jinak, fáze cyklu by neseděly.": "Hormones change differently on hormonal contraception, so cycle phases wouldn't fit.",
+  "Cykly máš kratší než 21 dní, fáze by neseděly.": "Your cycles are shorter than 21 days, so the phases wouldn't fit.",
+  "Až zapíšeš menstruaci, uvidíš tu, v jaké části cyklu jsi.": "Log a period and see here which part of your cycle you're in.",
+  "Menstruace se zpozdila, část cyklu teď nejde odhadnout.": "Your period is late, so the part of the cycle can't be estimated now.",
+  "cyklus {0}": "cycle {0}",
+  "od {0}": "from {0}",
+  "silné krvácení {0} den cyklu": "heavy bleeding on cycle day {0}",
+  "silná bolest {0} den cyklu": "strong pain on cycle day {0}",
+  "střední bolest {0} den cyklu": "medium pain on cycle day {0}",
+  "Poslední menstruace začala": "Last period started",
+  "Menstruace a bolest": "Periods and pain",
+  "Další zápisy": "Other entries",
+  "Krvácení mimo menstruaci": "Bleeding between periods",
+  "Neobvyklý výtok": "Unusual discharge",
+  "Pozitivní ovulační test": "Positive ovulation test",
+  "Pozitivní těhotenský test": "Positive pregnancy test",
+  "Zapomenutá antikoncepce": "Missed contraception",
+  "Příznaky podle počtu dní": "Symptoms by number of days",
+  "Začala menstruace": "Period started",
+  "Skončila": "Period ended",
+  "{0}. den menstruace": "Period day {0}",
+  "Ovulační test": "Ovulation test",
+  "Test z lékárny. Pozitivní znamená, že ovulace přijde asi do dne a půl.": "A test from the pharmacy. Positive means ovulation is likely within about a day and a half.",
+  "Ranní teplota ve °C": "Morning temperature in °C",
+  "Měř hned po probuzení, než vstaneš. Po ovulaci obvykle stoupne asi o 0,2 až 0,4 °C.": "Measure right after waking, before you get up. It usually rises by about 0.2 to 0.4 °C after ovulation.",
+  "Ranní teplota": "Morning temperature",
+  "Po ovulaci teplota obvykle stoupne a drží se výš až do menstruace.": "After ovulation the temperature usually rises and stays higher until your period.",
+  "Souhrn pro gynekologa": "Summary for your gynaecologist",
+  "Přesně tohle bude v PDF. Sex ani poznámky v něm nejsou.": "This is exactly what the PDF will contain. Sex and notes are left out.",
+  "Za jak dlouho": "Time range",
+  "3 měsíce": "3 months",
+  "6 měsíců": "6 months",
+  "Uložit nebo poslat PDF": "Save or send PDF",
+  "Zatím tu není co ukázat.": "Nothing to show yet.",
+  "Vytvořeno {0}, zápisy od {1}": "Created {0}, entries since {1}",
+  "Vlastní zápisy z appky Bowtie, ne lékařský nález. Strana {0} z {1}": "Self-reported entries from the Bowtie app, not a medical finding. Page {0} of {1}",
+  "Vezmi si s sebou souhrn pro gynekologa, najdeš ho na stránce Přehled.": "Take the summary for your gynaecologist with you, it's on the Overview page.",
+  "Vzhled": "Appearance",
+  "Světlý": "Light",
+  "Tmavý": "Dark",
+  "Podle telefonu": "Match phone",
+  "Zámek": "Lock",
+  "Nastavit kód": "Set a code",
+  "Přidat Face ID nebo otisk": "Add Face ID or fingerprint",
+  "Vypnout zámek": "Turn off lock",
+  "Co se zobrazuje": "What's shown",
+  "Vybrat, co chci vidět": "Choose what I want to see",
+  "Ovulace a plodné dny": "Ovulation and fertile days",
+  "Sex, antikoncepce a těhotenský test": "Sex, contraception and pregnancy test",
+  "Do 15 let je to vypnuté. Jestli to potřebuješ, zapni si to, vidíš to jen ty. Kdyby tě někdo do něčeho nutil nebo sis nevěděla rady, zavolej zdarma na Linku bezpečí 116 111, kdykoli.": "This is off under 15. If you need it, turn it on, only you can see it. If someone is pressuring you or you don't know what to do, call a child helpline any time, it's free: 116 111 in Czechia and most of Europe.",
+  "Vypnutím se nic nesmaže, jen schová.": "Turning it off deletes nothing, it only hides it.",
+  "Zámek je zapnutý. Appka se zamkne pokaždé, když z ní odejdeš.": "The lock is on. The app locks every time you leave it.",
+  "Kód drží jen v tomhle telefonu. Když ho zapomeneš, půjde appka jen smazat.": "The code stays only on this phone. If you forget it, the app can only be erased.",
+  "Zadej kód": "Enter your code",
+  "Zadej ho ještě jednou": "Enter it once more",
+  "Vyber si 4 číslice": "Choose 4 digits",
+  "Zapomněla jsem kód": "I forgot my code",
+  "Zrušit": "Cancel",
+  "Moc pokusů. Zkus to za {0} s.": "Too many tries. Try again in {0} s.",
+  "Tenhle kód nesedí.": "That code doesn't match.",
+  "Kódy se lišily, začni znovu.": "The codes were different, start again.",
+  "Nepovedlo se to, zkus to znovu.": "That didn't work, try again.",
+  "Zadej kód, nebo to zkus znovu.": "Enter your code or try again.",
+  "Bez kódu jde appka jen smazat i se všemi zápisy. Bez zálohy je nejde vrátit. Smazat všechno?": "Without the code the app can only be erased with all entries. They can't be recovered without a backup. Erase everything?",
+  "Vypnout zámek?": "Turn off the lock?",
+  "Face ID se nepodařilo zapnout. Kód funguje dál.": "Face ID couldn't be turned on. Your code still works.",
+  "Face ID nebo otisk": "Face ID or fingerprint",
+  "Smazat číslici": "Delete digit",
 };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
@@ -636,18 +768,12 @@ const PRIZNAKY = [...EMOCE, "křeče", "bolest hlavy", "bolest zad", "únava", "
 const FAZE = [
   ["Menstruace", "Můžeš být unavená a mít křeče. Jestli ti bylo před menstruací hůř, obvykle se to během pár dní zlepší."],
   ["Po menstruaci", "Estrogen stoupá. Někdo má víc energie a lepší náladu."],
-  ["Kolem ovulace", "Estrogen bývá nejvýš. Někdo má víc energie a větší chuť na sex, někoho píchne v podbřišku."],
+  ["Kolem ovulace", "Estrogen bývá nejvýš. Někdo má víc energie, někoho píchne v podbřišku."],
   ["Po ovulaci", "Stoupá progesteron. Můžeš mít citlivější prsa a chtít spíš klid."],
   ["Před menstruací", "Estrogen i progesteron klesají. Může přijít podrážděnost, smutek, úzkost, únava, chutě nebo horší spánek. Když ti to pravidelně kazí normální dny, řekni to doktorovi."],
 ];
 // den cyklu od 1, ovulace vychází na den cyklus - 13
 const faze = (den, cyklus, typ) => den <= typ ? 0 : den > cyklus - 7 ? 4 : den < cyklus - 15 ? 1 : den <= cyklus - 11 ? 2 : 3;
-// orientační křivka 0 až 1, plynule mezi pevnými body
-function pohoda(den, cyklus) {
-  const body = [[1, .35], [cyklus - 14, .95], [cyklus, .15]];
-  const i = Math.max(1, body.findIndex(([x]) => den <= x)), [a, ya] = body[i - 1], [b, yb] = body[i];
-  return ya + (yb - ya) * (1 - Math.cos(Math.PI * (den - a) / (b - a))) / 2;
-}
 // kolikrát je která emoce zapsaná v jednotlivých fázích
 function emoceVeFazich({ obdobi, dny }, v) {
   const pocty = FAZE.map(() => ({}));
@@ -672,10 +798,12 @@ const VOLBY = {
   vytok: ["skoro žádný", "krémový", "vodnatý", "jako bílek", "neobvyklý"],
   test: ["negativní", "pozitivní"],
   antikoncepce: ["vzatá", "zapomenutá", "nouzová", "jiná metoda"],
+  lh: ["negativní", "pozitivní"], // ovulační test
 };
 const vyber = d => {
   const v = Object.fromEntries(Object.keys(VOLBY).filter(k => VOLBY[k].includes(d?.[k])).map(k => [k, d[k]]));
   if (v.sex === "nechráněný" && typeof d.cas === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.cas)) v.cas = d.cas;
+  if (typeof d?.teplota === "number" && d.teplota >= 35 && d.teplota <= 42) v.teplota = Math.round(d.teplota * 100) / 100;
   return v;
 };
 const HODINA = 36e5;
@@ -711,6 +839,59 @@ const pripominka = (cas, dnes) => ({ id: "denne", nazev: tr("🎀 Zapiš si dne�
 function pozitivni({ obdobi, dny }) {
   const od = obdobi.at(-1)?.od ?? -Infinity, k = Object.keys(dny).filter(k => dny[k].test && naCislo(k) >= od).sort().at(-1);
   return k && dny[k].test === "pozitivní" ? naCislo(k) : null;
+}
+// Pozitivní ovulační test v tomhle cyklu je přesnější než počítání dní: ovulace bývá asi den po prvním pozitivním.
+function podleTestu(v, { obdobi, dny }) {
+  const od = obdobi.at(-1)?.od, je = n => dny[naIso(n)]?.lh === "pozitivní";
+  if (od == null || v.hormony) return v;
+  let n = Math.max(...Object.keys(dny).map(naCislo).filter(n => n >= od && je(n)));
+  if (!Number.isFinite(n)) return v;
+  while (n > od && je(n - 1)) n--;
+  return { ...v, ovulace: [...v.ovulace.filter(x => x < od || x >= v.pristi), n + 1].sort((a, b) => a - b), plodne: [...v.plodne, [n - 4, n + 2]] };
+}
+// Do 15 let se sex, antikoncepce a těhotenský test neukazují, dokud si to sama nezapne. Bez roku narození ano.
+const ukazIntimni = (volba, rok, dnes) => volba ?? !(rok && new Date(dnes * 864e5).getUTCFullYear() - rok < 15);
+const cistNastaveni = j => ({ plodne: j?.plodne !== false, intimni: typeof j?.intimni === "boolean" ? j.intimni : null, vzhled: ["svetly", "tmavy"].includes(j?.vzhled) ? j.vzhled : "auto" });
+
+const predMesici = (n, m) => { const d = new Date(n * 864e5); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - m, d.getUTCDate()) / 864e5; };
+// Souhrn pro doktora: oddíly s řádky [co, hodnota]. Sex ani poznámky v něm schválně nejsou.
+function zprava({ obdobi, dny, telo = {} }, v, dnes, mesicu, intimni, d) {
+  const od = predMesici(dnes, mesicu);
+  const dlouhe = n => `${n} ${dnu(n)}`, zapisy = Object.entries(dny).map(([k, z]) => [naCislo(k), z]).filter(([n]) => n >= od && n <= dnes).sort((a, b) => a[0] - b[0]);
+  const dnyKde = f => zapisy.filter(([, z]) => f(z)).map(([n]) => d(n)).join(", "), pocty = {};
+  for (const [, z] of zapisy) for (const p of z.p) pocty[p] = (pocty[p] || 0) + 1;
+  const cykly = obdobi.map((x, i) => {
+    const dalsi = obdobi[i + 1]?.od, kon = konec(x, v.typ, dnes), v1 = zapisy.filter(([n]) => n >= x.od && n < (dalsi ?? Infinity));
+    const den = (f) => v1.filter(([, z]) => f(z)).map(([n]) => n - x.od + 1 + (jazyk === "en" ? "" : ".")).join(", "), silna = den(z => z.bolest === "silná"), stredni = den(z => z.bolest === "střední"), silne = den(z => z.krvaceni === "silné");
+    return [x.od, [x.do == null ? tr("od {0}", d(x.od)) : `${naIso(x.od).slice(0, 4) === naIso(x.do).slice(0, 4) ? d(x.od).replace(/[\s/]*\d{4}$/, "") : d(x.od)} – ${d(x.do)}`, [x.do == null ? "" : dlouhe(kon - x.od + 1), dalsi && tr("cyklus {0}", dlouhe(dalsi - x.od)), silne && tr("silné krvácení {0} den cyklu", silne), silna && tr("silná bolest {0} den cyklu", silna), stredni && tr("střední bolest {0} den cyklu", stredni)].filter(Boolean).join("; ")]];
+  }).filter(([n]) => n >= od).map(x => x[1]).reverse();
+  const mimo = zapisy.filter(([n, z]) => z.krvaceni && !obdobi.some(x => n >= x.od && n <= konec(x, v.typ, dnes))).map(([n, z]) => `${d(n)} (${tr(z.krvaceni)})`).join(", ");
+  return [
+    [tr("Přehled"), [[tr("Poslední menstruace začala"), obdobi.length && d(obdobi.at(-1).od)], [tr("Obvyklý cyklus"), v.cykly.length && dlouhe(v.delka)], [tr("Nejkratší a nejdelší"), v.cykly.length && tr("{0} a {1}", v.min, dlouhe(v.max))], [tr("Menstruace trvá"), obdobi.length && dlouhe(v.typ)],
+      [tr("Rok narození"), telo.rok], [tr("Výška"), telo.vyska && `${telo.vyska} cm`], [tr("Váha"), telo.vaha && `${telo.vaha} kg`], [tr("Hormonální antikoncepce"), telo.hormony && tr("ano")]]],
+    [tr("Menstruace a bolest"), cykly],
+    [tr("Další zápisy"), [[tr("Krvácení mimo menstruaci"), mimo], [tr("Neobvyklý výtok"), dnyKde(z => z.vytok === "neobvyklý")], [tr("Pozitivní ovulační test"), dnyKde(z => z.lh === "pozitivní")],
+      ...(intimni ? [[tr("Pozitivní těhotenský test"), dnyKde(z => z.test === "pozitivní")], [tr("Nouzová antikoncepce"), dnyKde(z => z.antikoncepce === "nouzová")], [tr("Zapomenutá antikoncepce"), dnyKde(z => z.antikoncepce === "zapomenutá")]] : [])]],
+    [tr("Příznaky podle počtu dní"), Object.entries(pocty).sort((a, b) => b[1] - a[1]).map(([p, n]) => [tr(p), dlouhe(n)])],
+  ].map(([n, radky]) => [n, radky.filter(([, x]) => x)]).filter(([, radky]) => radky.length);
+}
+// PDF z obrázků stránek (JPEG): písmo z obrázku umí háčky a čárky, vložené fonty by appku zvětšily mnohonásobně.
+function pdf(stranky) {
+  const kusy = [], kde = []; let delka = 0;
+  const pis = x => { const b = typeof x === "string" ? new TextEncoder().encode(x) : x; kusy.push(b); delka += b.length; };
+  const objekt = (...x) => { kde.push(delka); pis(`${kde.length} 0 obj\n`); x.forEach(pis); pis("\nendobj\n"); };
+  pis("%PDF-1.4\n");
+  objekt("<</Type/Catalog/Pages 2 0 R>>");
+  objekt(`<</Type/Pages/Count ${stranky.length}/Kids[${stranky.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}]>>`);
+  stranky.forEach(({ jpg, w, h }, i) => {
+    const n = 3 + i * 3, obsah = "q 595 0 0 842 0 0 cm /I Do Q";
+    objekt(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n + 2} 0 R>>>>/Contents ${n + 1} 0 R>>`);
+    objekt(`<</Length ${obsah.length}>>stream\n${obsah}\nendstream`);
+    objekt(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`, jpg, "\nendstream");
+  });
+  const xref = delka;
+  pis(`xref\n0 ${kde.length + 1}\n0000000000 65535 f \n${kde.map(n => `${String(n).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size ${kde.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(kusy, { type: "application/pdf" });
 }
 // Soubor zálohy je cizí vstup: vezme se jen to, co má správný tvar.
 function nacti(text) {
@@ -845,36 +1026,6 @@ async function precti(f) {
 
 const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny, telo: d.telo });
 
-const VETY = [
-  "Dneska stačí být na padesát procent. Zbytek je bonus.",
-  "Voda, jídlo, spánek. Zní to jako návod na kytku, ale funguje to.",
-  "Nemusíš mít plán. Stačí mít svačinu.",
-  "Kdo dneska vstal, ten už něco dokázal.",
-  "Odpočinek není odměna. Je to údržba.",
-  "Jestli tě dneska všichni štvou, možná fakt všichni štvou.",
-  "Dej si čokoládu. Je to skoro luštěnina.",
-  "Malý krok je pořád krok. I když vede do ledničky.",
-  "Tvoje tělo dělá těžkou práci. Zaslouží si tepláky.",
-  "Dneska je dobrý den na to neodepsat hned.",
-  "Buď na sebe tak hodná jako na cizího psa.",
-  "Svět počká. Čaj vystydne.",
-  "Říct ne je celá věta.",
-  "Když nevíš, dej si sprchu. Když víš, dej si ji taky.",
-  "Nikdo si nepamatuje, co jsi řekla ve třeťáku. Fakt.",
-  "Produktivita je fajn. Deka taky.",
-  "Dneska můžeš být hlavní postava, která si jde zdřímnout.",
-  "Zvládla jsi všechny svoje nejhorší dny. Zatím sto procent.",
-  "Nemusí to být hezké, stačí když to bude hotové.",
-  "Tři hluboké nádechy. Ten čtvrtý je zdarma.",
-  "Termofor je taky vztah.",
-  "Dneska se počítá i to, co nikdo neviděl.",
-  "Kdyby bylo nejhůř, existují hranolky.",
-  "Zítra to bude jiné. Možná i lepší, uvidíme.",
-  "Pochval se nahlas. Kočka to nikomu neřekne.",
-  "Neporovnávej svoje pondělí s cizí dovolenou.",
-  "Otevři okno, pusť písničku, zbytek se nějak poddá.",
-  "Máš nárok na druhou porci. I bez důvodu.",
-];
 </script>
 <script>
 const $ = id => document.getElementById(id), KLIC = "kolem-v1";
@@ -892,7 +1043,14 @@ function zmena(nova) {
   } catch { data = stara; alert(tr("Nepodařilo se to uložit. Zkontroluj, jestli nejsi v anonymním okně.")); }
   vykresli();
 }
-const muj = () => odhad(data.obdobi, dnes, pozitivni(data) != null, data.telo);
+// nastavení a zámek patří k telefonu, do zálohy nejdou
+let nast = cistNastaveni(); try { nast = cistNastaveni(JSON.parse(localStorage.getItem(KLIC + "-nastaveni"))); } catch {}
+const intimni = () => ukazIntimni(nast.intimni, data.telo?.rok, dnes);
+function zmenNastaveni(x) { nast = cistNastaveni({ ...nast, ...x }); try { localStorage.setItem(KLIC + "-nastaveni", JSON.stringify(nast)); } catch {} vykresli(); }
+// poškozený zápis zámku appku neotevře ani nezablokuje: bere se jako vypnutý
+let zamek = null, umiFace = false; try { const z = JSON.parse(localStorage.getItem(KLIC + "-zamek")); if (/^[0-9a-f]{32}$/.test(z?.sul) && /^[0-9a-f]{64}$/.test(z.otisk)) zamek = z; } catch {}
+const tmavyTelefon = matchMedia("(prefers-color-scheme:dark)");
+const muj = () => { const v = podleTestu(odhad(data.obdobi, dnes, pozitivni(data) != null, data.telo), data); return nast.plodne ? v : { ...v, plodne: [], ovulace: [] }; };
 const zmenObdobi = obdobi => zmena({ ...data, obdobi });
 
 function vykresliStav(v) {
@@ -922,20 +1080,17 @@ function vykresliStav(v) {
   }
   if (poskozeno) popis = tr("Uložené zápisy nejdou přečíst. Obnov je ze zálohy na stránce Více.");
   $("stav").className = trida; $("velke").textContent = velke; $("popis").textContent = popis;
-  $("veta").hidden = test != null; // vtip se sem nehodí
-  $("veta").textContent = tr(VETY[dnes % VETY.length]);
   $("zapsat").textContent = x ? tr("Zapsat dnešek") : tr("Jiný den");
-  $("zapsat").onclick = () => x ? otevri(dnes, !data.dny[naIso(dnes)]) : ukaz("sKalendar");
-  barvaListy();
+  $("zapsat").onclick = () => x ? otevri(dnes) : ukaz("sKalendar");
 }
 
 // horní lišta telefonu má barvu hlavičky, na ostatních stránkách barvu pozadí
 function barvaListy() {
-  document.querySelector("meta[name=theme-color]").content = $("sDnes").hidden ? "#fdfbfb" : { menstruace: "#f8dbe5", plodne: "#fdeee8", zpozdeni: "#eeeaf6" }[$("stav").className] || "#fbedf2";
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle($("stav")).getPropertyValue($("sDnes").hidden && $("plocha").hidden ? "--papir" : "--stav").trim();
 }
 
 function vykresliPlanB() {
-  const ted = Date.now(), p = pozitivni(data) == null && planB(data.dny, ted, data.telo?.hormony);
+  const ted = Date.now(), p = intimni() && pozitivni(data) == null && planB(data.dny, ted, data.telo?.hormony);
   $("planBRadek").hidden = !p;
   if (!p) return $("planB").close();
   const radky = [[tr("Pilulka s levonorgestrelem"), p.levonorgestrel], [tr("Pilulka s ulipristalem nebo měděné tělísko"), p.ulipristal]].filter(([, t]) => t > ted);
@@ -954,48 +1109,39 @@ function vykresliKalendar(v) {
   $("nazevMesice").textContent = datum(prvni, { month: "long", year: "numeric" });
   const prvky = Array.from({ length: 7 }, (_, i) => { const s = document.createElement("span"); s.textContent = datum(4 + i, { weekday: "short" }); return s; }) /* 5. 1. 1970 bylo pondělí */;
   for (let i = 0; i < pocet; i++) {
-    const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)];
-    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex" && k !== "cas")); // sex má srdíčko, tečku jen zbytek
+    const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)], sex = intimni() && z?.sex;
+    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => !["sex", "cas", ...(intimni() ? [] : ["antikoncepce", "test"])].includes(k))); // sex má srdíčko, tečku jen zbytek
     b.type = "button"; c.textContent = i + 1; b.append(c); b.disabled = n > dnes;
     if (!i) b.style.gridColumn = posun + 1;
     const stejny = k => druh(data.obdobi, v, k, dnes) === d; // menstruace přes konec řádku nebo měsíce zůstane rovná
     b.className = [d, d && !stejny(n - 1) && "zac", d && !stejny(n + 1) && "kon", n === dnes && "dnes"].filter(Boolean).join(" ");
     const znacky = document.createElement("span"); znacky.className = "znacky"; b.append(znacky);
-    for (const id of [ovu && "kvet", z?.sex && "srdce", jiny && "tecka"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
+    for (const id of [ovu && "kvet", sex && "srdce", jiny && "tecka"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
     if (n === dnes) b.setAttribute("aria-current", "date");
-    b.setAttribute("aria-label", [kratce(n), NAZVY[d], ovu && tr("asi ovulace"), z?.sex && tr("sex {0}", tr(z.sex)), jiny && tr("je tu zápis")].filter(Boolean).join(", "));
+    b.setAttribute("aria-label", [kratce(n), NAZVY[d], ovu && tr("asi ovulace"), sex && tr("sex {0}", tr(sex)), jiny && tr("je tu zápis")].filter(Boolean).join(", "));
     b.onclick = () => otevri(n);
     prvky.push(b);
   }
   $("sit").replaceChildren(...prvky);
 }
 
-let denGrafu = null;
+// kdo nechce vidět ovulaci, nemá ji ani v názvech
+const nazevFaze = i => tr(nast.plodne ? FAZE[i][0] : { 2: "Uprostřed cyklu", 3: "Druhá půlka cyklu" }[i] ?? FAZE[i][0]);
 function vykresliNaladu(v) {
-  const x = data.obdobi.at(-1), L = v.delka, dnesni = x ? dnes - x.od + 1 : null, proc = pozitivni(data) != null ? tr("Máš zapsaný pozitivní test, graf cyklu teď neplatí.")
-    : v.hormony ? tr("S hormonální antikoncepcí se hormony mění jinak, tenhle graf by nesedel.")
-    : L < 21 ? tr("Cykly máš kratší než 21 dní, odhad nálady by nesedel.") : "";
-  $("bezGrafu").hidden = !proc; $("bezGrafu").textContent = proc; $("sGrafem").hidden = !!proc;
+  const x = data.obdobi.at(-1), L = v.delka, den = x ? dnes - x.od + 1 : 0, proc = pozitivni(data) != null ? tr("Máš zapsaný pozitivní test, fáze cyklu teď neplatí.")
+    : v.hormony ? tr("S hormonální antikoncepcí se hormony mění jinak, fáze cyklu by neseděly.")
+    : L < 21 ? tr("Cykly máš kratší než 21 dní, fáze by neseděly.") : !x ? tr("Až zapíšeš menstruaci, uvidíš tu, v jaké části cyklu jsi.") : den > L ? tr("Menstruace se zpozdila, část cyklu teď nejde odhadnout.") : "";
+  $("bezFaze").hidden = !proc; $("bezFaze").textContent = proc; $("sFazi").hidden = !!proc;
   if (!proc) {
-    const znam = dnesni != null && dnesni <= L, den = Math.min(L, denGrafu ?? (znam ? dnesni : 1)), r = $("denCyklu");
-    // okraje 14 odpovídají polovině táhla, bod grafu je tak přesně nad ním
-    const X = d => 14 + (d - 1) / (L - 1) * 312, Y = d => 118 - pohoda(d, L) * 96;
-    const cara = Array.from({ length: 2 * L - 1 }, (_, i) => 1 + i / 2).map((d, i) => `${i ? "L" : "M"}${X(d).toFixed(1)} ${Y(d).toFixed(1)}`).join("");
-    $("graf").innerHTML = `<path d="${cara}V122H14Z" fill="#faeaf0"/><path d="${cara}" fill="none" stroke="#c2185b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
-      + (znam ? `<path d="M${X(dnesni)} ${Y(dnesni)}V122" stroke="#4a1535" stroke-width="2" stroke-dasharray="3 4"/><text x="${Math.max(30, Math.min(310, X(dnesni)))}" y="140" text-anchor="middle">${tr("dnes")}</text>` : "")
-      + `<circle cx="${X(den)}" cy="${Y(den)}" r="9" fill="#c2185b" stroke="#fff" stroke-width="4"/><text x="14" y="12">${tr("líp")}</text><text x="18" y="115">${tr("hůř")}</text>`;
-    const [nazev, text] = FAZE[faze(den, L, v.typ)].map(x => tr(x));
-    r.max = L; r.value = den; r.setAttribute("aria-valuetext", tr("{0}. den, {1}", den, nazev));
-    $("faze").textContent = tr("{0}. den: {1}", den, nazev.toLowerCase());
-    $("fazeText").textContent = text + (x && !znam && denGrafu == null ? tr(" Menstruace se zpozdila, dnešek proto v grafu není.") : "");
+    const f = faze(den, L, v.typ);
+    $("faze").textContent = tr("{0}. den: {1}", den, nazevFaze(f).toLowerCase()); $("fazeText").textContent = tr(FAZE[f][1]);
   }
-  const emoce = emoceVeFazich(data, v).map((e, i) => [tr(FAZE[i][0]), e]).filter(([, e]) => e.length);
+  const emoce = emoceVeFazich(data, v).map((e, i) => [nazevFaze(i), e]).filter(([, e]) => e.length);
   $("bezEmoci").textContent = v.hormony ? tr("Co jsi zapsala, najdeš v měsíčním přehledu.") : tr("Zapisuj si emoce a uvidíš tu, co cítíš v jaké části cyklu.");
   $("bezEmoci").hidden = emoce.length > 0;
   $("emoceFazi").replaceChildren(...emoce.flatMap(([f, e]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = f; d.textContent = e.slice(0, 3).map(([n, k]) => `${tr(n)} ${k}×`).join(", "); return [t, d]; }));
 }
-$("denCyklu").oninput = () => { denGrafu = +$("denCyklu").value; vykresliNaladu(muj()); };
-$("zapsatNaladu").onclick = () => otevri(dnes, true);
+$("zapsatNaladu").onclick = () => otevri(dnes);
 
 const radkyDo = (id, radky) => $(id).replaceChildren(...radky.flatMap(([a, b]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = a; d.textContent = b; return [t, d]; }));
 let obdobiPrehledu = null, rocne = false;
@@ -1010,7 +1156,7 @@ function vykresliSouhrn(v) {
       const b = document.createElement("button"), s = souhrn(data, v, r, k, dnes), od = Date.UTC(r, k, 1) / 864e5, pocet = Date.UTC(r, k + 1, 1) / 864e5 - od, posun = (new Date(od * 864e5).getUTCDay() + 6) % 7;
       const body = Array.from({ length: pocet }, (_, i) => {
         const d = druh(data.obdobi, v, od + i, dnes), p = posun + i;
-        return `<circle cx="${5 + p % 7 * 10}" cy="${5 + Math.floor(p / 7) * 10}" r="4" fill="${{ m: "#c2185b", o: "#e8a0b6" }[d] || "#f3e6ec"}"${od + i === dnes ? ' stroke="#4a1535" stroke-width="1.5"' : ""}/>`;
+        return `<circle cx="${5 + p % 7 * 10}" cy="${5 + Math.floor(p / 7) * 10}" r="4" style="fill:${{ m: "#c2185b", o: "#e8a0b6" }[d] || "var(--prazdny)"}"${od + i === dnes ? ' stroke="currentColor" stroke-width="1.5"' : ""}/>`;
       }).join("");
       b.type = "button"; b.innerHTML = `${nazev(k)}<svg viewBox="0 0 70 60" aria-hidden="true">${body}</svg>`;
       b.setAttribute("aria-label", [nazev(k), s.menstruace && tr("menstruace {0} {1}", s.menstruace, dnu(s.menstruace)), s.ceka.length && tr("odhad od {0}", s.ceka.map(kratce).join(tr(" a ")))].filter(Boolean).join(", "));
@@ -1021,7 +1167,7 @@ function vykresliSouhrn(v) {
   }
   const s = souhrn(data, v, r, m, dnes), top = seznam => Object.entries(s.priznaky).filter(([p]) => EMOCE.includes(p) === seznam).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, n]) => `${tr(p)} ${n}×`).join(", ");
   const radky = [[tr("Menstruace"), s.menstruace && `${s.menstruace} ${dnu(s.menstruace)}`], [tr("Menstruace začne asi"), s.ceka.map(kratce).join(", ")], [tr("Ovulace asi"), s.ovulace.map(kratce).join(", ")],
-    [tr("Emoce"), top(true)], [tr("Tělo"), top(false)], [tr("Silná bolest"), s.bolest && `${s.bolest}×`], [tr("Sex"), s.sex && `${s.sex}×`], [tr("Zapsané dny"), s.dni]].filter(([, x]) => x);
+    [tr("Emoce"), top(true)], [tr("Tělo"), top(false)], [tr("Silná bolest"), s.bolest && `${s.bolest}×`], [tr("Sex"), intimni() && s.sex && `${s.sex}×`], [tr("Zapsané dny"), s.dni]].filter(([, x]) => x);
   radkyDo("souhrn", radky); $("souhrnPrazdny").hidden = radky.length > 0;
 }
 const posunPrehled = o => {
@@ -1035,15 +1181,28 @@ function vykresliTelo(v) {
   const t = data.telo || {};
   radkyDo("oTobe", [[tr("Menstruace trvá"), t.trva && `${t.trva} ${dnu(t.trva)}`], [tr("Délka cyklu"), t.cyklus && `${t.cyklus} ${dnu(t.cyklus)}`], [tr("Bolest"), tr(t.bolest)], [tr("Síla"), tr(t.sila)], [tr("Rok narození"), t.rok], [tr("Výška"), t.vyska && `${t.vyska} cm`], [tr("Váha"), t.vaha && `${t.vaha} kg`], [tr("Hormonální antikoncepce"), t.hormony && tr("ano")]].filter(([, x]) => x));
   $("teloText").textContent = [!data.telo && tr("Zatím tu nic není. Pár odpovědí pomůže s odhadem, hlavně na začátku."),
-    t.hormony && tr("Ovulaci, plodné dny a graf nálady teď neukazuju, s hormonální antikoncepcí by neseděly."),
+    t.hormony && tr("Ovulaci a plodné dny teď neukazuju, s hormonální antikoncepcí by neseděly."),
     t.bolest === "hodně bolí" && tr("Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi."),
     v.cykly.length > 2 ? tr("Máš zapsané aspoň tři cykly, počítám už jen z nich.") : (t.rok || t.cyklus) && tr("Zatím počítám s cyklem {0} {1}.", v.delka, dnu(v.delka))].filter(Boolean).join(" ");
+}
+
+// teploty od začátku poslední menstruace, bez ní za 40 dní
+function vykresliTeploty() {
+  const od = data.obdobi.at(-1)?.od ?? dnes - 40, b = Object.entries(data.dny).map(([k, z]) => [naCislo(k), z.teplota]).filter(([n, t]) => t && n >= od && n <= dnes).sort((a, c) => a[0] - c[0]);
+  $("teploty").hidden = b.length < 3 || !nast.plodne;
+  if ($("teploty").hidden) return;
+  const t = b.map(x => x[1]), min = Math.min(...t) - .1, max = Math.max(...t) + .1, sirka = Math.max(1, b.at(-1)[0] - b[0][0]);
+  const X = n => 40 + (n - b[0][0]) / sirka * 285, Y = c => 12 + (max - c) / (max - min) * 86, cislo = c => c.toLocaleString(jazyk === "en" ? "en-GB" : "cs-CZ", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  $("teplotyGraf").innerHTML = `<svg viewBox="0 0 340 122" role="img" aria-label="${b.map(([n, c]) => `${kratce(n)} ${cislo(c)} °C`).join(", ")}">`
+    + `<text x="0" y="${Y(max - .1) + 4}">${cislo(max - .1)}</text><text x="0" y="${Y(min + .1) + 4}">${cislo(min + .1)}</text><path d="${b.map(([n, c], i) => `${i ? "L" : "M"}${X(n).toFixed(1)} ${Y(c).toFixed(1)}`).join("")}" fill="none" stroke="#c2185b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+    + b.map(([n, c]) => `<circle cx="${X(n).toFixed(1)}" cy="${Y(c).toFixed(1)}" r="3.5" fill="#c2185b"/>`).join("") + `<text x="40" y="118" text-anchor="middle">${kratce(b[0][0])}</text><text x="325" y="118" text-anchor="end">${kratce(b.at(-1)[0])}</text></svg>`;
 }
 
 function vykresliPrehled(v) {
   vykresliSouhrn(v); vykresliTelo(v);
   $("dalsiMesice").hidden = !v.menstruace.length;
-  radkyDo("predpoved", v.menstruace.slice(0, 6).map(([od], k) => [datum(od, { month: "long", year: "numeric" }), tr("asi {0} ± {1} {2}", kratce(od), nejistota(v, k), dnu(nejistota(v, k)))]));
+  radkyDo("predpoved", v.menstruace.slice(0, 3).map(([od], k) => [datum(od, { day: "numeric", month: "long", year: "numeric" }), `± ${nejistota(v, k)} ${dnu(nejistota(v, k))}`]));
+  vykresliTeploty();
   $("prehled").hidden = !v.cykly.length; $("prazdno").hidden = !!v.cykly.length;
   const radky = [[tr("Obvyklý cyklus"), `${v.delka} ${dnu(v.delka)}`], [tr("Nejkratší a nejdelší"), tr("{0} a {1}", v.min, v.max)], [tr("Menstruace trvá"), `${v.typ} ${dnu(v.typ)}`], [tr("Poslední cykly"), v.cykly.join(", ")]];
   radkyDo("cisla", radky);
@@ -1055,25 +1214,35 @@ function vykresliPrehled(v) {
 function vykresli() {
   const v = muj(), d = new Date(dnes * 864e5);
   mesic ||= [d.getUTCFullYear(), d.getUTCMonth()];
-  vykresliStav(v); vykresliPlanB(); vykresliKalendar(v); vykresliNaladu(v); vykresliPrehled(v);
+  vykresliStav(v); vykresliPlanB(); vykresliKalendar(v); vykresliNaladu(v); vykresliPrehled(v); vykresliNastaveni(v); barvaListy();
+}
+function vykresliNastaveni(v) {
+  for (const e of document.querySelectorAll("[data-intimni]")) e.hidden = !intimni();
+  for (const e of document.querySelectorAll("[data-plodne]")) e.hidden = !nast.plodne || !!v.hormony;
+  $("pPlodne").checked = nast.plodne; $("pIntimni").checked = intimni();
+  $("do15").hidden = ukazIntimni(null, data.telo?.rok, dnes);
+  document.documentElement.toggleAttribute("data-tmavy", nast.vzhled === "tmavy" || (nast.vzhled === "auto" && tmavyTelefon.matches));
+  for (const b of document.querySelectorAll("[data-vzhled]")) b.setAttribute("aria-pressed", b.dataset.vzhled === nast.vzhled);
+  $("zamekStav").textContent = zamek ? tr("Zámek je zapnutý. Appka se zamkne pokaždé, když z ní odejdeš.") : tr("Kód drží jen v tomhle telefonu. Když ho zapomeneš, půjde appka jen smazat.");
+  $("zamekZapnout").hidden = !!zamek; $("zamekVypnout").hidden = !zamek; $("zamekFace").hidden = !zamek || !!zamek.face || !umiFace;
 }
 
 const bezPohybu = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-// Okno po krocích. Poslední krok je shrnutí, z něj jde skočit na jednu otázku a zpátky.
+// Okno po krocích.
 function pruvodce(id, { vynech = () => false, poKroku = () => {} } = {}) {
   const d = $(id), kroky = [...d.querySelectorAll(".krok")], posledni = kroky.length - 1, zpet = d.querySelector("[data-zpet]"), dal = d.querySelector("[data-dal]");
-  let i = 0, skok = false;
+  let i = 0;
   const vedle = o => { let k = i + o; while (k > 0 && k < posledni && vynech(kroky[k])) k += o; return k; };
   const popisek = () => {
     const vyplneno = [...kroky[i].querySelectorAll("input, textarea")].some(x => x.type === "checkbox" ? x.checked : x.value);
-    const text = kroky[i].dataset.tlacitko ?? (skok ? "Hotovo" : vyplneno ? "Pokračovat" : "Přeskočit");
+    const text = kroky[i].dataset.tlacitko ?? (vyplneno ? "Pokračovat" : "Přeskočit");
     dal.textContent = tr(text); dal.classList.toggle("tichy", text === "Přeskočit");
   };
   const ukaz = (k, smer) => {
     if (smer) poKroku(k === posledni);
     i = k; kroky.forEach((x, j) => { x.hidden = j !== i; });
-    zpet.style.visibility = i && (i < posledni || id === "uvod") ? "" : "hidden";
-    d.querySelector(".postup").style.visibility = i < posledni && !skok ? "" : "hidden";
+    zpet.style.visibility = i ? "" : "hidden";
+    d.querySelector(".postup").style.visibility = i < posledni ? "" : "hidden";
     d.querySelector(".postup i").style.transform = `scaleX(${(i + 1) / kroky.length})`;
     popisek(); kroky[i].scrollTop = 0;
     if (smer && !bezPohybu()) kroky[i].animate([{ opacity: 0, transform: `translateX(${smer * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease-out" });
@@ -1082,19 +1251,18 @@ function pruvodce(id, { vynech = () => false, poKroku = () => {} } = {}) {
   const jdiDal = () => {
     if ([...kroky[i].querySelectorAll("input")].some(x => !x.reportValidity())) return;
     if (i === posledni) return d.close();
-    const byl = skok; skok = false; ukaz(byl ? posledni : vedle(1), 1);
+    ukaz(vedle(1), 1);
   };
   dal.onclick = jdiDal;
-  zpet.onclick = () => { const byl = skok; skok = false; ukaz(byl ? posledni : vedle(-1), -1); };
+  zpet.onclick = () => ukaz(vedle(-1), -1);
   d.querySelector("[data-zavrit]").onclick = () => d.close();
-  d.addEventListener("click", e => { if (e.target === d && id !== "uvod") d.close(); });
   d.addEventListener("input", popisek);
-  // u otázky s jednou odpovědí jde appka dál sama; nechráněný sex se ještě ptá na čas
+  // u otázky s jednou odpovědí jde appka dál sama
   d.addEventListener("change", e => {
     const tady = i;
-    if (e.target.checked && e.target.closest("[data-sam]") && e.target.value !== "nechráněný") setTimeout(() => { if (d.open && i === tady && e.target.checked) jdiDal(); }, 220);
+    if (e.target.checked && e.target.closest("[data-sam]")) setTimeout(() => { if (d.open && i === tady && e.target.checked) jdiDal(); }, 220);
   });
-  return { otevri: k => { skok = false; d.showModal(); ukaz(k < 0 ? posledni : k, 0); }, skoc: k => { skok = true; ukaz(k, 1); }, dal: jdiDal, kroky };
+  return { otevri: () => { d.showModal(); ukaz(0, 0); }, dal: jdiDal };
 }
 
 function cip(kam, p) {
@@ -1108,52 +1276,47 @@ const vybrane = id => $(id).querySelector("input:checked")?.value;
 const nastav = (id, hodnoty) => { for (const c of $(id).querySelectorAll("input")) c.checked = hodnoty.includes(c.value); };
 for (const p of PRIZNAKY) cip(EMOCE.includes(p) ? "emoce" : "priznaky", p);
 for (const k in VOLBY) jedno(k, VOLBY[k]);
-$("sex").addEventListener("change", () => { $("casPole").hidden = vybrane("sex") !== "nechráněný"; });
+const ukazCas = () => { $("casPole").hidden = !intimni() || vybrane("sex") !== "nechráněný"; };
 
 const zaznam = () => {
   const p = [...$("den").querySelectorAll("#emoce input:checked, #priznaky input:checked")].map(i => i.value), t = $("poznamka").value.trim();
-  const volby = vyber({ ...Object.fromEntries(Object.keys(VOLBY).map(k => [k, vybrane(k)])), cas: $("cas").value });
+  const volby = vyber({ ...Object.fromEntries(Object.keys(VOLBY).map(k => [k, vybrane(k)])), cas: $("cas").value, teplota: $("teplota").validity.valid && $("teplota").value ? +$("teplota").value : undefined });
   return p.length || t || Object.keys(volby).length ? { p, t, ...volby } : undefined;
 };
-// ukládá se po každém kroku i při zavření, třeba přes Esc nebo klepnutí vedle
+// ukládá se po každém klepnutí i při zavření, třeba přes Esc nebo klepnutí vedle
 function ulozDen() {
   const klic = naIso(otevreny), { [klic]: stary, ...dny } = data.dny, novy = zaznam();
   if (novy) dny[klic] = novy;
   if (JSON.stringify(stary) !== JSON.stringify(novy)) zmena({ ...data, dny });
 }
-const denKroky = pruvodce("den", { poKroku: konci => { ulozDen(); if (konci) vykresliDen(); } });
 function vykresliDen() {
-  const n = otevreny, x = data.obdobi.find(y => n >= y.od && n <= konec(y, muj().typ, dnes)), z = zaznam() ?? { p: [] };
-  $("zacala").hidden = $("zacalaTed").hidden = x?.od === n;
-  $("skoncila").hidden = !kUkonceni(data.obdobi, n) || x?.do === n;
+  const n = otevreny, typ = muj().typ, x = data.obdobi.find(y => n >= y.od && n <= konec(y, typ, dnes));
+  $("denStav").textContent = x ? tr("{0}. den menstruace", n - x.od + 1) : "";
+  $("zacala").hidden = x?.od === n;
+  const u = kUkonceni(data.obdobi, n); $("skoncila").hidden = !u || u.do === n || (u.do != null && n > u.do + 2);
   $("smazat").hidden = !x;
-  const slova = emoce => z.p.filter(p => EMOCE.includes(p) === emoce).map(p => tr(p)).join(", ");
-  const co = [slova(true), tr(z.bolest), slova(false), tr(z.krvaceni), tr(z.antikoncepce), tr(z.sex), [z.vytok && tr("výtok {0}", tr(z.vytok)), z.test && tr("test {0}", tr(z.test)), z.t && tr("poznámka")].filter(Boolean).join(", ")];
-  $("denRadky").replaceChildren(...co.map((text, k) => {
-    const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("span");
-    b.type = "button"; b.textContent = tr(denKroky.kroky[k].dataset.nazev); s.textContent = text || "+"; if (!text) s.setAttribute("aria-label", tr("nic, přidat"));
-    b.append(s); b.onclick = () => denKroky.skoc(k); li.append(b); return li;
-  }));
 }
-// postupne = projít otázky od první, jinak rovnou shrnutí dne
-function otevri(n, postupne) {
+function otevri(n) {
   otevreny = n;
   const z = data.dny[naIso(n)] || { p: [], t: "" };
-  $("denNazev").textContent = datum(n, { weekday: "long", day: "numeric", month: "long" });
-  for (const h of $("den").querySelectorAll("[data-dnes]")) h.textContent = tr(n === dnes ? h.dataset.dnes : h.dataset.jindy);
+  $("denNazev").textContent = n === dnes ? tr("Dnes") : datum(n, { weekday: "long", day: "numeric", month: "long" });
   nastav("emoce", z.p); nastav("priznaky", z.p);
   for (const k in VOLBY) nastav(k, [z[k]]);
-  $("cas").value = z.cas || ""; $("casPole").hidden = z.sex !== "nechráněný"; $("poznamka").value = z.t;
-  vykresliDen(); denKroky.otevri(postupne ? 0 : -1);
+  $("cas").value = z.cas || ""; $("poznamka").value = z.t; $("teplota").value = z.teplota ?? ""; ukazCas();
+  $("dalsiZapis").open = !!(z.vytok || z.t || (intimni() && z.test) || (nast.plodne && (z.lh || z.teplota)));
+  vykresliDen(); $("den").showModal(); $("den").querySelector(".krok").scrollTop = 0; $("denNazev").focus({ preventScroll: true });
 }
-$("zacala").onclick = () => { zmenObdobi(zacni(data.obdobi, otevreny)); $("den").close(); };
-$("zacalaTed").onclick = () => { zmenObdobi(zacni(data.obdobi, otevreny)); vykresliDen(); denKroky.dal(); };
-$("skoncila").onclick = () => { zmenObdobi(ukonci(data.obdobi, otevreny)); $("den").close(); };
+$("den").addEventListener("change", () => { ukazCas(); ulozDen(); });
+$("zacala").onclick = () => { zmenObdobi(zacni(data.obdobi, otevreny)); vykresliDen(); };
+$("skoncila").onclick = () => { zmenObdobi(ukonci(data.obdobi, otevreny)); vykresliDen(); };
 $("smazat").onclick = () => {
   if (!confirm(tr("Smazat celou tuhle menstruaci?"))) return;
   const typ = muj().typ;
-  zmenObdobi(data.obdobi.filter(x => !(otevreny >= x.od && otevreny <= konec(x, typ, dnes)))); $("den").close();
+  zmenObdobi(data.obdobi.filter(x => !(otevreny >= x.od && otevreny <= konec(x, typ, dnes)))); vykresliDen();
 };
+$("denHotovo").onclick = () => { if ($("teplota").reportValidity()) $("den").close(); };
+$("denZavrit").onclick = () => $("den").close();
+$("den").addEventListener("click", e => { if (e.target === $("den")) $("den").close(); });
 $("den").onclose = ulozDen;
 
 // ---- úvodní otázky ----
@@ -1175,7 +1338,7 @@ function otevriUvod() {
   for (const k in CISLA) $(CISLA[k]).value = t[k] ?? "";
   $("uDatum").value = ""; $("uDatum").max = naIso(dnes); $("uDatum").min = naIso(dnes - 400);
   nastav("uTrva", [String(t.trva)]); nastav("uBolest", [t.bolest]); nastav("uSila", [t.sila]); nastav("uHormony", [t.hormony ? "ano" : data.telo ? "ne" : ""]);
-  uvodKroky.otevri(0);
+  uvodKroky.otevri();
 }
 $("uvod").onclose = () => { ulozUvod(); try { localStorage.setItem(KLIC + "-uvod", "1"); } catch {} };
 $("upravit").onclick = otevriUvod;
@@ -1202,7 +1365,7 @@ function ukaz(id) {
     $(b.dataset.s).hidden = b.dataset.s !== id;
     if (b.dataset.s === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
-  denGrafu = null; vykresli(); scrollTo(0, 0);
+  vykresli(); scrollTo(0, 0);
 }
 // klepnutí na kapku: poskočí a vyletí srdíčka
 $("kapka").onclick = () => {
@@ -1253,15 +1416,133 @@ $("soubor").onchange = async () => {
   } catch (e) { alert(tr("Obnovit to nejde: {0}.", e instanceof SyntaxError ? tr("soubor není záloha z Bowtie") : e.message)); }
   $("soubor").value = "";
 };
-$("smazatVse").onclick = () => {
-  if (!confirm(tr("Smazat všechny zápisy z telefonu? Bez zálohy to nejde vrátit."))) return;
-  localStorage.removeItem(KLIC + "-poskozene"); localStorage.removeItem(KLIC + "-uvod"); poskozeno = false; zmena({ obdobi: [], dny: {} }); ukaz("sDnes"); otevriUvod();
-};
+function vymaz() {
+  for (const k of ["-poskozene", "-uvod", "-nastaveni", "-zamek"]) localStorage.removeItem(KLIC + k);
+  poskozeno = false; zamek = null; nast = cistNastaveni(); zmena({ obdobi: [], dny: {} }); ukaz("sDnes"); otevriUvod();
+}
+$("smazatVse").onclick = () => { if (confirm(tr("Smazat všechny zápisy z telefonu? Bez zálohy to nejde vrátit."))) vymaz(); };
 // appka otevřená přes noc: po návratu přepočítat dnešek
-document.addEventListener("visibilitychange", () => { if (!document.hidden && dnes !== dnesek()) { dnes = dnesek(); mesic = null; vykresli(); } else if (!document.hidden) vykresliPlanB(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return zamkni(); zeptejSeFace(); if (dnes !== dnesek()) { dnes = dnesek(); mesic = null; vykresli(); } else vykresliPlanB(); });
+
+// ---- souhrn pro gynekologa ----
+let mesicu = 6;
+const ciselne = n => datum(n, { day: "numeric", month: "numeric", year: "numeric" });
+const mojeZprava = () => zprava(data, muj(), dnes, mesicu, intimni(), ciselne);
+function vykresliZpravu() {
+  const casti = mojeZprava();
+  for (const b of document.querySelectorAll("[data-mesicu]")) b.setAttribute("aria-pressed", +b.dataset.mesicu === mesicu);
+  $("zpravaObsah").replaceChildren(...casti.flatMap(([nadpis, radky], i) => {
+    const h = document.createElement("h3"), dl = document.createElement("dl"); h.textContent = nadpis; dl.id = `zprava${i}`;
+    dl.append(...radky.flatMap(([a, b]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = a; d.textContent = b; return [t, d]; }));
+    return [h, dl];
+  }));
+  if (!casti.length) $("zpravaObsah").textContent = tr("Zatím tu není co ukázat.");
+  $("zpravaPdf").hidden = !casti.length;
+}
+for (const b of document.querySelectorAll("[data-mesicu]")) b.onclick = () => { mesicu = +b.dataset.mesicu; vykresliZpravu(); };
+$("souhrnDoktor").onclick = () => { vykresliZpravu(); $("zprava").showModal(); $("zprava").scrollTop = 0; };
+$("zpravaZavrit").onclick = () => $("zprava").close();
+$("zprava").onclick = e => { if (e.target === $("zprava")) $("zprava").close(); };
+// stránka A4 při 150 bodech na palec
+function nakresliZpravu() {
+  const W = 1240, H = 1754, O = 100, platna = []; let c, y;
+  const pismo = (vel, tucne) => { c.font = `${tucne ? 600 : 400} ${vel}px -apple-system, system-ui, sans-serif`; };
+  const nova = () => { const p = document.createElement("canvas"); p.width = W; p.height = H; c = p.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#222"; c.textBaseline = "top"; y = O; platna.push(p); };
+  const zalom = (text, sirka) => { const r = [""]; for (const slovo of String(text).split(" ")) { const z = r.at(-1) ? `${r.at(-1)} ${slovo}` : slovo; if (r.at(-1) && c.measureText(z).width > sirka) r.push(slovo); else r[r.length - 1] = z; } return r; };
+  nova(); pismo(44, true); c.fillText(tr("Souhrn pro gynekologa"), O, y); y += 64;
+  pismo(24); c.fillStyle = "#555"; c.fillText(tr("Vytvořeno {0}, zápisy od {1}", ciselne(dnes), ciselne(predMesici(dnes, mesicu))), O, y); y += 60; c.fillStyle = "#222";
+  for (const [nadpis, radky] of mojeZprava()) {
+    if (y > H - 260) nova();
+    y += 20; pismo(30, true); c.fillText(nadpis, O, y); y += 48;
+    for (const [a, b] of radky) {
+      pismo(25); const l = zalom(a, 400), p = zalom(b, W - 2 * O - 430);
+      if (y + Math.max(l.length, p.length) * 34 > H - O - 40) { nova(); pismo(25); }
+      for (let i = 0; i < Math.max(l.length, p.length); i++) { if (l[i]) c.fillText(l[i], O, y); if (p[i]) c.fillText(p[i], O + 430, y); y += 34; }
+      y += 8; c.fillStyle = "#ddd"; c.fillRect(O, y, W - 2 * O, 1); c.fillStyle = "#222"; y += 9;
+    }
+  }
+  platna.forEach((p, i) => { c = p.getContext("2d"); pismo(20); c.fillStyle = "#555"; c.fillText(tr("Vlastní zápisy z appky Bowtie, ne lékařský nález. Strana {0} z {1}", i + 1, platna.length), O, H - 70); });
+  return platna;
+}
+$("zpravaPdf").onclick = () => {
+  // bez čekání: iPhone dovolí sdílení jen hned po klepnutí
+  const stranky = nakresliZpravu().map(p => ({ w: p.width, h: p.height, jpg: Uint8Array.from(atob(p.toDataURL("image/jpeg", .85).split(",")[1]), z => z.charCodeAt(0)) }));
+  posliSoubor(new File([pdf(stranky)], `bowtie-souhrn-${naIso(dnes)}.pdf`, { type: "application/pdf" }));
+};
+
+// ---- nastavení ----
+for (const b of document.querySelectorAll("[data-vzhled]")) b.onclick = () => zmenNastaveni({ vzhled: b.dataset.vzhled });
+$("pPlodne").onchange = () => zmenNastaveni({ plodne: $("pPlodne").checked });
+$("pIntimni").onchange = () => zmenNastaveni({ intimni: $("pIntimni").checked });
+tmavyTelefon.addEventListener("change", vykresli);
+
+// ---- zámek ----
+// Je to závora před zvědavýma očima: zápisy v telefonu nešifruje, čtyři číslice by stejně šly uhodnout.
+const naHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""), zHex = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16)), nahodne = n => crypto.getRandomValues(new Uint8Array(n));
+const otisk = async (kod, sul) => naHex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: zHex(sul), iterations: 1e5 }, await crypto.subtle.importKey("raw", new TextEncoder().encode(kod), "PBKDF2", false, ["deriveBits"]), 256));
+const ulozZamek = z => { if (z) localStorage.setItem(KLIC + "-zamek", JSON.stringify(z)); else localStorage.removeItem(KLIC + "-zamek"); zamek = z; };
+let zamceno = false, kod = "", prvniKod = null, pocita = false, dotaz = null;
+function vykresliZamek(text = "") {
+  $("zamekNazev").textContent = zamceno ? tr("Zadej kód") : prvniKod ? tr("Zadej ho ještě jednou") : tr("Vyber si 4 číslice");
+  $("zamekText").textContent = text; $("zamekJinak").textContent = zamceno ? tr("Zapomněla jsem kód") : tr("Zrušit");
+  $("klavesaFace").style.visibility = zamceno && zamek?.face ? "" : "hidden";
+  document.querySelectorAll(".tecky i").forEach((t, i) => t.classList.toggle("plna", i < kod.length));
+}
+function otevriZamek() { kod = ""; prvniKod = null; vykresliZamek(); if (!$("zamek").open) $("zamek").showModal(); $("zamekNazev").focus(); }
+function zamkni() { if (zamek && !zamceno) { zamceno = true; otevriZamek(); } }
+function odemkni() { zamceno = false; dotaz?.abort(); if (zamek?.chyb) ulozZamek({ ...zamek, chyb: 0, do: 0 }); $("zamek").close(); }
+async function zadej(cislice) {
+  if (pocita || kod.length > 3) return;
+  kod += cislice; vykresliZamek();
+  if (kod.length < 4) return;
+  pocita = true;
+  try {
+    if (zamceno) {
+      const zbyvaS = Math.ceil(((zamek.do || 0) - Date.now()) / 1000);
+      if (zbyvaS > 0) { kod = ""; return vykresliZamek(tr("Moc pokusů. Zkus to za {0} s.", zbyvaS)); }
+      if (await otisk(kod, zamek.sul) === zamek.otisk) return odemkni();
+      const chyb = (zamek.chyb || 0) + 1; ulozZamek({ ...zamek, chyb, do: chyb % 5 ? 0 : Date.now() + 3e4 });
+      kod = ""; vykresliZamek(tr("Tenhle kód nesedí."));
+      if (!bezPohybu()) document.querySelector(".tecky").animate([0, -8, 8, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 260);
+    } else if (!prvniKod) { await new Promise(f => setTimeout(f, 150)); prvniKod = kod; kod = ""; vykresliZamek(); }
+    else if (kod !== prvniKod) { prvniKod = null; kod = ""; vykresliZamek(tr("Kódy se lišily, začni znovu.")); }
+    else { const sul = naHex(nahodne(16)); ulozZamek({ sul, otisk: await otisk(kod, sul) }); $("zamek").close(); vykresli(); }
+  } catch { kod = ""; vykresliZamek(tr("Nepovedlo se to, zkus to znovu.")); }
+  finally { pocita = false; }
+}
+async function zeptejSeFace() {
+  if (!zamceno || !zamek?.face) return;
+  dotaz?.abort(); const muj1 = dotaz = new AbortController();
+  try {
+    const o = await navigator.credentials.get({ signal: muj1.signal, publicKey: { challenge: nahodne(32), allowCredentials: [{ type: "public-key", id: zHex(zamek.face), transports: ["internal"] }], userVerification: "required", timeout: 6e4 } });
+    if (zamceno && new Uint8Array(o.response.authenticatorData)[32] & 4) odemkni(); // 4 = telefon ověřil, že je to ona
+  } catch { if (zamceno && dotaz === muj1) vykresliZamek(tr("Zadej kód, nebo to zkus znovu.")); }
+}
+for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "face", "0", "zpet"]) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = k === "face" ? "Face ID" : k === "zpet" ? "⌫" : k;
+  if (k === "face") { b.id = "klavesaFace"; b.className = "mala"; b.setAttribute("aria-label", "Face ID nebo otisk"); b.onclick = zeptejSeFace; }
+  else if (k === "zpet") { b.className = "mala"; b.style.fontSize = "24px"; b.setAttribute("aria-label", "Smazat číslici"); b.onclick = () => { if (!pocita) { kod = kod.slice(0, -1); vykresliZamek(); } }; }
+  else b.onclick = () => zadej(k);
+  $("klavesy").append(b);
+}
+$("zamek").addEventListener("keydown", e => { if (/^\d$/.test(e.key)) zadej(e.key); else if (e.key === "Backspace" && !pocita) { kod = kod.slice(0, -1); vykresliZamek(); } });
+$("zamek").addEventListener("cancel", e => { if (zamceno) e.preventDefault(); });
+$("zamek").onclose = () => { if (zamceno) $("zamek").showModal(); }; // tlačítko zpět na Androidu
+$("zamekJinak").onclick = () => {
+  if (!zamceno) return $("zamek").close();
+  if (confirm(tr("Bez kódu jde appka jen smazat i se všemi zápisy. Bez zálohy je nejde vrátit. Smazat všechno?"))) { zamceno = false; $("zamek").close(); for (const d of document.querySelectorAll("dialog[open]")) d.close(); vymaz(); }
+};
+$("zamekZapnout").onclick = otevriZamek;
+$("zamekVypnout").onclick = () => { if (confirm(tr("Vypnout zámek?"))) { ulozZamek(null); vykresli(); } };
+$("zamekFace").onclick = async () => {
+  try {
+    const o = await navigator.credentials.create({ publicKey: { challenge: nahodne(32), rp: { name: "Bowtie" }, user: { id: nahodne(16), name: "Bowtie", displayName: "Bowtie" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 6e4 } });
+    ulozZamek({ ...zamek, face: naHex(o.rawId) }); vykresli();
+  } catch { alert(tr("Face ID se nepodařilo zapnout. Kód funguje dál.")); }
+};
+window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().then(x => { umiFace = x; vykresli(); }).catch(() => {});
 
 // ---- jazyk ----
-for (const h of $("den").querySelectorAll("[data-dnes]")) h.dataset.jindy = h.textContent;
 const TEXTY = [];
 for (let w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n; (n = w.nextNode());) {
   const cesky = n.data.trim();
@@ -1274,7 +1555,7 @@ function nastavJazyk(j) {
   for (const b of document.querySelectorAll("[data-jazyk]")) b.setAttribute("aria-pressed", b.dataset.jazyk === j);
   $("uvod").dispatchEvent(new Event("input")); // popisek tlačítka dole
   $("pripominkaGoogle").href = google(mojePripominka());
-  vykresli();
+  vykresli(); vykresliZamek();
 }
 for (const b of document.querySelectorAll("[data-jazyk]")) b.onclick = () => { try { localStorage.setItem(KLIC + "-jazyk", b.dataset.jazyk); } catch {} nastavJazyk(b.dataset.jazyk); };
 let ulozenyJazyk = null; try { ulozenyJazyk = localStorage.getItem(KLIC + "-jazyk"); } catch {}
@@ -1284,6 +1565,7 @@ if (chcePlochu(navigator)) {
   document.querySelector("main").hidden = document.querySelector("nav").hidden = true;
   $("stareZapisy").hidden = !data.obdobi.length && !Object.keys(data.dny).length; $("zalohaPlocha").onclick = $("zaloha").onclick;
 } else if (!poskozeno && !data.obdobi.length && !data.telo && !Object.keys(data.dny).length && !localStorage.getItem(KLIC + "-uvod")) otevriUvod();
+zamkni(); zeptejSeFace();
 </script>
 </body>
 </html>
