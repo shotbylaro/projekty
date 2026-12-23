@@ -24,7 +24,7 @@
   /* vlnkovaný okraj jako krajka */
   #stav::after { content:""; position:absolute; left:0; right:0; top:100%; height:14px; background:radial-gradient(circle at 50% 0, var(--stav) 13.5px, transparent 14px) 50% 0 / 28px 14px repeat-x; }
   #stav.menstruace { --stav:#d42a63; color:#fff; }
-  #stav.plodne { --stav:#ffe08f; }
+  #stav.plodne { --stav:#ffedb8; }
   #stav.zpozdeni { --stav:#dccdff; }
   .vrsek { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   #kapka { width:112px; flex:none; margin:-4px 0 4px; }
@@ -50,11 +50,16 @@
   .sit b { font-weight:inherit; }
   .sit .m::before, .sit .o::before { content:""; position:absolute; z-index:-1; left:50%; top:2px; width:46px; height:44px; margin-left:-23px; background:var(--cervena); clip-path:path("M23 43C8 33 0 25 0 13A12 12 0 0 1 23 8 12 12 0 0 1 46 13C46 25 38 33 23 43Z"); }
   .sit .o::before { background:var(--bleda); }
+  /* plodné dny jsou jeden pruh, zakulacený jen tam, kde opravdu začíná a končí */
+  .sit .f::before { content:""; position:absolute; z-index:-1; inset:5px 0; background:#ffedb8; }
+  .sit button:not(.f) + .f::before { border-radius:19px 0 0 19px; }
+  .sit .f:has(+ button:not(.f))::before { border-radius:0 19px 19px 0; }
   .sit .m { color:#fff; }
   .sit button.o { color:var(--ink); }
-  .kvet { position:absolute; left:50%; bottom:0; width:14px; height:14px; margin-left:-7px; }
+  .kvet { position:absolute; left:50%; bottom:1px; width:14px; height:14px; margin-left:-7px; }
   .sit .dnes b { display:inline-grid; place-items:center; width:32px; height:32px; border:2.5px solid currentColor; border-radius:50%; }
-  .sit .dnes.f b { transform:translateY(-3px); }
+  .sit .ovu b { display:inline-block; transform:translateY(-4px); }
+  .sit .ovu.dnes b { display:inline-grid; width:26px; height:26px; transform:translateY(-6px); }
   .sit .m.dnes b, .sit .o.dnes b { border:0; text-decoration:underline; text-decoration-thickness:2.5px; text-underline-offset:3px; }
   .sit .z::after { content:""; position:absolute; right:4px; top:3px; width:7px; height:7px; border:1.5px solid var(--papir); box-sizing:content-box; border-radius:50%; background:var(--ink); }
   .srdce { position:absolute; left:1px; top:-2px; width:17px; height:17px; overflow:visible; }
@@ -65,7 +70,10 @@
   dl { display:grid; grid-template-columns:1fr auto; gap:8px 16px; margin:0; }
   dd { margin:0; font-weight:700; text-align:right; }
   details { border-bottom:1px solid var(--ln); }
-  summary { padding:15px 0; font-weight:700; cursor:pointer; }
+  summary { display:flex; justify-content:space-between; gap:12px; padding:15px 0; font-weight:700; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--cervena); font-size:22px; line-height:1.1; }
+  [open] > summary::after { content:"–"; }
   details ul { margin:0; padding:0 0 4px 20px; }
   details li { margin-bottom:6px; }
   details p { margin:0 0 14px; }
@@ -81,8 +89,8 @@
   .cip span { display:block; padding:10px 16px; border-radius:22px; background:var(--jemna); }
   .cip input:checked + span { background:var(--ink); color:#fff; }
   .cip input:focus-visible + span { outline:3px solid var(--cervena); outline-offset:2px; }
-  #dalsi { border:0; margin-top:12px; }
-  #dalsi fieldset { margin:0 0 16px; }
+  #pocity { margin-top:16px; }
+  dialog details fieldset { margin:0 0 16px; }
   .pole { display:block; font-weight:700; margin-top:20px; }
   textarea { width:100%; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:12px 14px; min-height:76px; resize:vertical; font-weight:400; }
 </style>
@@ -116,7 +124,8 @@
   <ul class="legenda">
     <li><svg viewBox="0 0 46 44" aria-hidden="true"><path fill="#d42a63" d="M23 43C8 33 0 25 0 13A12 12 0 0 1 23 8 12 12 0 0 1 46 13C46 25 38 33 23 43Z"/></svg>menstruace</li>
     <li><svg viewBox="0 0 46 44" aria-hidden="true"><path fill="#ffd0e0" d="M23 43C8 33 0 25 0 13A12 12 0 0 1 23 8 12 12 0 0 1 46 13C46 25 38 33 23 43Z"/></svg>odhad</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#ffc53d"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#d42a63"/></svg>spíš plodné dny</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#ffc53d"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#d42a63"/></svg>ovulace (odhad)</li>
+    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#ffdf85"/></svg>spíš plodné dny</li>
     <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#6a2bd9" stroke="#fff" stroke-width="1.5" paint-order="stroke" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
   </ul>
 
@@ -129,7 +138,7 @@
   <h3>Dobré vědět</h3>
   <details>
     <summary>Dají se podle toho poznat bezpečné dny?</summary>
-    <p>Ne spolehlivě. Plodné dny jsou odhad z délky cyklů a ovulace se může posunout třeba stresem nebo nemocí. Den bez kytičky neznamená, že otěhotnět nejde. Jako ochranu kalendář nepoužívej.</p>
+    <p>Ne spolehlivě. Plodné dny jsou odhad z délky cyklů a ovulace se může posunout třeba stresem nebo nemocí. Den mimo žlutý pruh neznamená, že otěhotnět nejde. Jako ochranu kalendář nepoužívej.</p>
   </details>
   <details>
     <summary>Menstruace se zpozdila</summary>
@@ -180,7 +189,10 @@
   <p class="note">Všechno dole je nepovinné.</p>
   <fieldset id="sex"><legend>Sex</legend></fieldset>
   <fieldset id="krvaceni"><legend>Krvácení</legend></fieldset>
-  <fieldset id="priznaky"><legend>Jak ti bylo</legend></fieldset>
+  <details id="pocity">
+    <summary>Jak ti bylo</summary>
+    <fieldset id="priznaky" aria-label="Jak ti bylo"></fieldset>
+  </details>
   <details id="dalsi">
     <summary>Výtok, test, antikoncepce</summary>
     <fieldset id="vytok"><legend>Výtok</legend></fieldset>
@@ -217,16 +229,20 @@ function odhad(o, dnes, tehotna) {
   // nad 60 dní jde nejspíš o zapomenutý zápis, odhad by to rozbilo
   const cykly = vse.filter(c => c >= 15 && c <= 60).slice(-6);
   const typ = typDelka(o), delka = cykly.length ? median(cykly) : 28;
-  const v = { cykly, typ, delka, min: Math.min(...cykly), max: Math.max(...cykly), menstruace: [], plodne: [], pristi: null, zpozdeni: 0 };
+  const v = { cykly, typ, delka, min: Math.min(...cykly), max: Math.max(...cykly), menstruace: [], plodne: [], ovulace: [], pristi: null, zpozdeni: 0 };
   if (!o.length) return v;
   v.pristi = o.at(-1).od + delka;
   v.zpozdeni = Math.max(0, dnes - v.pristi);
   // Kalendářní metoda: nejkratší cyklus - 18 až nejdelší - 11, vždy aspoň 8. až 19. den.
   const f1 = Math.min(26, ...cykly) - 18, f2 = Math.max(30, ...cykly) - 11;
   for (const x of o) v.plodne.push([x.od + f1 - 1, x.od + f2 - 1]);
+  // Ovulace bývá asi 14 dní před další menstruací. U cyklů mimo 21 až 60 dní se neodhaduje.
+  const ovulace = (dalsi, cyklus) => { if (cyklus >= 21 && cyklus <= 60) v.ovulace.push(dalsi - 14); };
+  vse.forEach((c, i) => ovulace(o[i + 1].od, c));
   if (v.zpozdeni || tehotna) return v; // při zpoždění je další odhad jen hádání
   for (let k = 0; k < 6; k++) {
     const od = v.pristi + k * delka;
+    ovulace(od, delka);
     v.menstruace.push([od, od + typ - 1]);
     v.plodne.push([od + f1 - 1, od + f2 - 1]);
   }
@@ -340,14 +356,15 @@ function vykresliStav(v) {
   } else {
     const za = v.pristi - dnes, plodne = druh(data.obdobi, v, dnes, dnes) === "f";
     trida = plodne ? "plodne" : "klid"; velke = za === 0 ? "Dnes" : za === 1 ? "Zítra" : `Za ${za} ${dnu(za)}`;
+    const ovu = v.ovulace.find(n => n >= dnes && n < v.pristi);
     popis = "Menstruace přijde asi " + (v.cykly.length > 1 && v.min !== v.max ? `mezi ${kratce(x.od + v.min)} a ${kratce(x.od + v.max)}.` : `${kratce(v.pristi)}.`)
-      + (v.cykly.length ? "" : " Zatím počítám s 28 dny, s dalším zápisem se to zpřesní.") + (plodne ? " Teď jsou spíš plodné dny." : "");
+      + (v.cykly.length ? "" : " Zatím počítám s 28 dny, s dalším zápisem se to zpřesní.") + (ovu ? ` Ovulace asi ${ovu === dnes ? "dnes" : kratce(ovu)}.` : "") + (plodne ? " Teď jsou spíš plodné dny." : "");
   }
   if (poskozeno) popis = "Uložené zápisy nejdou přečíst. Obnov je ze zálohy dole.";
   $("stav").className = trida; $("velke").textContent = velke; $("popis").textContent = popis;
   $("veta").hidden = test != null; // vtip se sem nehodí
   $("veta").textContent = VETY[dnes % VETY.length];
-  document.querySelector("meta[name=theme-color]").content = { menstruace: "#d42a63", plodne: "#ffe08f", zpozdeni: "#dccdff" }[trida] || "#ffc9dc";
+  document.querySelector("meta[name=theme-color]").content = { menstruace: "#d42a63", plodne: "#ffedb8", zpozdeni: "#dccdff" }[trida] || "#ffc9dc";
 }
 
 function vykresliKalendar(v) {
@@ -356,15 +373,15 @@ function vykresliKalendar(v) {
   $("nazevMesice").textContent = datum(prvni, { month: "long", year: "numeric" });
   const prvky = ["po", "út", "st", "čt", "pá", "so", "ne"].map(t => { const s = document.createElement("span"); s.textContent = t; return s; });
   for (let i = 0; i < pocet; i++) {
-    const n = prvni + i, d = druh(data.obdobi, v, n, dnes), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)];
+    const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)];
     const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex")); // sex má srdíčko, tečku jen zbytek
     b.type = "button"; c.textContent = i + 1; b.append(c); b.disabled = n > dnes;
     if (!i) b.style.gridColumn = posun + 1;
-    b.className = [d, n === dnes && "dnes", jiny && "z"].filter(Boolean).join(" ");
-    if (d === "f") { const k = $("kvet").cloneNode(true); k.removeAttribute("id"); k.setAttribute("class", "kvet"); b.append(k); }
+    b.className = [d, ovu && "ovu", n === dnes && "dnes", jiny && "z"].filter(Boolean).join(" ");
+    if (ovu) { const k = $("kvet").cloneNode(true); k.removeAttribute("id"); k.setAttribute("class", "kvet"); b.append(k); }
     if (n === dnes) b.setAttribute("aria-current", "date");
     if (z?.sex) { const s = $("srdce").cloneNode(true); s.removeAttribute("id"); s.setAttribute("class", "srdce"); b.append(s); }
-    b.setAttribute("aria-label", [kratce(n), NAZVY[d], z?.sex && `sex ${z.sex}`, jiny && "je tu zápis"].filter(Boolean).join(", "));
+    b.setAttribute("aria-label", [kratce(n), NAZVY[d], ovu && "asi ovulace", z?.sex && `sex ${z.sex}`, jiny && "je tu zápis"].filter(Boolean).join(", "));
     b.onclick = () => otevri(n);
     prvky.push(b);
   }
@@ -395,6 +412,7 @@ function otevri(n) {
   $("smazat").hidden = !x;
   for (const c of $("priznaky").querySelectorAll("input")) c.checked = z.p.includes(c.value);
   for (const k in VOLBY) for (const c of $(k).querySelectorAll("input")) c.checked = z[k] === c.value;
+  $("pocity").open = z.p.length > 0;
   $("dalsi").open = !!(z.vytok || z.test || z.antikoncepce);
   $("poznamka").value = z.t;
   $("den").showModal();
