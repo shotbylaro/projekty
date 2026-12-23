@@ -71,6 +71,16 @@
   .tip { background:var(--jemna); border-radius:16px; padding:12px 16px; margin:16px 0 0; font-size:15px; }
   .mesic { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
   .mesic h2 { font-size:24px; font-weight:800; margin:0; }
+  .volba { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:16px; border-radius:26px; background:var(--jemna); }
+  .volba button { min-height:44px; border:0; border-radius:22px; background:none; font-weight:700; }
+  .volba [aria-pressed=true] { background:#fff; color:var(--cervena); }
+  .rok { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 12px; }
+  .rok button { border:0; padding:0; background:none; font-size:13px; font-weight:700; text-align:left; }
+  .rok svg { display:block; width:100%; height:auto; margin-top:4px; }
+  .trojice { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; align-items:end; }
+  .trojice .pole { margin-top:8px; font-size:15px; }
+  .zaskrt { display:flex; align-items:center; gap:12px; min-height:48px; margin-top:8px; font-weight:700; }
+  .zaskrt input { width:24px; height:24px; flex:none; accent-color:var(--cervena); }
   .mesic button { width:48px; height:48px; border:0; border-radius:50%; background:var(--jemna); font-size:22px; }
   .sit { display:grid; grid-template-columns:repeat(7, 1fr); row-gap:2px; }
   .sit > span { text-align:center; color:var(--dim); font-size:13px; padding-bottom:6px; }
@@ -204,7 +214,24 @@
 </section>
 
 <section id="sCykly" class="stranka" hidden>
-  <h2>Tvoje cykly</h2>
+  <h2>Přehled</h2>
+  <div class="volba"><button type="button" id="volbaMesic">Měsíc</button><button type="button" id="volbaRok">Rok</button></div>
+  <div class="mesic">
+    <button type="button" id="prehledZpet" aria-label="Předchozí">‹</button>
+    <h2 id="prehledNazev" aria-live="polite"></h2>
+    <button type="button" id="prehledDal" aria-label="Další">›</button>
+  </div>
+  <dl id="souhrn"></dl>
+  <p id="souhrnPrazdny">Tady zatím nic není.</p>
+  <div class="rok" id="rok"></div>
+
+  <div id="dalsiMesice">
+    <h3>Další menstruace</h3>
+    <dl id="predpoved"></dl>
+    <p class="note">Čím dál dopředu, tím je odhad nejistější.</p>
+  </div>
+
+  <h3>Tvoje cykly</h3>
   <p id="prazdno">Až zapíšeš druhou menstruaci, uvidíš tu, jak dlouhé máš cykly.</p>
   <div id="prehled" hidden>
     <dl id="cisla"></dl>
@@ -251,6 +278,16 @@
     <p>Sedí na tebe první dvě? Objednej se na gynekologii a řekni rovnou, že chceš probrat PCOS.</p>
   </details>
 
+  <h3>Tvoje tělo</h3>
+  <p class="note">Nepovinné. Věk a váha posouvají cyklus jen o pár dní, pomůžou hlavně na začátku. Nejpřesnější jsou tvoje vlastní zápisy.</p>
+  <div class="trojice">
+    <label class="pole">Rok narození<input type="number" class="cas" id="tRok" min="1950" max="2020" inputmode="numeric"></label>
+    <label class="pole">Výška cm<input type="number" class="cas" id="tVyska" min="120" max="220" inputmode="numeric"></label>
+    <label class="pole">Váha kg<input type="number" class="cas" id="tVaha" min="25" max="250" inputmode="numeric"></label>
+  </div>
+  <label class="zaskrt"><input type="checkbox" id="tHormony">Beru hormonální antikoncepci</label>
+  <p class="note" id="teloText"></p>
+
   <h3>Denní připomínka</h3>
   <p class="note">Každý den v tenhle čas ti telefon připomene, ať si zapíšeš dnešek. Funguje přes tvůj kalendář.</p>
   <label class="pole" for="casPripominky">Čas</label>
@@ -272,7 +309,7 @@
   <button type="button" data-s="sDnes" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 5 7 7 7 11.5a7 6.5 0 0 1-14 0C5 10 9 8 12 3Z"/></svg>Dnes</button>
   <button type="button" data-s="sKalendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>Kalendář</button>
   <button type="button" data-s="sNalada"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 10v.5M15 10v.5M8.5 14q3.5 3.5 7 0"/></svg>Nálada</button>
-  <button type="button" data-s="sCykly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>Cykly</button>
+  <button type="button" data-s="sCykly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>Přehled</button>
   <button type="button" data-s="sVice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15.5 3 12.5 3 9a4.8 4.8 0 0 1 9-2.3A4.8 4.8 0 0 1 21 9c0 3.5-2 6.5-9 11Z"/></svg>Více</button>
 </nav>
 
@@ -332,11 +369,32 @@ function zacni(o, den) {
 const kUkonceni = (o, den) => { const x = o.filter(y => y.od <= den).at(-1); return x && den - x.od < 15 ? x : null; };
 const ukonci = (o, den) => { const x = kUkonceni(o, den); return o.map(y => y === x ? { od: y.od, do: den } : y); };
 
-function odhad(o, dnes, tehotna) {
+// Údaje o těle: pustí se jen smysluplné hodnoty.
+function cistTelo(t) {
+  const v = {}, cislo = (k, od, po) => { if (Number.isInteger(t?.[k]) && t[k] >= od && t[k] <= po) v[k] = t[k]; };
+  cislo("rok", 1950, 2020); cislo("vyska", 120, 220); cislo("vaha", 25, 250);
+  if (t?.hormony === true) v.hormony = true;
+  return v;
+}
+// Obvyklá délka cyklu podle věku a BMI, rozdíly ze studie Apple Women's Health Study (npj Digital Medicine 2023, 165 668 cyklů).
+function delkaPodleTela(t, dnes) {
+  if (!t?.rok) return 28;
+  const vek = new Date(dnes * 864e5).getUTCFullYear() - t.rok, bmi = t.vyska && t.vaha && vek >= 18 ? t.vaha / (t.vyska / 100) ** 2 : 0;
+  const zaVek = vek < 20 ? 1.6 : vek < 25 ? 1.4 : vek < 30 ? 1.1 : vek < 35 ? .6 : vek < 40 ? 0 : vek < 45 ? -.5 : vek < 50 ? -.3 : 2;
+  return Math.round(27.7 + zaVek + (bmi >= 40 ? 1.5 : bmi >= 35 ? .8 : bmi >= 30 ? .5 : bmi >= 25 ? .3 : 0));
+}
+// S hormonální antikoncepcí kalendářní odhad ovulace a plodných dnů neplatí.
+function odhad(o, dnes, tehotna, telo) {
+  const v = spocitej(o, dnes, tehotna, telo);
+  return telo?.hormony ? { ...v, plodne: [], ovulace: [], hormony: true } : v;
+}
+function spocitej(o, dnes, tehotna, telo) {
   const vse = o.slice(1).map((x, i) => x.od - o[i].od);
   // nad 60 dní jde nejspíš o zapomenutý zápis, odhad by to rozbilo
   const cykly = vse.filter(c => c >= 15 && c <= 60).slice(-6);
-  const typ = typDelka(o), delka = cykly.length ? median(cykly) : 28;
+  const typ = typDelka(o), n = cykly.length, zaklad = delkaPodleTela(telo, dnes);
+  // Od tří vlastních cyklů rozhodují jen ty. Do té doby je doplní odhad podle těla, když ho vyplnila.
+  const delka = !n ? zaklad : n < 3 && telo?.rok ? Math.round((zaklad + n * median(cykly)) / (1 + n)) : median(cykly);
   const v = { cykly, typ, delka, min: Math.min(...cykly), max: Math.max(...cykly), menstruace: [], plodne: [], ovulace: [], pristi: null, zpozdeni: 0 };
   if (!o.length) return v;
   v.pristi = o.at(-1).od + delka;
@@ -348,7 +406,7 @@ function odhad(o, dnes, tehotna) {
   const ovulace = (dalsi, cyklus) => { if (cyklus >= 21 && cyklus <= 60) v.ovulace.push(dalsi - 14); };
   vse.forEach((c, i) => ovulace(o[i + 1].od, c));
   if (v.zpozdeni || tehotna) return v; // při zpoždění je další odhad jen hádání
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 13; k++) {
     const od = v.pristi + k * delka;
     ovulace(od, delka);
     v.menstruace.push([od, od + typ - 1]);
@@ -356,6 +414,9 @@ function odhad(o, dnes, tehotna) {
   }
   return v;
 }
+
+// nejistota odhadu ve dnech, roste s každým dalším cyklem dopředu
+const nejistota = (v, k) => Math.round((v.cykly.length > 1 ? Math.max(2, (v.max - v.min) / 2) : 4) * Math.sqrt(k + 1));
 
 function druh(o, v, den, dnes) {
   if (o.some(x => den >= x.od && den <= konec(x, v.typ, dnes))) return "m";
@@ -385,6 +446,7 @@ function pohoda(den, cyklus) {
 // kolikrát je která emoce zapsaná v jednotlivých fázích
 function emoceVeFazich({ obdobi, dny }, v) {
   const pocty = FAZE.map(() => ({}));
+  if (v.hormony) return pocty.map(() => []);
   for (const [k, d] of Object.entries(dny)) {
     const n = naCislo(k), i = obdobi.findLastIndex(x => x.od <= n);
     if (i < 0) continue;
@@ -412,8 +474,8 @@ const vyber = d => {
 };
 const HODINA = 36e5;
 // Nechráněný sex bez antikoncepce za posledních 5 dní. Lhůty běží od nejstaršího, bez času od půlnoci, ať odhad není delší než skutečnost.
-function planB(dny, ted) {
-  const klice = Object.keys(dny).filter(k => dny[k].sex === "nechráněný" && [undefined, "zapomenutá"].includes(dny[k].antikoncepce))
+function planB(dny, ted, hormony) {
+  const klice = Object.keys(dny).filter(k => dny[k].sex === "nechráněný" && (dny[k].antikoncepce === "zapomenutá" || (!hormony && !dny[k].antikoncepce)))
     .filter(k => ted < sexV(k, dny[k]) + 120 * HODINA).sort();
   if (!klice.length) return null;
   const od = sexV(klice[0], dny[klice[0]]);
@@ -454,9 +516,24 @@ function nacti(text) {
   }).sort((a, b) => a.od - b.od);
   const dny = {};
   for (const [k, d] of Object.entries(j.dny || {})) if (datum(k)) dny[k] = { p: PRIZNAKY.filter(p => Array.isArray(d?.p) && d.p.includes(p)), t: String(d?.t ?? "").slice(0, 500), ...vyber(d) };
-  return { obdobi, dny };
+  const telo = cistTelo(j.telo);
+  return { obdobi, dny, ...(Object.keys(telo).length && { telo }) };
 }
-const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny });
+// co se za měsíc zapsalo a co se v něm čeká
+function souhrn({ obdobi, dny }, v, r, m, dnes) {
+  const od = Date.UTC(r, m, 1) / 864e5, po = Date.UTC(r, m + 1, 1) / 864e5, s = { menstruace: 0, sex: 0, dni: 0, priznaky: {} };
+  for (let n = od; n < po; n++) {
+    if (druh(obdobi, v, n, dnes) === "m") s.menstruace++;
+    const z = dny[naIso(n)];
+    if (!z) continue;
+    s.dni++; if (z.sex) s.sex++;
+    for (const p of z.p) s.priznaky[p] = (s.priznaky[p] || 0) + 1;
+  }
+  const uvnitr = n => n >= od && n < po;
+  s.ceka = v.menstruace.map(x => x[0]).filter(uvnitr); s.ovulace = v.ovulace.filter(uvnitr);
+  return s;
+}
+const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny, telo: d.telo });
 
 const VETY = [
   "Dneska stačí být na padesát procent. Zbytek je bonus.",
@@ -505,6 +582,7 @@ function zmena(nova) {
   } catch { data = stara; alert("Nepodařilo se to uložit. Zkontroluj, jestli nejsi v anonymním okně."); }
   vykresli();
 }
+const muj = () => odhad(data.obdobi, dnes, pozitivni(data) != null, data.telo);
 const zmenObdobi = obdobi => zmena({ ...data, obdobi });
 
 function vykresliStav(v) {
@@ -529,8 +607,8 @@ function vykresliStav(v) {
     const za = v.pristi - dnes, plodne = druh(data.obdobi, v, dnes, dnes) === "f";
     trida = plodne ? "plodne" : "klid"; velke = za === 0 ? "Dnes" : za === 1 ? "Zítra" : `Za ${za} ${dnu(za)}`;
     const ovu = v.ovulace.find(n => n >= dnes && n < v.pristi);
-    popis = "Menstruace přijde asi " + (v.cykly.length > 1 && v.min !== v.max ? `mezi ${kratce(x.od + v.min)} a ${kratce(x.od + v.max)}.` : `${kratce(v.pristi)}.`)
-      + (v.cykly.length ? "" : " Zatím počítám s 28 dny, s dalším zápisem se to zpřesní.") + (ovu ? ` Ovulace asi ${ovu === dnes ? "dnes" : kratce(ovu)}.` : "") + (plodne ? " Teď jsou spíš plodné dny." : "");
+    popis = "Menstruace přijde asi " + `${kratce(v.pristi)} ± ${nejistota(v, 0)} ${dnu(nejistota(v, 0))}.`
+      + (v.cykly.length ? "" : ` Zatím počítám s ${v.delka} dny, s dalším zápisem se to zpřesní.`) + (ovu ? ` Ovulace asi ${ovu === dnes ? "dnes" : kratce(ovu)}.` : "") + (plodne ? " Teď jsou spíš plodné dny." : "");
   }
   if (poskozeno) popis = "Uložené zápisy nejdou přečíst. Obnov je ze zálohy na stránce Více.";
   $("stav").className = trida; $("velke").textContent = velke; $("popis").textContent = popis;
@@ -547,7 +625,7 @@ function barvaListy() {
 }
 
 function vykresliPlanB() {
-  const ted = Date.now(), p = pozitivni(data) == null && planB(data.dny, ted);
+  const ted = Date.now(), p = pozitivni(data) == null && planB(data.dny, ted, data.telo?.hormony);
   $("planB").hidden = !p;
   if (!p) return;
   $("veta").hidden = true;
@@ -586,6 +664,7 @@ function vykresliKalendar(v) {
 let denGrafu = null;
 function vykresliNaladu(v) {
   const x = data.obdobi.at(-1), L = v.delka, dnesni = x ? dnes - x.od + 1 : null, proc = pozitivni(data) != null ? "Máš zapsaný pozitivní test, graf cyklu teď neplatí."
+    : v.hormony ? "S hormonální antikoncepcí se hormony mění jinak, tenhle graf by nesedel."
     : L < 21 ? "Cykly máš kratší než 21 dní, odhad nálady by nesedel." : "";
   $("bezGrafu").hidden = !proc; $("bezGrafu").textContent = proc; $("sGrafem").hidden = !!proc;
   if (!proc) {
@@ -602,30 +681,81 @@ function vykresliNaladu(v) {
     $("fazeText").textContent = text + (x && !znam && denGrafu == null ? " Menstruace se zpozdila, dnešek proto v grafu není." : "");
   }
   const emoce = emoceVeFazich(data, v).map((e, i) => [FAZE[i][0], e]).filter(([, e]) => e.length);
+  $("bezEmoci").textContent = v.hormony ? "Co jsi zapsala, najdeš v měsíčním přehledu." : "Zapisuj si emoce a uvidíš tu, co cítíš v jaké části cyklu.";
   $("bezEmoci").hidden = emoce.length > 0;
   $("emoceFazi").replaceChildren(...emoce.flatMap(([f, e]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = f; d.textContent = e.slice(0, 3).map(([n, k]) => `${n} ${k}×`).join(", "); return [t, d]; }));
 }
-$("denCyklu").oninput = () => { denGrafu = +$("denCyklu").value; vykresliNaladu(odhad(data.obdobi, dnes)); };
+$("denCyklu").oninput = () => { denGrafu = +$("denCyklu").value; vykresliNaladu(muj()); };
 $("zapsatNaladu").onclick = () => { otevri(dnes); $("pocity").open = true; };
 
+const radkyDo = (id, radky) => $(id).replaceChildren(...radky.flatMap(([a, b]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = a; d.textContent = b; return [t, d]; }));
+let obdobiPrehledu = null, rocne = false;
+function vykresliSouhrn(v) {
+  const [r, m] = obdobiPrehledu ||= [...mesic], nazev = k => datum(Date.UTC(r, k, 1) / 864e5, { month: "long" });
+  $("volbaMesic").setAttribute("aria-pressed", !rocne); $("volbaRok").setAttribute("aria-pressed", rocne);
+  $("prehledNazev").textContent = rocne ? r : `${nazev(m)} ${r}`;
+  $("rok").hidden = !rocne; $("souhrn").hidden = rocne;
+  if (rocne) {
+    $("souhrnPrazdny").hidden = true;
+    $("rok").replaceChildren(...Array.from({ length: 12 }, (_, k) => {
+      const b = document.createElement("button"), s = souhrn(data, v, r, k, dnes), od = Date.UTC(r, k, 1) / 864e5, pocet = Date.UTC(r, k + 1, 1) / 864e5 - od, posun = (new Date(od * 864e5).getUTCDay() + 6) % 7;
+      const body = Array.from({ length: pocet }, (_, i) => {
+        const d = druh(data.obdobi, v, od + i, dnes), p = posun + i;
+        return `<circle cx="${5 + p % 7 * 10}" cy="${5 + Math.floor(p / 7) * 10}" r="4" fill="${{ m: "#d42a63", o: "#ff9dbd" }[d] || "#f8e6ee"}"${od + i === dnes ? ' stroke="#5a1d43" stroke-width="1.5"' : ""}/>`;
+      }).join("");
+      b.type = "button"; b.innerHTML = `${nazev(k)}<svg viewBox="0 0 70 60" aria-hidden="true">${body}</svg>`;
+      b.setAttribute("aria-label", [nazev(k), s.menstruace && `menstruace ${s.menstruace} ${dnu(s.menstruace)}`, s.ceka.length && `odhad od ${s.ceka.map(kratce).join(" a ")}`].filter(Boolean).join(", "));
+      b.onclick = () => { obdobiPrehledu = [r, k]; rocne = false; vykresliSouhrn(muj()); };
+      return b;
+    }));
+    return;
+  }
+  const s = souhrn(data, v, r, m, dnes), top = seznam => Object.entries(s.priznaky).filter(([p]) => EMOCE.includes(p) === seznam).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, n]) => `${p} ${n}×`).join(", ");
+  const radky = [["Menstruace", s.menstruace && `${s.menstruace} ${dnu(s.menstruace)}`], ["Menstruace začne asi", s.ceka.map(kratce).join(", ")], ["Ovulace asi", s.ovulace.map(kratce).join(", ")],
+    ["Emoce", top(true)], ["Tělo", top(false)], ["Sex", s.sex && `${s.sex}×`], ["Zapsané dny", s.dni]].filter(([, x]) => x);
+  radkyDo("souhrn", radky); $("souhrnPrazdny").hidden = radky.length > 0;
+}
+const posunPrehled = o => {
+  const [r, m] = obdobiPrehledu, d = new Date(Date.UTC(rocne ? r + o : r, rocne ? m : m + o, 1));
+  obdobiPrehledu = [d.getUTCFullYear(), d.getUTCMonth()]; vykresliSouhrn(muj());
+};
+$("prehledZpet").onclick = () => posunPrehled(-1); $("prehledDal").onclick = () => posunPrehled(1);
+$("volbaMesic").onclick = () => { rocne = false; vykresliSouhrn(muj()); }; $("volbaRok").onclick = () => { rocne = true; vykresliSouhrn(muj()); };
+
+function vykresliTelo(v) {
+  const t = data.telo || {};
+  $("tRok").value = t.rok ?? ""; $("tVyska").value = t.vyska ?? ""; $("tVaha").value = t.vaha ?? ""; $("tHormony").checked = !!t.hormony;
+  $("teloText").textContent = [t.hormony && "Ovulaci, plodné dny a graf nálady teď neukazuju, s hormonální antikoncepcí by neseděly.",
+    v.cykly.length > 2 ? "Máš zapsané aspoň tři cykly, počítám už jen z nich." : t.rok && `Zatím počítám s cyklem ${v.delka} ${dnu(v.delka)}.`].filter(Boolean).join(" ");
+}
+for (const id of ["tRok", "tVyska", "tVaha", "tHormony"]) $(id).onchange = () => {
+  if (!$(id).reportValidity()) return;
+  const cislo = x => $(x).value && $(x).checkValidity() ? +$(x).value : undefined, telo = cistTelo({ rok: cislo("tRok"), vyska: cislo("tVyska"), vaha: cislo("tVaha"), hormony: $("tHormony").checked });
+  const { telo: _, ...zbytek } = data;
+  zmena({ ...zbytek, ...(Object.keys(telo).length && { telo }) });
+};
+
 function vykresliPrehled(v) {
+  vykresliSouhrn(v); vykresliTelo(v);
+  $("dalsiMesice").hidden = !v.menstruace.length;
+  radkyDo("predpoved", v.menstruace.slice(0, 6).map(([od], k) => [datum(od, { month: "long", year: "numeric" }), `asi ${kratce(od)} ± ${nejistota(v, k)} ${dnu(nejistota(v, k))}`]));
   $("prehled").hidden = !v.cykly.length; $("prazdno").hidden = !!v.cykly.length;
   const radky = [["Obvyklý cyklus", `${v.delka} ${dnu(v.delka)}`], ["Nejkratší a nejdelší", `${v.min} a ${v.max}`], ["Menstruace trvá", `${v.typ} ${dnu(v.typ)}`], ["Poslední cykly", v.cykly.join(", ")]];
-  $("cisla").replaceChildren(...radky.flatMap(([a, b]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = a; d.textContent = b; return [t, d]; }));
+  radkyDo("cisla", radky);
   const proc = [v.delka < 21 && "cyklus bývá kratší než 21 dní", v.delka > 35 && "cyklus bývá delší než 35 dní", v.max - v.min >= 20 && "délka cyklů hodně kolísá", v.typ > 7 && "menstruace trvá déle než 7 dní"].filter(Boolean);
   $("pozor").hidden = !proc.length;
   $("pozor").textContent = `Podle zápisů: ${proc.join(", ")}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.`;
 }
 
 function vykresli() {
-  const v = odhad(data.obdobi, dnes, pozitivni(data) != null), d = new Date(dnes * 864e5);
+  const v = muj(), d = new Date(dnes * 864e5);
   mesic ||= [d.getUTCFullYear(), d.getUTCMonth()];
   vykresliStav(v); vykresliPlanB(); vykresliKalendar(v); vykresliNaladu(v); vykresliPrehled(v);
 }
 
 function otevri(n) {
   otevreny = n;
-  const v = odhad(data.obdobi, dnes), x = data.obdobi.find(y => n >= y.od && n <= konec(y, v.typ, dnes)), z = data.dny[naIso(n)] || { p: [], t: "" };
+  const v = muj(), x = data.obdobi.find(y => n >= y.od && n <= konec(y, v.typ, dnes)), z = data.dny[naIso(n)] || { p: [], t: "" };
   $("denNazev").textContent = datum(n, { weekday: "long", day: "numeric", month: "long" });
   $("zacala").hidden = x?.od === n;
   $("skoncila").hidden = !kUkonceni(data.obdobi, n) || x?.do === n;
@@ -690,7 +820,7 @@ $("pripominkaIphone").onclick = () => posliSoubor(new File([ics([mojePripominka(
 $("pripominkaGoogle").onclick = () => { $("pripominkaGoogle").href = google(mojePripominka()); };
 $("pripominkaGoogle").href = google(mojePripominka());
 $("doKalendare").onclick = () => {
-  const [m, o] = udalosti(data.obdobi, odhad(data.obdobi, dnes, pozitivni(data) != null), dnes);
+  const [m, o] = udalosti(data.obdobi, muj(), dnes);
   $("kalendareText").textContent = `Menstruace asi ${kratce(m.od)}${o ? `, ovulace asi ${kratce(o.od)}` : ""}. V kalendáři se to jmenuje jen 🎀 Bowtie${o ? " a 🌼 Bowtie" : ""}, ať to nikdo nepozná. Přidej si to každý cyklus znovu, odhad se mění.`;
   $("ics").onclick = () => posliSoubor(new File([ics([m, o].filter(Boolean))], "bowtie.ics", { type: "text/calendar" }));
   $("gMenstruace").href = google(m); $("gOvulace").hidden = !o; if (o) $("gOvulace").href = google(o);
