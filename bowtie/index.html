@@ -86,6 +86,14 @@
   .rok button { border:0; padding:0; background:none; font-size:13px; font-weight:700; text-align:left; }
   .rok svg { display:block; width:100%; height:auto; margin-top:4px; }
   .mesic button { width:48px; height:48px; border:0; border-radius:50%; background:var(--jemna); font-size:22px; }
+  /* posouvají se jen měsíce, vysvětlivky a dock zůstávají na místě */
+  #sKalendar:not([hidden]) { display:flex; flex-direction:column; height:calc(100dvh - 112px - env(safe-area-inset-bottom)); }
+  .kalHlava { display:flex; align-items:center; justify-content:space-between; margin:0 0 10px; }
+  .kalHlava h2 { font-size:28px; line-height:1.1; letter-spacing:-.02em; margin:0; }
+  .kalHlava button { min-height:44px; padding:0 18px; border:0; border-radius:22px; background:var(--jemna); color:var(--akcent); font-weight:700; }
+  #sit { position:relative; flex:1; min-height:200px; overflow:hidden auto; overscroll-behavior:contain; border-top:1px solid var(--ln); }
+  #sit h3 { position:sticky; top:0; z-index:1; margin:0; padding:10px 0 6px; background:var(--papir); font-size:18px; }
+  #sit .sit { padding-bottom:12px; }
   .sit { display:grid; grid-template-columns:repeat(7, 1fr); row-gap:2px; }
   .sit > span { text-align:center; color:var(--dim); font-size:13px; padding-bottom:6px; }
   /* výrazná je jen zapsaná menstruace, odhady jsou tence a liší se i tvarem */
@@ -177,8 +185,14 @@
   .klavesy button { aspect-ratio:1; border:0; border-radius:50%; padding:0; background:var(--tl); font-size:24px; font-weight:600; }
   .klavesy .mala { background:none; font-size:14px; }
   #zamek .btn { width:auto; margin:0; min-height:44px; }
-  #teploty svg { display:block; width:100%; height:auto; }
-  #teploty text { font-size:11px; fill:var(--dim); }
+  .radekCyklu { display:block; width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--ln); background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+  .radekCyklu > span { display:flex; justify-content:space-between; gap:12px; }
+  .radekCyklu > span span { color:var(--dim); font-size:14px; }
+  .pruh { position:relative; height:10px; margin-top:8px; border-radius:5px; background:var(--prazdny); }
+  .pruh i { position:absolute; top:0; bottom:0; left:0; border-radius:5px; background:#c2185b; }
+  .pruh b { position:absolute; top:-2px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#f0a94b; border:2px solid var(--papir); }
+  #teploty svg, #delky svg { display:block; width:100%; height:auto; }
+  #teploty text, #delky text { font-size:11px; fill:var(--dim); }
   .seznam { flex-direction:column; }
   .seznam .cip span { padding:15px 18px; border-radius:16px; }
   .cisla { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
@@ -270,12 +284,9 @@
 </section>
 
 <section id="sKalendar" class="stranka" aria-label="Kalendář" hidden>
-  <div class="mesic">
-    <button type="button" id="zpet" aria-label="Předchozí měsíc">‹</button>
-    <h2 id="nazevMesice" aria-live="polite"></h2>
-    <button type="button" id="dal" aria-label="Další měsíc">›</button>
-  </div>
-  <div class="sit" id="sit"></div>
+  <div class="kalHlava"><h2>Kalendář</h2><button type="button" id="naDnesek">Dnes</button></div>
+  <div class="sit" id="dnyTydne" aria-hidden="true"></div>
+  <div id="sit" tabindex="0" role="group" aria-label="Měsíce"></div>
   <ul class="legenda">
     <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#c2185b"/></svg>menstruace</li>
     <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect x=".75" y="3.75" width="16.5" height="10.5" rx="5.25" style="fill:var(--odh)" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
@@ -295,6 +306,9 @@
     <p id="faze"></p>
     <p id="fazeText"></p>
     <p class="note">Každá to má jinak a někdo žádný rozdíl necítí.</p>
+    <h3>Co u tebe teď bývá</h3>
+    <dl id="byva"></dl>
+    <p class="note" id="byvaText"></p>
   </div>
   <button type="button" class="btn" id="zapsatNaladu">Zapsat, jak se cítím</button>
   <h3>Tvoje emoce</h3>
@@ -326,6 +340,13 @@
     <dl id="cisla"></dl>
     <p class="tip" id="pozor" hidden></p>
   </div>
+  <div id="historie" hidden>
+    <h3>Historie cyklů</h3>
+    <div id="historieRadky"></div>
+    <button type="button" class="btn pryc" id="historieVse"></button>
+    <p class="note" id="historiePopis"></p>
+  </div>
+  <div id="delky" hidden><h3>Jak se cykly mění</h3><div id="delkyGraf"></div><p class="note">Čárkovaně je tvůj obvyklý cyklus. Pár dní rozdílu je běžných.</p></div>
   <div id="teploty" hidden><h3>Ranní teplota</h3><div id="teplotyGraf"></div><p class="note">Po ovulaci teplota obvykle stoupne a drží se výš až do menstruace.</p></div>
   <button type="button" class="btn tichy" id="souhrnDoktor">Souhrn pro gynekologa</button>
 </section>
@@ -514,6 +535,16 @@
   <button type="button" class="btn pryc" id="kalendareZavrit">Zavřít</button>
 </dialog>
 
+<dialog id="cyklus" aria-labelledby="cyklusNazev">
+  <h2 id="cyklusNazev"></h2>
+  <dl id="cyklusCisla"></dl>
+  <p class="tip" id="cyklusMimo" hidden>Do odhadu tenhle cyklus nepočítám. Nejspíš v zápisech něco chybí nebo přebývá.</p>
+  <h3>Nejčastěji sis zapsala</h3>
+  <dl id="cyklusPriznaky"></dl>
+  <p id="cyklusPrazdny">V tomhle cyklu nemáš zapsanou náladu ani příznaky.</p>
+  <button type="button" class="btn pryc" id="cyklusZavrit">Zavřít</button>
+</dialog>
+
 <dialog id="zprava" aria-labelledby="zpravaNazev">
   <h2 id="zpravaNazev">Souhrn pro gynekologa</h2>
   <p class="note">Přesně tohle bude v PDF. Sex ani poznámky v něm nejsou.</p>
@@ -538,7 +569,7 @@ const EN = {
   "Vyber": "Choose", "Přidat na plochu": "Add to Home Screen", "Otevři Bowtie z plochy": "Open Bowtie from there",
   "Už tu máš zápisy. Ulož zálohu a v appce z plochy ji nahraj na stránce Více.": "You have entries here. Save a backup and restore it in the new app, under More.",
   "Uložit zálohu": "Save a backup", "Nouzová antikoncepce": "Emergency contraception",
-  "Kalendář": "Calendar", "Předchozí měsíc": "Previous month", "Další měsíc": "Next month", "Předchozí": "Previous", "Další": "Next", "Stránky": "Pages", "Jazyk": "Language",
+  "Kalendář": "Calendar", "Měsíce": "Months", "Předchozí": "Previous", "Další": "Next", "Stránky": "Pages", "Jazyk": "Language",
   "menstruace": "period", "odhad": "estimate", "spíš plodné dny": "likely fertile days", "ovulace (odhad)": "ovulation (estimate)", "zápis": "entry", "Přidat do kalendáře": "Add to calendar",
   "Nálada": "Mood", 
   "Zapsat, jak se cítím": "Log how I feel", "Tvoje emoce": "Your emotions", "Zapisuj si emoce a uvidíš tu, co cítíš v jaké části cyklu.": "Log your emotions and see here what you feel in each part of your cycle.",
@@ -604,7 +635,7 @@ const EN = {
   "Menstruace trvá": "Period lasts", "Délka cyklu": "Cycle length", "Výška": "Height", "Váha": "Weight", "Zatím tu nic není. Pár odpovědí pomůže s odhadem, hlavně na začátku.": "Nothing here yet. A few answers help the estimate, mainly at the start.",
   "Ovulaci a plodné dny teď neukazuju, s hormonální antikoncepcí by neseděly.": "I'm hiding ovulation, fertile days and the mood chart, they wouldn't be right with hormonal contraception.", "Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi.": "You don't have to put up with pain that stops you from having a normal day. Tell a doctor about it.",
   "Máš zapsané aspoň tři cykly, počítám už jen z nich.": "You've logged at least three cycles, so I only use those now.", "Zatím počítám s cyklem {0} {1}.": "For now I'm counting on a cycle of {0} {1}.",
-  "Obvyklý cyklus": "Usual cycle", "Nejkratší a nejdelší": "Shortest and longest", "{0} a {1}": "{0} and {1}", "Poslední cykly": "Recent cycles",
+  "Obvyklý cyklus": "Usual cycle", "Nejkratší a nejdelší": "Shortest and longest", "{0} a {1}": "{0} and {1}", 
   "cyklus bývá kratší než 21 dní": "your cycles are usually shorter than 21 days", "cyklus bývá delší než 35 dní": "your cycles are usually longer than 35 days", "délka cyklů hodně kolísá": "your cycle length varies a lot", "Podle zápisů: {0}. Nemusí to nic znamenat, ale stojí za to říct to doktorovi.": "Based on your entries: {0}. It may mean nothing, but it's worth telling a doctor.",
   "Pokračovat": "Continue", "Přeskočit": "Skip", "Hotovo": "Done", "Začít": "Start", "Jdeme na to": "Let's go", "Smazat celou tuhle menstruaci?": "Delete this whole period?",
   "Další menstruaci čekej asi {0} ± {1} {2}. S každým zápisem se to zpřesní.": "Expect your next period around {0} ± {1} {2}. Every entry makes it more accurate.", "S každým zápisem se odhad zpřesní.": "Every entry makes the estimate more accurate.", "Až ti začne menstruace, klepni na Začala dnes. Pak začnu odhadovat.": "When your period starts, tap Started today. Then I'll start estimating.",
@@ -684,10 +715,14 @@ const EN = {
   "Face ID se nepodařilo zapnout. Kód funguje dál.": "Face ID couldn't be turned on. Your code still works.",
   "Face ID nebo otisk": "Face ID or fingerprint",
   "Smazat číslici": "Delete digit",
-  "Verze": "Version", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
+  "Verze": "Version", "Historie cyklů": "Cycle history", "Jak se cykly mění": "How your cycles change", "Čárkovaně je tvůj obvyklý cyklus. Pár dní rozdílu je běžných.": "The dashed line is your usual cycle. A few days' difference is common.",
+  "Co u tebe teď bývá": "What you often note now", "V kolika minulých cyklech sis to v téhle části zapsala.": "How many past cycles you noted this in at this point.", "Když si ve dvou cyklech zapíšeš v téhle části totéž, ukážu ti to tady.": "When you note the same thing at this point in two cycles, it will show here.",
+  "Do odhadu tenhle cyklus nepočítám. Nejspíš v zápisech něco chybí nebo přebývá.": "This cycle isn't used in the estimate. An entry is probably missing or extra.", "Nejčastěji sis zapsala": "What you noted most", "V tomhle cyklu nemáš zapsanou náladu ani příznaky.": "No mood or symptoms noted in this cycle.",
+  "{0}. den, právě teď": "Day {0}, right now", "od {0}": "from {0}", "Ukázat méně": "Show less", "Všechny cykly ({0})": "All cycles ({0})", "Tenhle cyklus": "This cycle",
+  "Červeně je menstruace, tečka je odhad ovulace. Klepni na cyklus a uvidíš víc.": "Red is your period, the dot is estimated ovulation. Tap a cycle to see more.", "Červeně je menstruace. Klepni na cyklus a uvidíš víc.": "Red is your period. Tap a cycle to see more.", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
 // zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
-const VERZE = { cislo: "1.1", den: "2026-12-23" };
+const VERZE = { cislo: "1.2", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -785,16 +820,47 @@ const FAZE = [
 ];
 // den cyklu od 1, ovulace vychází na den cyklus - 13
 const faze = (den, cyklus, typ) => den <= typ ? 0 : den > cyklus - 7 ? 4 : den < cyklus - 15 ? 1 : den <= cyklus - 11 ? 2 : 3;
+// ve kterém cyklu a fázi den je, null když se fáze nedá určit
+function kdeVCyklu(obdobi, n, v) {
+  const i = obdobi.findLastIndex(x => x.od <= n);
+  if (i < 0 || v.hormony) return null;
+  const x = obdobi[i], cyklus = obdobi[i + 1] ? obdobi[i + 1].od - x.od : v.delka, den = n - x.od + 1;
+  if (cyklus < 21 || cyklus > 60 || den > cyklus) return null;
+  return { i, f: faze(den, cyklus, x.do == null ? v.typ : x.do - x.od + 1) };
+}
+// Co se v dnešní fázi opakuje: [příznak, v kolika minulých cyklech], jen aspoň dvakrát.
+function tedByva({ obdobi, dny }, v, dnes) {
+  const ted = kdeVCyklu(obdobi, dnes, v), kde = {};
+  if (!ted) return [];
+  for (const [k, d] of Object.entries(dny)) {
+    const x = kdeVCyklu(obdobi, naCislo(k), v);
+    if (x?.f === ted.f && x.i < ted.i) for (const p of d.p) (kde[p] ||= new Set()).add(x.i);
+  }
+  return Object.entries(kde).map(([p, s]) => [p, s.size]).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 4);
+}
+// cykly od nejnovějšího, u posledního je delka dnešní den cyklu
+function historie({ obdobi, dny }, v, dnes) {
+  return obdobi.filter(x => x.od <= dnes).map((x, i, o) => {
+    const dalsi = o[i + 1]?.od, konecCyklu = dalsi == null ? dnes : dalsi - 1, pocty = {};
+    let bolest = 0;
+    for (const [k, d] of Object.entries(dny)) {
+      const n = naCislo(k);
+      if (n < x.od || n > konecCyklu) continue;
+      for (const p of d.p) pocty[p] = (pocty[p] || 0) + 1;
+      if (d.bolest === "silná") bolest++;
+    }
+    const delka = konecCyklu - x.od + 1;
+    return { od: x.od, do: konecCyklu, delka, ted: dalsi == null, mimo: dalsi != null && (delka < 15 || delka > 60), krev: konec(x, v.typ, dnes), bolest,
+      ovulace: v.ovulace.find(n => n >= x.od && n <= konecCyklu) ?? null, priznaky: Object.entries(pocty).sort((a, b) => b[1] - a[1]) };
+  }).reverse();
+}
 // kolikrát je která emoce zapsaná v jednotlivých fázích
 function emoceVeFazich({ obdobi, dny }, v) {
   const pocty = FAZE.map(() => ({}));
-  if (v.hormony) return pocty.map(() => []);
   for (const [k, d] of Object.entries(dny)) {
-    const n = naCislo(k), i = obdobi.findLastIndex(x => x.od <= n);
-    if (i < 0) continue;
-    const x = obdobi[i], cyklus = obdobi[i + 1] ? obdobi[i + 1].od - x.od : v.delka, den = n - x.od + 1;
-    if (cyklus < 21 || cyklus > 60 || den > cyklus) continue; // tady fáze neznáme
-    const f = pocty[faze(den, cyklus, x.do == null ? v.typ : x.do - x.od + 1)];
+    const x = kdeVCyklu(obdobi, naCislo(k), v);
+    if (!x) continue;
+    const f = pocty[x.f];
     for (const e of EMOCE) if (d.p.includes(e)) f[e] = (f[e] || 0) + 1;
   }
   return pocty.map(f => Object.entries(f).sort((a, b) => b[1] - a[1]));
@@ -1115,10 +1181,22 @@ setInterval(() => { if (!document.hidden) vykresliPlanB(); }, 3e4);
 
 function vykresliKalendar(v) {
   $("doKalendare").hidden = !v.menstruace.length;
-  const [r, m] = mesic, prvni = Date.UTC(r, m, 1) / 864e5, pocet = new Date(Date.UTC(r, m + 1, 0)).getUTCDate();
+  if ($("sKalendar").hidden) return; // vykreslí se při otevření
+  const sit = $("sit"), stare = sit.scrollHeight - sit.scrollTop, prazdne = !sit.firstChild;
+  $("dnyTydne").replaceChildren(...Array.from({ length: 7 }, (_, i) => { const s = document.createElement("span"); s.textContent = datum(4 + i, { weekday: "short" }); return s; })); /* 5. 1. 1970 bylo pondělí */
+  // rok před první zápis, ať jde doplnit starší, a rok dopředu
+  const [r, m] = mesic, prvniZapis = new Date(Math.min(dnes, data.obdobi[0]?.od ?? dnes, ...Object.keys(data.dny).map(naCislo)) * 864e5);
+  const zpet = (r - prvniZapis.getUTCFullYear()) * 12 + m - prvniZapis.getUTCMonth() + 12;
+  sit.replaceChildren(...Array.from({ length: zpet + 13 }, (_, i) => blokMesice(v, r, m - zpet + i)));
+  if (!prazdne) sit.scrollTop = sit.scrollHeight - stare; // měsíce přibývají jen nahoře
+}
+function naDnesek() {
+  const den = $("sit").querySelector(".dnes"), blok = den.closest("section");
+  $("sit").scrollTop = Math.max(blok.offsetTop, den.getBoundingClientRect().bottom - blok.getBoundingClientRect().top + blok.offsetTop - $("sit").clientHeight);
+}
+function blokMesice(v, r, m) {
+  const prvni = Date.UTC(r, m, 1) / 864e5, pocet = new Date(Date.UTC(r, m + 1, 0)).getUTCDate(), prvky = [];
   const posun = (new Date(prvni * 864e5).getUTCDay() + 6) % 7, NAZVY = { m: tr("menstruace"), o: tr("odhad menstruace"), f: tr("spíš plodný den") };
-  $("nazevMesice").textContent = datum(prvni, { month: "long", year: "numeric" });
-  const prvky = Array.from({ length: 7 }, (_, i) => { const s = document.createElement("span"); s.textContent = datum(4 + i, { weekday: "short" }); return s; }) /* 5. 1. 1970 bylo pondělí */;
   for (let i = 0; i < pocet; i++) {
     const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)], sex = intimni() && z?.sex;
     const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => !["sex", "cas", ...(intimni() ? [] : ["antikoncepce", "test"])].includes(k))); // sex má srdíčko, tečku jen zbytek
@@ -1133,7 +1211,9 @@ function vykresliKalendar(v) {
     b.onclick = () => otevri(n);
     prvky.push(b);
   }
-  $("sit").replaceChildren(...prvky);
+  const blok = document.createElement("section"), h = document.createElement("h3"), sit = document.createElement("div");
+  h.textContent = datum(prvni, { month: "long", year: "numeric" }); sit.className = "sit"; sit.append(...prvky); blok.append(h, sit);
+  return blok;
 }
 
 // kdo nechce vidět ovulaci, nemá ji ani v názvech
@@ -1146,6 +1226,9 @@ function vykresliNaladu(v) {
   if (!proc) {
     const f = faze(den, L, v.typ);
     $("faze").textContent = tr("{0}. den: {1}", den, nazevFaze(f).toLowerCase()); $("fazeText").textContent = tr(FAZE[f][1]);
+    const b = tedByva(data, v, dnes);
+    radkyDo("byva", b.map(([p, n]) => [tr(p), `${n}×`]));
+    $("byvaText").textContent = b.length ? tr("V kolika minulých cyklech sis to v téhle části zapsala.") : tr("Když si ve dvou cyklech zapíšeš v téhle části totéž, ukážu ti to tady.");
   }
   const emoce = emoceVeFazich(data, v).map((e, i) => [nazevFaze(i), e]).filter(([, e]) => e.length);
   $("bezEmoci").textContent = v.hormony ? tr("Co jsi zapsala, najdeš v měsíčním přehledu.") : tr("Zapisuj si emoce a uvidíš tu, co cítíš v jaké části cyklu.");
@@ -1209,13 +1292,50 @@ function vykresliTeploty() {
     + b.map(([n, c]) => `<circle cx="${X(n).toFixed(1)}" cy="${Y(c).toFixed(1)}" r="3.5" fill="#c2185b"/>`).join("") + `<text x="40" y="118" text-anchor="middle">${kratce(b[0][0])}</text><text x="325" y="118" text-anchor="end">${kratce(b.at(-1)[0])}</text></svg>`;
 }
 
+let vsechnyCykly = false;
+const rozsah = (a, b) => `${datum(a, { day: "numeric", month: "numeric" })} – ${ciselne(b)}`;
+const delkaCyklu = c => c.ted ? tr("{0}. den, právě teď", c.delka) : `${c.delka} ${dnu(c.delka)}`;
+function vykresliHistorii(v) {
+  const h = historie(data, v, dnes), ukazat = vsechnyCykly ? h : h.slice(0, 3), nej = Math.min(60, Math.max(v.delka, ...ukazat.map(c => c.delka)));
+  $("historie").hidden = h.length < 2;
+  const procent = n => Math.min(100, n / nej * 100);
+  $("historieRadky").replaceChildren(...ukazat.map(c => {
+    const b = document.createElement("button"), pul = (c.ovulace - c.od + .5) / nej * 100;
+    b.type = "button"; b.className = "radekCyklu";
+    b.innerHTML = `<span><strong>${delkaCyklu(c)}</strong><span>${c.ted ? tr("od {0}", kratce(c.od)) : rozsah(c.od, c.do)}</span></span><div class="pruh" style="width:${procent(c.delka)}%"><i style="width:${Math.min(100, (c.krev - c.od + 1) / Math.min(nej, c.delka) * 100)}%"></i></div>`;
+    if (nast.plodne && c.ovulace != null && pul < 100) { const o = document.createElement("b"); o.style.left = `${pul / procent(c.delka) * 100}%`; b.querySelector(".pruh").append(o); }
+    b.onclick = () => otevriCyklus(c);
+    return b;
+  }));
+  $("historieVse").hidden = h.length < 4; $("historieVse").textContent = vsechnyCykly ? tr("Ukázat méně") : tr("Všechny cykly ({0})", h.length);
+  $("historiePopis").textContent = nast.plodne && !v.hormony ? tr("Červeně je menstruace, tečka je odhad ovulace. Klepni na cyklus a uvidíš víc.") : tr("Červeně je menstruace. Klepni na cyklus a uvidíš víc.");
+
+  const c = h.filter(x => !x.ted && !x.mimo).slice(0, 6).reverse();
+  $("delky").hidden = c.length < 3;
+  if ($("delky").hidden) return;
+  const max = Math.max(v.delka, ...c.map(x => x.delka)), krok = 340 / c.length, Y = d => 104 - d / max * 98;
+  $("delkyGraf").innerHTML = `<svg viewBox="0 0 340 122" role="img" aria-label="${c.map(x => `${kratce(x.od)}: ${delkaCyklu(x)}`).join(", ")}">`
+    + c.map((x, i) => { const s = krok * (i + .5); return `<rect x="${s - 14}" y="${Y(x.delka)}" width="28" height="${104 - Y(x.delka)}" rx="8" fill="#e58aa8"/><text x="${s}" y="97" text-anchor="middle" style="fill:#4a1535;font-weight:700">${x.delka}</text><text x="${s}" y="119" text-anchor="middle">${datum(x.od, { day: "numeric", month: "numeric" })}</text>`; }).join("")
+    + `<path d="M0 ${Y(v.delka)}H340" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity=".6"/></svg>`;
+}
+function otevriCyklus(c) {
+  $("cyklusNazev").textContent = c.ted ? tr("Tenhle cyklus") : rozsah(c.od, c.do);
+  radkyDo("cyklusCisla", [[tr("Délka cyklu"), delkaCyklu(c)], [tr("Menstruace"), `${rozsah(c.od, c.krev)}`], [tr("Ovulace asi"), nast.plodne && c.ovulace != null && kratce(c.ovulace)], [tr("Silná bolest"), c.bolest && `${c.bolest}×`]].filter(([, x]) => x));
+  $("cyklusMimo").hidden = !c.mimo;
+  radkyDo("cyklusPriznaky", c.priznaky.slice(0, 8).map(([p, n]) => [tr(p), `${n}×`])); $("cyklusPrazdny").hidden = c.priznaky.length > 0;
+  $("cyklus").showModal(); $("cyklus").scrollTop = 0;
+}
+$("historieVse").onclick = () => { vsechnyCykly = !vsechnyCykly; vykresliHistorii(muj()); };
+$("cyklusZavrit").onclick = () => $("cyklus").close();
+$("cyklus").onclick = e => { if (e.target === $("cyklus")) $("cyklus").close(); };
+
 function vykresliPrehled(v) {
   vykresliSouhrn(v); vykresliTelo(v);
   $("dalsiMesice").hidden = !v.menstruace.length;
   radkyDo("predpoved", v.menstruace.slice(0, 3).map(([od], k) => [datum(od, { day: "numeric", month: "long", year: "numeric" }), `± ${nejistota(v, k)} ${dnu(nejistota(v, k))}`]));
-  vykresliTeploty();
+  vykresliTeploty(); vykresliHistorii(v);
   $("prehled").hidden = !v.cykly.length; $("prazdno").hidden = !!v.cykly.length;
-  const radky = [[tr("Obvyklý cyklus"), `${v.delka} ${dnu(v.delka)}`], [tr("Nejkratší a nejdelší"), tr("{0} a {1}", v.min, v.max)], [tr("Menstruace trvá"), `${v.typ} ${dnu(v.typ)}`], [tr("Poslední cykly"), v.cykly.join(", ")]];
+  const radky = [[tr("Obvyklý cyklus"), `${v.delka} ${dnu(v.delka)}`], [tr("Nejkratší a nejdelší"), tr("{0} a {1}", v.min, v.max)], [tr("Menstruace trvá"), `${v.typ} ${dnu(v.typ)}`]];
   radkyDo("cisla", radky);
   const proc = [v.delka < 21 && tr("cyklus bývá kratší než 21 dní"), v.delka > 35 && tr("cyklus bývá delší než 35 dní"), v.max - v.min >= 20 && tr("délka cyklů hodně kolísá"), v.typ > 7 && tr("menstruace trvá déle než 7 dní")].filter(Boolean);
   $("pozor").hidden = !proc.length;
@@ -1374,6 +1494,7 @@ function ukaz(id) {
     if (b.dataset.s === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   vykresli(); scrollTo(0, 0);
+  if (id === "sKalendar") naDnesek();
 }
 // klepnutí na kapku: poskočí a vyletí srdíčka
 $("kapka").onclick = () => {
@@ -1389,9 +1510,7 @@ $("kapka").onclick = () => {
   }
 };
 for (const b of zalozky) b.onclick = () => ukaz(b.dataset.s);
-const posunMesic = o => { const d = new Date(Date.UTC(mesic[0], mesic[1] + o, 1)); mesic = [d.getUTCFullYear(), d.getUTCMonth()]; vykresli(); };
-$("zpet").onclick = () => posunMesic(-1);
-$("dal").onclick = () => posunMesic(1);
+$("naDnesek").onclick = naDnesek;
 
 function posliSoubor(f) {
   if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(() => {});
