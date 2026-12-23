@@ -7,31 +7,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bowtie">
-<meta name="theme-color" content="#ffc9dc">
+<meta name="theme-color" content="#fbedf2">
 <link rel="apple-touch-icon" href="ikona.png">
 <link rel="icon" href="ikona.png">
 <title>Bowtie</title>
 <style>
-  :root { --ink:#5a1d43; --dim:#875a75; --ln:#f6d3e0; --papir:#fff7fa; --jemna:#ffe6ef; --cervena:#d42a63; --bleda:#ffd0e0; --stav:#ffc9dc; }
+  :root { --ink:#4a1535; --dim:#7a5568; --ln:#eed7e3; --papir:#fdfbfb; --jemna:#faeaf0; --cervena:#c2185b; --odhad:#d6587c; --stav:#fbedf2; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0 auto; max-width:560px; background:var(--papir); color:var(--ink); font:17px/1.45 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; padding-bottom:calc(112px + env(safe-area-inset-bottom)); overflow-wrap:anywhere; }
+  body { margin:0 auto; max-width:560px; background:var(--papir); color:var(--ink); font:16px/1.5 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:calc(112px + env(safe-area-inset-bottom)); overflow-wrap:anywhere; }
   button, input, textarea { font:inherit; color:inherit; }
   button { cursor:pointer; }
   :focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 
-  #stav { position:relative; background:var(--stav); min-height:calc(100dvh - 124px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; }
-  /* vlnkovaný okraj jako krajka */
-  #stav::after { content:""; position:absolute; left:0; right:0; top:calc(100% - 1px); height:14px; background:radial-gradient(circle at 50% 0, var(--stav) 13.5px, transparent 14px) 50% 0 / 28px 14px repeat-x; }
-  #stav.menstruace { --stav:#d42a63; color:#fff; }
-  #stav.plodne { --stav:#ffedb8; }
-  #stav.zpozdeni { --stav:#dccdff; }
+  #stav { position:relative; background:var(--stav); min-height:calc(100dvh - 124px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; border-radius:0 0 32px 32px; }
+  #stav.menstruace { --stav:#f8dbe5; }
+  #stav.plodne { --stav:#fdeee8; }
+  #stav.zpozdeni { --stav:#eeeaf6; }
   .vrsek { display:flex; flex-direction:column-reverse; align-items:center; gap:12px; margin-bottom:14px; }
   /* velikost podle výšky displeje, ať se Dnes vejde bez posouvání */
   #kapka { height:clamp(72px, 22dvh, 190px); width:auto; flex:none; }
   #kapka g:not(.masle) { display:none; }
   .klid .usmev, .menstruace .spi, .plodne .srdicka, .zpozdeni .nejista { display:inline !important; }
-  #stav h1 { font-size:clamp(42px, 14vw, 68px); line-height:1; letter-spacing:-.03em; font-weight:800; margin:0; overflow-wrap:normal; }
+  #stav h1 { font-size:clamp(38px, 12vw, 56px); line-height:1.05; letter-spacing:-.03em; font-weight:700; margin:0; overflow-wrap:normal; }
   #stav p { margin:0 0 6px; max-width:36ch; }
   #stav #veta { margin-top:12px; font-weight:600; }
   #tlacitka { display:flex; gap:10px; width:100%; margin-top:8px; }
@@ -40,77 +38,68 @@
   @media (max-height:680px) { #kapka { height:18dvh; } #stav { padding-top:max(14px, env(safe-area-inset-top)); padding-bottom:14px; } }
   @media (max-height:600px) { #kapka { height:72px; } #stav #veta { display:none; } #stav p { font-size:15px; } }
   #planBRadek b { color:var(--cervena); white-space:nowrap; }
-  .btn { display:block; width:100%; min-height:52px; border:0; border-radius:26px; padding:12px 20px; margin-top:12px; font-weight:700; background:var(--ink); color:#fff; }
+  .btn { display:block; width:100%; min-height:52px; border:0; border-radius:26px; padding:12px 20px; margin-top:12px; font-weight:600; background:var(--cervena); color:#fff; }
   a.btn { text-align:center; text-decoration:none; }
   #planB dl { margin:16px 0; }
   #planB dd { color:var(--cervena); }
   #cas, .cas { display:block; width:100%; min-height:48px; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:8px 14px; background:#fff; font-weight:400; }
   .btn.tichy { background:var(--jemna); color:var(--ink); }
   .btn.pryc { background:none; color:var(--cervena); }
-  .menstruace .btn { background:#fff; color:var(--cervena); }
-
-  #stav .btn.tichy { background:rgb(255 255 255 / .6); }
-  #stav.menstruace .btn.tichy { background:rgb(0 0 0 / .16); color:#fff; }
+  #stav .btn.tichy { background:#fff; }
 
   .stranka { padding:max(20px, calc(env(safe-area-inset-top) + 12px)) 16px 0; }
-  .stranka > h2 { font-size:32px; line-height:1.1; font-weight:800; letter-spacing:-.02em; margin:8px 0 16px; }
+  .stranka > h2 { font-size:28px; line-height:1.1; font-weight:700; letter-spacing:-.02em; margin:8px 0 16px; }
   #graf { display:block; width:100%; height:auto; overflow:visible; }
   #graf text { font-size:12px; fill:var(--dim); }
   #denCyklu { display:block; width:100%; height:44px; margin:0; accent-color:var(--cervena); }
-  #faze { font-size:22px; font-weight:800; margin:8px 0 2px; }
+  #faze { font-size:22px; font-weight:700; margin:8px 0 2px; }
   #emoceFazi { grid-template-columns:auto 1fr; }
   /* v Safari ubírají místo lišty, všechno se proto řídí výškou, která zbývá */
-  #plocha { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2dvh, 18px); background:#ffc9dc; padding:max(14px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom)); text-align:center; }
+  #plocha { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(8px, 2dvh, 18px); background:#fbedf2; padding:max(14px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom)); text-align:center; }
   #plocha p { margin:0; font-size:15px; }
   body:has(#plocha:not([hidden])) { padding:0; }
   #plocha > svg { height:clamp(56px, 18dvh, 150px); width:auto; flex:none; }
-  #plocha h1 { font-size:clamp(24px, 7.4vw, 32px); line-height:1.1; font-weight:800; letter-spacing:-.02em; margin:0; }
+  #plocha h1 { font-size:clamp(24px, 7.4vw, 32px); line-height:1.1; font-weight:700; letter-spacing:-.02em; margin:0; }
   #plocha ol { list-style:none; counter-reset:krok; width:100%; margin:0; padding:0; text-align:left; }
   #plocha li { counter-increment:krok; display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:center; background:var(--papir); border-radius:18px; padding:clamp(7px, 1.5dvh, 13px) 14px; line-height:1.3; }
   #plocha li + li { margin-top:6px; }
   #stareZapisy { width:100%; }
   #plocha .btn { margin-top:8px; min-height:46px; padding:8px; }
-  #plocha li::before { content:counter(krok); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--cervena); color:#fff; font-size:15px; font-weight:800; }
-  nav { position:fixed; z-index:1; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 28px), 420px); display:grid; grid-template-columns:repeat(5, 1fr); padding:6px; border-radius:32px; background:#fff; box-shadow:0 6px 24px rgb(90 29 67 / .18); }
-  nav button { min-height:52px; border:0; border-radius:26px; padding:5px 0; background:none; color:var(--dim); font-size:12px; font-weight:600; }
+  #plocha li::before { content:counter(krok); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--cervena); color:#fff; font-size:15px; font-weight:700; }
+  nav { position:fixed; z-index:1; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 28px), 420px); display:grid; grid-template-columns:repeat(5, 1fr); padding:6px; border-radius:32px; background:#fff; box-shadow:0 4px 20px rgb(74 21 53 / .1); }
+  nav button { min-height:52px; border:0; border-radius:26px; padding:5px 0; background:none; color:var(--dim); font-size:11px; font-weight:500; }
   nav svg { display:block; width:24px; height:24px; margin:0 auto 1px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   nav [aria-current] { background:var(--jemna); color:var(--cervena); }
   .tip { background:var(--jemna); border-radius:16px; padding:12px 16px; margin:16px 0 0; font-size:15px; }
   .mesic { display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
-  .mesic h2 { font-size:24px; font-weight:800; margin:0; }
+  .mesic h2 { font-size:20px; font-weight:700; margin:0; }
   .volba { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:16px; border-radius:26px; background:var(--jemna); }
   .volba button { min-height:44px; border:0; border-radius:22px; background:none; font-weight:700; }
   .volba [aria-pressed=true] { background:#fff; color:var(--cervena); }
   .rok { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 12px; }
   .rok button { border:0; padding:0; background:none; font-size:13px; font-weight:700; text-align:left; }
   .rok svg { display:block; width:100%; height:auto; margin-top:4px; }
-  .trojice { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; align-items:end; }
-  .trojice .pole { margin-top:8px; font-size:15px; }
-  .zaskrt { display:flex; align-items:center; gap:12px; min-height:48px; margin-top:8px; font-weight:700; }
-  .zaskrt input { width:24px; height:24px; flex:none; accent-color:var(--cervena); }
   .mesic button { width:48px; height:48px; border:0; border-radius:50%; background:var(--jemna); font-size:22px; }
   .sit { display:grid; grid-template-columns:repeat(7, 1fr); row-gap:2px; }
   .sit > span { text-align:center; color:var(--dim); font-size:13px; padding-bottom:6px; }
-  /* pruh pro číslo nahoře, značky v řádku pod ním */
-  .sit button { position:relative; isolation:isolate; height:54px; border:0; background:none; padding:0 0 16px; font-weight:500; }
+  /* výrazná je jen zapsaná menstruace, odhady jsou tence a liší se i tvarem */
+  .sit button { position:relative; isolation:isolate; height:54px; border:0; background:none; padding:0 0 14px; font-size:15px; }
   .sit button:disabled { color:var(--dim); cursor:default; }
-  .sit b { font-weight:inherit; }
-  .sit .m::before, .sit .o::before, .sit .f::before { content:""; position:absolute; z-index:-1; inset:0 0 16px; background:#fff0c4; }
-  .sit .m::before { background:var(--cervena); }
-  .sit .o::before { background:var(--bleda); }
-  .sit .zac::before { border-top-left-radius:19px; border-bottom-left-radius:19px; }
-  .sit .kon::before { border-top-right-radius:19px; border-bottom-right-radius:19px; }
-  .sit .m { color:#fff; font-weight:700; }
-  .sit .dnes b { display:inline-grid; place-items:center; width:30px; height:30px; border:2px solid currentColor; border-radius:50%; font-weight:800; }
+  .sit b { display:inline-grid; place-items:center; width:34px; height:34px; border:1.5px solid transparent; border-radius:50%; font-weight:inherit; }
+  .sit .o b { border:1.5px dashed var(--odhad); }
+  .sit .m { color:#fff; font-weight:600; }
+  .sit .m::before { content:""; position:absolute; z-index:-1; inset:2px 0 16px; background:var(--cervena); }
+  .sit .zac::before { border-top-left-radius:14px; border-bottom-left-radius:14px; }
+  .sit .kon::before { border-top-right-radius:14px; border-bottom-right-radius:14px; }
+  .sit .dnes b { border:1.5px solid currentColor; font-weight:700; }
   .znacky { position:absolute; left:0; right:0; bottom:2px; height:12px; display:flex; justify-content:center; align-items:center; gap:3px; }
-  .znacky svg { width:12px; height:12px; }
-  .znacky i { width:5px; height:5px; border-radius:50%; background:var(--ink); }
+  .znacky svg { width:10px; height:10px; }
   .legenda { display:flex; flex-wrap:wrap; gap:6px 18px; margin:14px 0 0; padding:0; list-style:none; font-size:14px; color:var(--dim); }
-  .legenda svg { width:18px; height:18px; margin-right:6px; vertical-align:-4px; }
+  .legenda svg { width:14px; height:14px; margin-right:6px; vertical-align:-2px; }
 
-  h3 { font-size:20px; font-weight:800; margin:32px 0 8px; }
+  h3 { font-size:18px; font-weight:600; margin:32px 0 8px; }
   dl { display:grid; grid-template-columns:1fr auto; gap:8px 16px; margin:0; }
-  dd { margin:0; font-weight:700; text-align:right; }
+  dd { margin:0; font-weight:600; text-align:right; }
   details { border-bottom:1px solid var(--ln); }
   summary { display:flex; justify-content:space-between; gap:12px; padding:15px 0; font-weight:700; cursor:pointer; list-style:none; }
   summary::-webkit-details-marker { display:none; }
@@ -122,20 +111,38 @@
   .note { color:var(--dim); font-size:14px; }
 
   dialog { background:var(--papir); width:100%; max-width:560px; margin:auto auto 0; border:0; border-radius:28px 28px 0 0; padding:24px 20px max(24px, env(safe-area-inset-bottom)); color:var(--ink); max-height:92dvh; overflow-y:auto; }
-  dialog::backdrop { background:rgb(90 29 67 / .45); }
-  dialog h2 { font-size:26px; font-weight:800; margin:0 0 4px; }
+  dialog::backdrop { background:rgb(74 21 53 / .35); }
+  dialog h2 { font-size:24px; line-height:1.2; letter-spacing:-.01em; font-weight:700; margin:0 0 4px; }
   fieldset { border:0; margin:20px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
   legend { font-weight:700; padding:0 0 8px; }
   .cip { position:relative; }
   .cip input { position:absolute; opacity:0; }
-  .cip span { display:block; padding:10px 16px; border-radius:22px; background:var(--jemna); }
-  .cip input:checked + span { background:var(--ink); color:#fff; }
+  .cip span { display:block; padding:11px 16px; border-radius:22px; background:var(--jemna); }
+  .cip input:checked + span { background:var(--cervena); color:#fff; }
   .cip input:focus-visible + span { outline:3px solid var(--cervena); outline-offset:2px; }
-  #pocity { margin-top:16px; }
-  dialog details fieldset { margin:0 0 16px; }
+  /* průvodce: jedna otázka na obrazovku */
+  .pruvodce { height:min(92dvh, 640px); flex-direction:column; overflow:hidden; padding-top:14px; }
+  .pruvodce[open] { display:flex; }
+  .hlava { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:12px; margin:0 -8px 12px; }
+  .hlava button { height:44px; border:0; border-radius:50%; background:none; font-size:24px; line-height:1; color:var(--dim); }
+  .postup { grid-column:2; height:4px; border-radius:2px; background:var(--ln); overflow:hidden; }
+  .postup i { display:block; height:100%; border-radius:2px; background:var(--cervena); transform-origin:0 50%; transition:transform .24s ease-out; }
+  .krok { flex:1; min-height:0; overflow-y:auto; padding:4px 0 16px; }
+  .krok h2 { margin:0 0 4px; }
+  .krok h2:focus { outline:none; }
+  .krok > svg { display:block; height:clamp(90px, 18dvh, 140px); margin:0 auto 16px; }
+  .seznam { flex-direction:column; }
+  .seznam .cip span { padding:15px 18px; border-radius:16px; }
+  .cisla { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+  .cisla .cip { text-align:center; }
+  .cisla .cip span { padding:12px 0; }
+  .radky { margin:12px 0 0; padding:0; list-style:none; }
+  .radky button { display:flex; justify-content:space-between; align-items:center; gap:16px; width:100%; min-height:46px; border:0; border-bottom:1px solid var(--ln); padding:10px 0; background:none; text-align:left; }
+  .radky span { color:var(--dim); text-align:right; }
+  .pruvodce > .btn { flex:none; margin-top:4px; }
   .pole { display:block; font-weight:700; margin-top:20px; }
   textarea { width:100%; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:12px 14px; min-height:76px; resize:vertical; font-weight:400; }
-  .srdce { position:absolute; left:50%; top:45%; width:22px; height:22px; margin:-11px; fill:#d42a63; stroke:#fff; stroke-width:2; pointer-events:none; }
+  .srdce { position:absolute; left:50%; top:45%; width:22px; height:22px; margin:-11px; fill:#c2185b; stroke:#fff; stroke-width:2; pointer-events:none; }
   .vrsek { position:relative; }
   #kapka { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   /* hýbe se jen přes transform a opacity, ať se stránka nerozjíždí; kdo má v telefonu omezený pohyb, nemá animace */
@@ -153,6 +160,7 @@
     #stav > :nth-child(n+4), #plocha li:nth-child(4) { animation-delay:.18s; }
     main > section:not(#sDnes) { animation:nahoru .3s ease-out; }
     nav [aria-current] svg { animation:hop .45s ease-out; }
+    .cip input:checked + span { animation:cvak .25s ease-out; }
     dialog[open] { animation:vyjed .32s cubic-bezier(.2,.9,.3,1); }
     dialog[open]::backdrop { animation:objev .3s; }
     button, a.btn { transition:transform .15s; }
@@ -167,12 +175,13 @@
   @keyframes nahoru { from { opacity:0; transform:translateY(12px); } }
   @keyframes hop { 40% { transform:translateY(-5px) scale(1.12); } }
   @keyframes vyjed { from { transform:translateY(100%); } }
+  @keyframes cvak { 50% { transform:scale(1.06); } }
   @keyframes objev { from { opacity:0; } }
 </style>
 </head>
 <body>
 <section id="plocha" hidden>
-  <svg viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#5a1d43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <svg viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M60 22C74 44 104 58 104 86a44 36 0 0 1-88 0C16 58 46 44 60 22Z" fill="#fff"/>
       <ellipse cx="33" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><ellipse cx="87" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/>
       <g class="masle"><path d="M60 24C48 8 32 8 34 22s18 12 26 2C72 8 88 8 86 22s-18 12-26 2Z" fill="#ff7fab"/><circle cx="60" cy="24" r="6" fill="#ffc53d"/></g>
@@ -195,13 +204,13 @@
 <header id="stav">
   <div class="vrsek">
     <h1 id="velke"></h1>
-    <svg id="kapka" viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#5a1d43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <svg id="kapka" viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M60 22C74 44 104 58 104 86a44 36 0 0 1-88 0C16 58 46 44 60 22Z" fill="#fff"/>
       <ellipse cx="33" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><ellipse cx="87" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/>
       <g class="masle"><path d="M60 24C48 8 32 8 34 22s18 12 26 2C72 8 88 8 86 22s-18 12-26 2Z" fill="#ff7fab"/><circle cx="60" cy="24" r="6" fill="#ffc53d"/></g>
       <g class="usmev"><path class="oci" d="M44 80v3M76 80v3" stroke-width="8"/><path d="M52 92q8 8 16 0"/></g>
       <g class="spi"><path d="M38 82q6 6 12 0M70 82q6 6 12 0M55 95q5 4 10 0"/></g>
-      <g class="srdicka"><path class="tluce" d="M44 88l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4ZM76 88l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4Z" fill="#d42a63" stroke="#d42a63" stroke-width="2"/><path d="M52 95q8 9 16 0"/></g>
+      <g class="srdicka"><path class="tluce" d="M44 88l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4ZM76 88l-7-7a4 4 0 0 1 7-4 4 4 0 0 1 7 4Z" fill="#c2185b" stroke="#c2185b" stroke-width="2"/><path d="M52 95q8 9 16 0"/></g>
       <g class="nejista"><path class="oci" d="M44 82v2M76 82v2" stroke-width="8"/><path d="M38 72l9-3M82 72l-9-3M52 97q4-5 8 0t8 0"/></g>
     </svg>
   </div>
@@ -223,11 +232,12 @@
   </div>
   <div class="sit" id="sit"></div>
   <ul class="legenda">
-    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#d42a63"/></svg>menstruace</li>
-    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#ffd0e0"/></svg>odhad</li>
-    <li><svg viewBox="0 0 18 18" aria-hidden="true"><rect y="3" width="18" height="12" rx="6" fill="#ffdf85"/></svg>spíš plodné dny</li>
-    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kvet"><g fill="#ffc53d"><circle cx="7" cy="3.2" r="2.9"/><circle cx="10.7" cy="5.9" r="2.9"/><circle cx="9.3" cy="10.3" r="2.9"/><circle cx="4.7" cy="10.3" r="2.9"/><circle cx="3.3" cy="5.9" r="2.9"/></g><circle cx="7" cy="7.2" r="2.1" fill="#d42a63"/></svg>ovulace (odhad)</li>
-    <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#6a2bd9" stroke="#fff" stroke-width="1.5" paint-order="stroke" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="5" fill="#c2185b"/></svg>menstruace</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="#d6587c" stroke-width="1.5" stroke-dasharray="3 2"/></svg>odhad</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="tecka"><circle cx="7" cy="7" r="3" fill="#b9743a"/></svg>spíš plodné dny</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="kosoctverec"><path d="M7 1l6 6-6 6-6-6Z" fill="#b9743a"/></svg>ovulace (odhad)</li>
+    <li><svg viewBox="-1 -1 14 14" aria-hidden="true" id="srdce"><path fill="#4a1535" d="M6 11C2 8 .5 6 .5 3.7A2.9 2.9 0 0 1 6 2.6 2.9 2.9 0 0 1 11.5 3.7C11.5 6 10 8 6 11Z"/></svg>sex</li>
+    <li><svg viewBox="0 0 14 14" aria-hidden="true" id="carka"><path d="M2 7h10" stroke="#4a1535" stroke-width="3" stroke-linecap="round"/></svg>zápis</li>
   </ul>
   <button type="button" class="btn tichy" id="doKalendare">Přidat do kalendáře</button>
 
@@ -279,7 +289,7 @@
   <h2>Dobré vědět</h2>
   <details>
     <summary>Dají se podle toho poznat bezpečné dny?</summary>
-    <p>Ne spolehlivě. Plodné dny jsou odhad z délky cyklů a ovulace se může posunout třeba stresem nebo nemocí. Den mimo žlutý pruh neznamená, že otěhotnět nejde. Jako ochranu kalendář nepoužívej.</p>
+    <p>Ne spolehlivě. Plodné dny jsou odhad z délky cyklů a ovulace se může posunout třeba stresem nebo nemocí. Den bez tečky neznamená, že otěhotnět nejde. Jako ochranu kalendář nepoužívej.</p>
   </details>
   <details>
     <summary>Menstruace se zpozdila</summary>
@@ -314,15 +324,10 @@
     <p>Sedí na tebe první dvě? Objednej se na gynekologii a řekni rovnou, že chceš probrat PCOS.</p>
   </details>
 
-  <h3>Tvoje tělo</h3>
-  <p class="note">Nepovinné. Věk a váha posouvají cyklus jen o pár dní, pomůžou hlavně na začátku. Nejpřesnější jsou tvoje vlastní zápisy.</p>
-  <div class="trojice">
-    <label class="pole">Rok narození<input type="number" class="cas" id="tRok" min="1950" max="2020" inputmode="numeric"></label>
-    <label class="pole">Výška cm<input type="number" class="cas" id="tVyska" min="120" max="220" inputmode="numeric"></label>
-    <label class="pole">Váha kg<input type="number" class="cas" id="tVaha" min="25" max="250" inputmode="numeric"></label>
-  </div>
-  <label class="zaskrt"><input type="checkbox" id="tHormony">Beru hormonální antikoncepci</label>
+  <h3>O tobě</h3>
+  <dl id="oTobe"></dl>
   <p class="note" id="teloText"></p>
+  <button type="button" class="btn tichy" id="upravit">Upravit odpovědi</button>
 
   <h3>Denní připomínka</h3>
   <p class="note">Každý den v tenhle čas ti telefon připomene, ať si zapíšeš dnešek. Funguje přes tvůj kalendář.</p>
@@ -334,6 +339,7 @@
 
   <h3>Tvoje data</h3>
   <p class="note">Všechno je jen v tomhle telefonu. Bez účtu a bez reklam, appka sama nic nikam neposílá. Proto si občas ulož zálohu.</p>
+  <button type="button" class="btn tichy" id="prenest">Přenést z jiné appky</button>
   <button type="button" class="btn tichy" id="zaloha">Uložit zálohu</button>
   <button type="button" class="btn tichy" id="obnovit">Obnovit ze zálohy</button>
   <input type="file" id="soubor" accept=".json,application/json" hidden>
@@ -349,28 +355,66 @@
   <button type="button" data-s="sVice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15.5 3 12.5 3 9a4.8 4.8 0 0 1 9-2.3A4.8 4.8 0 0 1 21 9c0 3.5-2 6.5-9 11Z"/></svg>Více</button>
 </nav>
 
-<dialog id="den" aria-labelledby="denNazev">
-  <h2 id="denNazev"></h2>
-  <button type="button" class="btn" id="zacala">Menstruace začala tento den</button>
-  <button type="button" class="btn tichy" id="skoncila">Tento den byl poslední</button>
-  <button type="button" class="btn pryc" id="smazat">Smazat tuhle menstruaci</button>
-  <p class="note">Všechno dole je nepovinné.</p>
-  <fieldset id="sex"><legend>Sex</legend></fieldset>
-  <label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label>
-  <fieldset id="antikoncepce"><legend>Antikoncepce</legend></fieldset>
-  <fieldset id="krvaceni"><legend>Krvácení</legend></fieldset>
-  <details id="pocity">
-    <summary>Jak ti bylo</summary>
-    <fieldset id="emoce"><legend>Emoce</legend></fieldset>
-    <fieldset id="priznaky"><legend>Tělo</legend></fieldset>
-  </details>
-  <details id="dalsi">
-    <summary>Výtok a těhotenský test</summary>
+<dialog id="den" class="pruvodce" aria-labelledby="denNazev">
+  <div class="hlava">
+    <button type="button" data-zpet aria-label="Zpět">‹</button>
+    <div class="postup"><i></i></div>
+    <button type="button" data-zavrit aria-label="Uložit a zavřít">×</button>
+  </div>
+  <p class="note" id="denNazev" style="margin:0"></p>
+  <section class="krok" data-nazev="Nálada"><h2 tabindex="-1" data-dnes="Jak se dneska cítíš?">Jak ses cítila?</h2><p class="note">Vyber klidně víc věcí.</p><fieldset id="emoce" aria-label="Nálada"></fieldset></section>
+  <section class="krok" data-nazev="Bolest"><h2 tabindex="-1" data-dnes="Bolí tě něco?">Bolelo tě něco?</h2><fieldset id="bolest" class="seznam" data-sam aria-label="Bolest"></fieldset></section>
+  <section class="krok" data-nazev="Tělo"><h2 tabindex="-1" data-dnes="Všimla sis něčeho dalšího?">Všimla sis něčeho dalšího?</h2><p class="note">Vyber klidně víc věcí.</p><fieldset id="priznaky" aria-label="Tělo"></fieldset></section>
+  <section class="krok" data-nazev="Krvácení"><h2 tabindex="-1" data-dnes="Krvácíš dneska?">Krvácela jsi?</h2><fieldset id="krvaceni" class="seznam" data-sam aria-label="Krvácení"></fieldset><button type="button" class="btn tichy" id="zacalaTed">Menstruace začala tento den</button></section>
+  <section class="krok" data-nazev="Antikoncepce"><h2 tabindex="-1" data-dnes="Co dneska antikoncepce?">Co antikoncepce?</h2><fieldset id="antikoncepce" class="seznam" data-sam aria-label="Antikoncepce"></fieldset></section>
+  <section class="krok" data-nazev="Sex"><h2 tabindex="-1" data-dnes="Měla jsi dneska sex?">Měla jsi sex?</h2><p class="note">Vidíš to jen ty, zůstává to v telefonu.</p><fieldset id="sex" class="seznam" data-sam aria-label="Sex"></fieldset><label class="pole" id="casPole" hidden>V kolik asi<input type="time" id="cas"></label></section>
+  <section class="krok" data-nazev="Ještě něco"><h2 tabindex="-1" data-dnes="Chceš přidat ještě něco?">Chceš přidat ještě něco?</h2>
     <fieldset id="vytok"><legend>Výtok</legend></fieldset>
     <fieldset id="test"><legend>Těhotenský test</legend></fieldset>
-  </details>
-  <label class="pole">Poznámka<textarea id="poznamka" maxlength="500"></textarea></label>
-  <button type="button" class="btn" id="hotovo">Hotovo</button>
+    <label class="pole">Poznámka<textarea id="poznamka" maxlength="500"></textarea></label></section>
+  <section class="krok" data-tlacitko="Hotovo"><h2 tabindex="-1" id="denShrnuti">Zápis dne</h2>
+    <button type="button" class="btn tichy" id="zacala">Menstruace začala tento den</button>
+    <button type="button" class="btn tichy" id="skoncila">Tento den byl poslední</button>
+    <ul class="radky" id="denRadky"></ul>
+    <button type="button" class="btn pryc" id="smazat">Smazat tuhle menstruaci</button></section>
+  <button type="button" class="btn" data-dal></button>
+</dialog>
+
+<dialog id="uvod" class="pruvodce" aria-label="Úvodní otázky">
+  <div class="hlava">
+    <button type="button" data-zpet aria-label="Zpět">‹</button>
+    <div class="postup"><i></i></div>
+    <button type="button" data-zavrit aria-label="Uložit a zavřít">×</button>
+  </div>
+  <section class="krok" data-tlacitko="Začít">
+    <svg viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22C74 44 104 58 104 86a44 36 0 0 1-88 0C16 58 46 44 60 22Z" fill="#fff"/><ellipse cx="33" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><ellipse cx="87" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><g class="masle"><path d="M60 24C48 8 32 8 34 22s18 12 26 2C72 8 88 8 86 22s-18 12-26 2Z" fill="#ff7fab"/><circle cx="60" cy="24" r="6" fill="#ffc53d"/></g><path class="oci" d="M44 80v3M76 80v3" stroke-width="8"/><path d="M52 92q8 8 16 0"/></svg>
+    <h2 tabindex="-1">Pár otázek na začátek</h2>
+    <p>Díky nim bude odhad přesnější. Cokoli můžeš přeskočit a všechno zůstává jen v tomhle telefonu.</p>
+    <button type="button" class="btn tichy" id="uvodPrenos">Mám zápisy z jiné appky</button>
+  </section>
+  <section class="krok" id="uvodPosledni"><h2 tabindex="-1">Kdy ti naposledy začala menstruace?</h2><p class="note">Stačí přibližně.</p><input type="date" class="cas" id="uDatum" aria-label="První den poslední menstruace"></section>
+  <section class="krok"><h2 tabindex="-1">Kolik dní obvykle trvá?</h2><fieldset id="uTrva" class="cisla" data-sam aria-label="Kolik dní trvá"></fieldset></section>
+  <section class="krok"><h2 tabindex="-1">Po kolika dnech přichází?</h2><p class="note">Počítej od prvního dne jedné do prvního dne další. Často to bývá kolem 28. Když nevíš, přeskoč.</p><input type="number" class="cas" id="uCyklus" min="15" max="60" inputmode="numeric" aria-label="Délka cyklu ve dnech"></section>
+  <section class="krok"><h2 tabindex="-1">Jaká obvykle bývá?</h2><fieldset id="uBolest"><legend>Bolest</legend></fieldset><fieldset id="uSila"><legend>Síla</legend></fieldset></section>
+  <section class="krok"><h2 tabindex="-1">Něco o tobě</h2><p class="note">Věk a váha posouvají odhad jen o pár dní. Vyplň, co chceš.</p>
+    <label class="pole">Rok narození<input type="number" class="cas" id="tRok" min="1950" max="2020" inputmode="numeric"></label>
+    <label class="pole">Výška v cm<input type="number" class="cas" id="tVyska" min="120" max="220" inputmode="numeric"></label>
+    <label class="pole">Váha v kg<input type="number" class="cas" id="tVaha" min="25" max="250" inputmode="numeric"></label></section>
+  <section class="krok"><h2 tabindex="-1">Bereš hormonální antikoncepci?</h2><p class="note">Prášky, náplast, kroužek, injekce, implantát nebo hormonální tělísko. Ovulaci a plodné dny pak neukazuju, neseděly by.</p><fieldset id="uHormony" class="seznam" data-sam aria-label="Hormonální antikoncepce"></fieldset></section>
+  <section class="krok" data-tlacitko="Jdeme na to"><h2 tabindex="-1">Hotovo</h2><p id="uvodKonec"></p><p class="note">Odpovědi změníš kdykoli na stránce Více.</p></section>
+  <button type="button" class="btn" data-dal></button>
+</dialog>
+
+<dialog id="prenos" aria-labelledby="prenosNazev">
+  <h2 id="prenosNazev">Přenést z jiné appky</h2>
+  <p>Vyber soubor s exportem. Přečte se přímo v telefonu a nikam se neposílá. Co už v Bowtie máš, zůstane.</p>
+  <details><summary>Flo</summary><p>V nabídce otevři nápovědu, napiš podpoře a požádej o export dat ve formátu JSON. Přijde e-mailem. Když je zamčený heslem, nejdřív ho rozbal v Souborech.</p></details>
+  <details><summary>Clue</summary><p>Požádej v appce o kopii svých dat. Odkaz přijde e-mailem a platí 72 hodin. Stažený soubor nemusíš rozbalovat.</p></details>
+  <details><summary>Stardust a ostatní</summary><p>Když appku máš propojenou se Zdravím v iPhonu, jde to přes něj: otevři Zdraví, klepni nahoře na svůj profil a dole na Exportovat všechna zdravotní data. Vznikne zip, ten vyber tady. Bez propojení doplň starší menstruace ručně v kalendáři.</p></details>
+  <button type="button" class="btn" id="prenosVyber">Vybrat soubor</button>
+  <input type="file" id="prenosSoubor" accept=".json,.zip,.xml,application/json,application/zip,text/xml" hidden>
+  <p class="note" id="prenosStav" role="status"></p>
+  <button type="button" class="btn pryc" id="prenosZavrit">Zavřít</button>
 </dialog>
 
 <dialog id="planB" aria-labelledby="planBNazev">
@@ -401,7 +445,7 @@ const dnesek = (d = new Date()) => Date.UTC(d.getFullYear(), d.getMonth(), d.get
 const median = a => { const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return Math.round(s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2); };
 const dnu = n => n === 1 ? "den" : n > 1 && n < 5 ? "dny" : "dní";
 
-const typDelka = o => { const d = o.filter(x => x.do != null).slice(-6).map(x => x.do - x.od + 1); return d.length ? median(d) : 5; };
+const typDelka = (o, telo) => { const d = o.filter(x => x.do != null).slice(-6).map(x => x.do - x.od + 1); return d.length ? median(d) : telo?.trva ?? 5; };
 // Neukončená menstruace se bere jako obvykle dlouhá, nikdy ale nesahá do budoucna.
 const konec = (x, typ, dnes) => x.do ?? Math.max(x.od, Math.min(x.od + typ - 1, dnes));
 
@@ -414,15 +458,19 @@ function zacni(o, den) {
 const kUkonceni = (o, den) => { const x = o.filter(y => y.od <= den).at(-1); return x && den - x.od < 15 ? x : null; };
 const ukonci = (o, den) => { const x = kUkonceni(o, den); return o.map(y => y === x ? { od: y.od, do: den } : y); };
 
+const BYVA = { bolest: ["skoro nebolí", "dá se to vydržet", "hodně bolí"], sila: ["slabá", "střední", "silná"] };
 // Údaje o těle: pustí se jen smysluplné hodnoty.
 function cistTelo(t) {
   const v = {}, cislo = (k, od, po) => { if (Number.isInteger(t?.[k]) && t[k] >= od && t[k] <= po) v[k] = t[k]; };
   cislo("rok", 1950, 2020); cislo("vyska", 120, 220); cislo("vaha", 25, 250);
+  cislo("cyklus", 15, 60); cislo("trva", 1, 14); // co sama ví ještě před prvními zápisy
+  for (const k in BYVA) if (BYVA[k].includes(t?.[k])) v[k] = t[k];
   if (t?.hormony === true) v.hormony = true;
   return v;
 }
 // Obvyklá délka cyklu podle věku a BMI, rozdíly ze studie Apple Women's Health Study (npj Digital Medicine 2023, 165 668 cyklů).
 function delkaPodleTela(t, dnes) {
+  if (t?.cyklus) return t.cyklus; // vlastní zkušenost je přesnější než průměr ze studie
   if (!t?.rok) return 28;
   const vek = new Date(dnes * 864e5).getUTCFullYear() - t.rok, bmi = t.vyska && t.vaha && vek >= 18 ? t.vaha / (t.vyska / 100) ** 2 : 0;
   const zaVek = vek < 20 ? 1.6 : vek < 25 ? 1.4 : vek < 30 ? 1.1 : vek < 35 ? .6 : vek < 40 ? 0 : vek < 45 ? -.5 : vek < 50 ? -.3 : 2;
@@ -437,9 +485,9 @@ function spocitej(o, dnes, tehotna, telo) {
   const vse = o.slice(1).map((x, i) => x.od - o[i].od);
   // nad 60 dní jde nejspíš o zapomenutý zápis, odhad by to rozbilo
   const cykly = vse.filter(c => c >= 15 && c <= 60).slice(-6);
-  const typ = typDelka(o), n = cykly.length, zaklad = delkaPodleTela(telo, dnes);
+  const typ = typDelka(o, telo), n = cykly.length, zaklad = delkaPodleTela(telo, dnes);
   // Od tří vlastních cyklů rozhodují jen ty. Do té doby je doplní odhad podle těla, když ho vyplnila.
-  const delka = !n ? zaklad : n < 3 && telo?.rok ? Math.round((zaklad + n * median(cykly)) / (1 + n)) : median(cykly);
+  const delka = !n ? zaklad : n < 3 && (telo?.rok || telo?.cyklus) ? Math.round((zaklad + n * median(cykly)) / (1 + n)) : median(cykly);
   const v = { cykly, typ, delka, min: Math.min(...cykly), max: Math.max(...cykly), menstruace: [], plodne: [], ovulace: [], pristi: null, zpozdeni: 0 };
   if (!o.length) return v;
   v.pristi = o.at(-1).od + delka;
@@ -506,6 +554,7 @@ function emoceVeFazich({ obdobi, dny }, v) {
 const chcePlochu = n => n.standalone !== true && (/iPhone|iPad|iPod/.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1));
 // v každé skupině jde vybrat nejvýš jedno
 const VOLBY = {
+  bolest: ["žádná", "mírná", "střední", "silná"],
   sex: ["chráněný", "nechráněný"],
   krvaceni: ["špinění", "slabé", "střední", "silné"],
   vytok: ["skoro žádný", "krémový", "vodnatý", "jako bílek", "neobvyklý"],
@@ -566,18 +615,122 @@ function nacti(text) {
 }
 // co se za měsíc zapsalo a co se v něm čeká
 function souhrn({ obdobi, dny }, v, r, m, dnes) {
-  const od = Date.UTC(r, m, 1) / 864e5, po = Date.UTC(r, m + 1, 1) / 864e5, s = { menstruace: 0, sex: 0, dni: 0, priznaky: {} };
+  const od = Date.UTC(r, m, 1) / 864e5, po = Date.UTC(r, m + 1, 1) / 864e5, s = { menstruace: 0, sex: 0, dni: 0, priznaky: {}, bolest: 0 };
   for (let n = od; n < po; n++) {
     if (druh(obdobi, v, n, dnes) === "m") s.menstruace++;
     const z = dny[naIso(n)];
     if (!z) continue;
-    s.dni++; if (z.sex) s.sex++;
+    s.dni++; if (z.sex) s.sex++; if (z.bolest === "silná") s.bolest++;
     for (const p of z.p) s.priznaky[p] = (s.priznaky[p] || 0) + 1;
   }
   const uvnitr = n => n >= od && n < po;
   s.ceka = v.menstruace.map(x => x[0]).filter(uvnitr); s.ovulace = v.ovulace.filter(uvnitr);
   return s;
 }
+// ---- přenos z jiných appek ----
+// Flo ani Clue formát nepopisují, názvy polí jsou podle veřejných převodníků (flo-export-mcp, flo-to-drip, cycle-export-visualizer).
+const SLOVNIK = {
+  happy: "dobrá nálada", calm: "klid", energetic: "plno energie", high: "plno energie", inlove: "zamilovanost", sensitive: "přecitlivělost", swings: "přecitlivělost", moodswings: "přecitlivělost",
+  sad: "smutek", depressed: "smutek", irritable: "podrážděnost", irritated: "podrážděnost", angry: "podrážděnost", anxious: "úzkost", stressed: "úzkost", panic: "úzkost",
+  drawingpain: "křeče", cramps: "křeče", periodcramps: "křeče", lowerabdominalpain: "křeče", headache: "bolest hlavy", migraine: "bolest hlavy", backache: "bolest zad", lowerback: "bolest zad",
+  fatigue: "únava", tired: "únava", exhausted: "únava", bloating: "nafouknutí", bloated: "nafouknutí", tenderbreasts: "citlivá prsa", breasttenderness: "citlivá prsa", swollenbreasts: "citlivá prsa",
+  acne: "akné", cravings: "chutě", sweet: "chutě", salty: "chutě", insomnia: "špatný spánek", troublefallingasleep: "špatný spánek",
+};
+const SILA = ["špinění", "slabé", "střední", "silné"], SILA_SLOVY = { spotting: 0, light: 1, medium: 2, heavy: 3, very_heavy: 3 };
+const prvniDen = s => { const m = /^\d{4}-\d\d-\d\d/.exec(s ?? ""), n = m ? naCislo(m[0]) : NaN; return Number.isInteger(n) ? n : null; };
+const sesbirane = () => ({ krev: new Map(), dny: {} });
+function pridej(z, n, zmena) {
+  const d = z.dny[naIso(n)] ||= { p: [], t: "" };
+  if (zmena.p && !d.p.includes(zmena.p)) d.p.push(zmena.p);
+  if (zmena.t) d.t = [d.t, zmena.t].filter(Boolean).join(", ").slice(0, 500);
+  if (zmena.volba) d[zmena.volba[0]] = zmena.volba[1];
+}
+const krev = (z, n, sila) => { z.krev.set(n, 1); if (SILA[sila]) pridej(z, n, { volba: ["krvaceni", SILA[sila]] }); };
+const pojem = (z, n, slovo) => {
+  const k = String(slovo ?? "").toLowerCase().replace(/[^a-z]/g, ""), sex = /^(sex)?protected$/.test(k) ? "chráněný" : /^(sex)?unprotected$/.test(k) ? "nechráněný" : "";
+  if (sex) pridej(z, n, { volba: ["sex", sex] }); else if (Object.hasOwn(SLOVNIK, k)) pridej(z, n, { p: SLOVNIK[k] });
+};
+function zFlo(j, z) {
+  const o = j.operationalData ?? {};
+  for (const c of Array.isArray(o.cycles) ? o.cycles : []) {
+    const od = prvniDen(c?.period_start_date), po = prvniDen(c?.period_end_date) ?? od;
+    if (od == null || po < od) continue;
+    let sila = {}; try { sila = typeof c.period_intensity === "string" ? JSON.parse(c.period_intensity) ?? {} : c.period_intensity ?? {}; } catch {}
+    for (let i = 0; i <= Math.min(po - od, 19); i++) krev(z, od + i, sila[i]);
+  }
+  const u = [o.point_events_manual_v2, j.point_events_manual_v2, j.pointEventsManualData?.point_events_manual_v2].find(Array.isArray) ?? [];
+  for (const e of u) { const n = prvniDen(e?.local_date) ?? prvniDen(e?.date); if (n != null) pojem(z, n, e.subcategory); }
+}
+function zClue(j, z) {
+  for (const e of j) {
+    const n = prvniDen(e?.date);
+    if (n == null) continue;
+    for (const h of [e.value].flat()) {
+      if (e.type === "period") krev(z, n, SILA_SLOVY[h?.option]);
+      else if (e.type === "spotting") pridej(z, n, { volba: ["krvaceni", "špinění"] });
+      else if (e.type === "notes") { if (typeof h?.text === "string") pridej(z, n, { t: h.text }); }
+      else if (["feelings", "mind", "pain", "energy", "craving", "digestion", "skin", "breasts_and_chest", "sleep_quality", "sex_life"].includes(e.type)) pojem(z, n, h?.option);
+    }
+  }
+}
+// Zdraví na iPhonu: jeden záznam = jeden úsek krvácení
+function zeZdravi(text, z) {
+  for (const [r] of text.matchAll(/<Record\b[^>]*HKCategoryTypeIdentifier(?:MenstrualFlow|IntermenstrualBleeding)"[^>]*>/g)) {
+    const a = k => new RegExp(` ${k}="([^"]*)"`).exec(r)?.[1], od = prvniDen(a("startDate")), po = prvniDen(a("endDate")) ?? od, sila = /(Light|Medium|Heavy|None)$/.exec(a("value") ?? "")?.[1];
+    if (od == null || sila === "None") continue;
+    for (let n = od; n <= Math.min(Math.max(od, po), od + 19); n++) if (r.includes("Intermenstrual")) pridej(z, n, { volba: ["krvaceni", "špinění"] }); else krev(z, n, { Light: 1, Medium: 2, Heavy: 3 }[sila]);
+  }
+}
+function zJson(text) {
+  const j = JSON.parse(text), z = sesbirane();
+  if (Array.isArray(j)) zClue(j, z); else if (j && typeof j === "object") zFlo(j, z);
+  return z;
+}
+// Přidá se jen to, co v Bowtie ještě není. Vlastní zápisy mají vždycky přednost.
+function spoj(data, z, dnes) {
+  const nove = [];
+  for (const n of [...z.krev.keys()].filter(n => n <= dnes).sort((a, b) => a - b)) {
+    const x = nove.at(-1);
+    if (x && n - x.do <= 2) x.do = n; else nove.push({ od: n, do: n });
+  }
+  const pridane = nove.filter(x => !data.obdobi.some(y => x.od <= (y.do ?? y.od + 7) + 7 && x.do >= y.od - 7)).map(x => x.do >= dnes ? { od: x.od, do: null } : x);
+  const dny = Object.fromEntries(Object.entries(z.dny).filter(([k, d]) => naCislo(k) <= dnes && !data.dny[k] && (d.p.length || d.t || Object.keys(d).length > 2)));
+  return { nova: { ...data, obdobi: [...data.obdobi, ...pridane].sort((a, b) => a.od - b.od), dny: { ...data.dny, ...dny } }, pridane, dnu: Object.keys(dny).length };
+}
+// Jeden soubor ze zipu. Vrací proud, protože export ze Zdraví mívá i stovky megabajtů.
+async function zeZipu(f) {
+  const cti = async (od, kolik) => new DataView(await f.slice(od, od + kolik).arrayBuffer());
+  const zac = Math.max(0, f.size - 65557), k = await cti(zac, 65557);
+  let i = k.byteLength - 22; while (i >= 0 && k.getUint32(i, true) !== 0x06054b50) i--;
+  if (i < 0) throw new Error("soubor nejde otevřít");
+  const s = await cti(k.getUint32(i + 16, true), k.getUint32(i + 12, true));
+  const soubory = [];
+  for (let p = 0; p + 46 <= s.byteLength && s.getUint32(p, true) === 0x02014b50;) {
+    const n = s.getUint16(p + 28, true), jmeno = new TextDecoder().decode(new Uint8Array(s.buffer, p + 46, n));
+    if (!jmeno.startsWith("__MACOSX")) soubory.push({ jmeno, heslo: s.getUint16(p + 8, true) & 1, stlaceny: s.getUint16(p + 10, true), delka: s.getUint32(p + 20, true), kde: s.getUint32(p + 42, true) });
+    p += 46 + n + s.getUint16(p + 30, true) + s.getUint16(p + 32, true);
+  }
+  // Clue, pak Zdraví (bez lékařské kopie _cda), pak jakýkoli JSON, ten posílá Flo
+  const x = [/(^|\/)measurements\.json$/i, /^(?!.*_cda).*\.xml$/i, /\.json$/i].map(r => soubory.find(y => r.test(y.jmeno))).find(Boolean);
+  if (!x) throw new Error("uvnitř nejsou zápisy, které znám");
+  if (x.heslo) throw new Error("soubor je zamčený heslem. Rozbal ho nejdřív v Souborech, heslo hledej v e-mailu, a vyber soubor uvnitř");
+  const h = await cti(x.kde, 30), od = x.kde + 30 + h.getUint16(26, true) + h.getUint16(28, true), t = f.slice(od, od + x.delka).stream();
+  return { jmeno: x.jmeno, proud: x.stlaceny ? t.pipeThrough(new DecompressionStream("deflate-raw")) : t };
+}
+async function precti(f) {
+  let jmeno = f.name, proud = f.stream();
+  if (/\.zip$/i.test(jmeno)) ({ jmeno, proud } = await zeZipu(f));
+  if (!/\.xml$/i.test(jmeno)) return zJson(await new Response(proud).text());
+  const z = sesbirane(), r = proud.pipeThrough(new TextDecoderStream()).getReader();
+  for (let zbytek = "";;) {
+    const { done, value } = await r.read();
+    zbytek += value ?? "";
+    const po = done ? zbytek.length : zbytek.lastIndexOf("<"); // rozdělená značka počká na další kus
+    zeZdravi(zbytek.slice(0, Math.max(0, po)), z); zbytek = zbytek.slice(Math.max(0, po));
+    if (done) return z;
+  }
+}
+
 const uloz = d => JSON.stringify({ obdobi: d.obdobi.map(x => ({ od: naIso(x.od), do: x.do == null ? null : naIso(x.do) })), dny: d.dny, telo: d.telo });
 
 const VETY = [
@@ -660,13 +813,13 @@ function vykresliStav(v) {
   $("veta").hidden = test != null; // vtip se sem nehodí
   $("veta").textContent = VETY[dnes % VETY.length];
   $("zapsat").textContent = x ? "Zapsat dnešek" : "Jiný den";
-  $("zapsat").onclick = () => x ? otevri(dnes) : ukaz("sKalendar");
+  $("zapsat").onclick = () => x ? otevri(dnes, !data.dny[naIso(dnes)]) : ukaz("sKalendar");
   barvaListy();
 }
 
 // horní lišta telefonu má barvu hlavičky, na ostatních stránkách barvu pozadí
 function barvaListy() {
-  document.querySelector("meta[name=theme-color]").content = $("sDnes").hidden ? "#fff7fa" : { menstruace: "#d42a63", plodne: "#ffedb8", zpozdeni: "#dccdff" }[$("stav").className] || "#ffc9dc";
+  document.querySelector("meta[name=theme-color]").content = $("sDnes").hidden ? "#fdfbfb" : { menstruace: "#f8dbe5", plodne: "#fdeee8", zpozdeni: "#eeeaf6" }[$("stav").className] || "#fbedf2";
 }
 
 function vykresliPlanB() {
@@ -690,14 +843,13 @@ function vykresliKalendar(v) {
   const prvky = ["po", "út", "st", "čt", "pá", "so", "ne"].map(t => { const s = document.createElement("span"); s.textContent = t; return s; });
   for (let i = 0; i < pocet; i++) {
     const n = prvni + i, d = druh(data.obdobi, v, n, dnes), ovu = d === "f" && v.ovulace.includes(n), b = document.createElement("button"), c = document.createElement("b"), z = data.dny[naIso(n)];
-    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex" && k !== "cas")); // sex má srdíčko, tečku jen zbytek
+    const jiny = z && (z.p.length || z.t || Object.keys(vyber(z)).some(k => k !== "sex" && k !== "cas")); // sex má srdíčko, čárku jen zbytek
     b.type = "button"; c.textContent = i + 1; b.append(c); b.disabled = n > dnes;
     if (!i) b.style.gridColumn = posun + 1;
-    const vTydnu = (posun + i) % 7, stejny = k => druh(data.obdobi, v, k, dnes) === d; // pruh se zakulatí i na kraji řádku
-    b.className = [d, d && (!i || !vTydnu || !stejny(n - 1)) && "zac", d && (i === pocet - 1 || vTydnu === 6 || !stejny(n + 1)) && "kon", n === dnes && "dnes"].filter(Boolean).join(" ");
+    const stejny = k => druh(data.obdobi, v, k, dnes) === d; // menstruace přes konec řádku nebo měsíce zůstane rovná
+    b.className = [d, d && !stejny(n - 1) && "zac", d && !stejny(n + 1) && "kon", n === dnes && "dnes"].filter(Boolean).join(" ");
     const znacky = document.createElement("span"); znacky.className = "znacky"; b.append(znacky);
-    for (const id of [ovu && "kvet", z?.sex && "srdce"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
-    if (jiny) znacky.append(document.createElement("i"));
+    for (const id of [ovu ? "kosoctverec" : d === "f" && "tecka", z?.sex && "srdce", jiny && "carka"].filter(Boolean)) { const k = $(id).cloneNode(true); k.removeAttribute("id"); znacky.append(k); }
     if (n === dnes) b.setAttribute("aria-current", "date");
     b.setAttribute("aria-label", [kratce(n), NAZVY[d], ovu && "asi ovulace", z?.sex && `sex ${z.sex}`, jiny && "je tu zápis"].filter(Boolean).join(", "));
     b.onclick = () => otevri(n);
@@ -717,9 +869,9 @@ function vykresliNaladu(v) {
     // okraje 14 odpovídají polovině táhla, bod grafu je tak přesně nad ním
     const X = d => 14 + (d - 1) / (L - 1) * 312, Y = d => 118 - pohoda(d, L) * 96;
     const cara = Array.from({ length: 2 * L - 1 }, (_, i) => 1 + i / 2).map((d, i) => `${i ? "L" : "M"}${X(d).toFixed(1)} ${Y(d).toFixed(1)}`).join("");
-    $("graf").innerHTML = `<path d="${cara}V122H14Z" fill="#ffe6ef"/><path d="${cara}" fill="none" stroke="#d42a63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
-      + (znam ? `<path d="M${X(dnesni)} ${Y(dnesni)}V122" stroke="#5a1d43" stroke-width="2" stroke-dasharray="3 4"/><text x="${Math.max(30, Math.min(310, X(dnesni)))}" y="140" text-anchor="middle">dnes</text>` : "")
-      + `<circle cx="${X(den)}" cy="${Y(den)}" r="9" fill="#d42a63" stroke="#fff" stroke-width="4"/><text x="14" y="12">líp</text><text x="18" y="115">hůř</text>`;
+    $("graf").innerHTML = `<path d="${cara}V122H14Z" fill="#faeaf0"/><path d="${cara}" fill="none" stroke="#c2185b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
+      + (znam ? `<path d="M${X(dnesni)} ${Y(dnesni)}V122" stroke="#4a1535" stroke-width="2" stroke-dasharray="3 4"/><text x="${Math.max(30, Math.min(310, X(dnesni)))}" y="140" text-anchor="middle">dnes</text>` : "")
+      + `<circle cx="${X(den)}" cy="${Y(den)}" r="9" fill="#c2185b" stroke="#fff" stroke-width="4"/><text x="14" y="12">líp</text><text x="18" y="115">hůř</text>`;
     const [nazev, text] = FAZE[faze(den, L, v.typ)];
     r.max = L; r.value = den; r.setAttribute("aria-valuetext", `${den}. den, ${nazev}`);
     $("faze").textContent = `${den}. den: ${nazev.toLowerCase()}`;
@@ -731,7 +883,7 @@ function vykresliNaladu(v) {
   $("emoceFazi").replaceChildren(...emoce.flatMap(([f, e]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = f; d.textContent = e.slice(0, 3).map(([n, k]) => `${n} ${k}×`).join(", "); return [t, d]; }));
 }
 $("denCyklu").oninput = () => { denGrafu = +$("denCyklu").value; vykresliNaladu(muj()); };
-$("zapsatNaladu").onclick = () => { otevri(dnes); $("pocity").open = true; };
+$("zapsatNaladu").onclick = () => otevri(dnes, true);
 
 const radkyDo = (id, radky) => $(id).replaceChildren(...radky.flatMap(([a, b]) => { const t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = a; d.textContent = b; return [t, d]; }));
 let obdobiPrehledu = null, rocne = false;
@@ -746,7 +898,7 @@ function vykresliSouhrn(v) {
       const b = document.createElement("button"), s = souhrn(data, v, r, k, dnes), od = Date.UTC(r, k, 1) / 864e5, pocet = Date.UTC(r, k + 1, 1) / 864e5 - od, posun = (new Date(od * 864e5).getUTCDay() + 6) % 7;
       const body = Array.from({ length: pocet }, (_, i) => {
         const d = druh(data.obdobi, v, od + i, dnes), p = posun + i;
-        return `<circle cx="${5 + p % 7 * 10}" cy="${5 + Math.floor(p / 7) * 10}" r="4" fill="${{ m: "#d42a63", o: "#ff9dbd" }[d] || "#f8e6ee"}"${od + i === dnes ? ' stroke="#5a1d43" stroke-width="1.5"' : ""}/>`;
+        return `<circle cx="${5 + p % 7 * 10}" cy="${5 + Math.floor(p / 7) * 10}" r="4" fill="${{ m: "#c2185b", o: "#e8a0b6" }[d] || "#f3e6ec"}"${od + i === dnes ? ' stroke="#4a1535" stroke-width="1.5"' : ""}/>`;
       }).join("");
       b.type = "button"; b.innerHTML = `${nazev(k)}<svg viewBox="0 0 70 60" aria-hidden="true">${body}</svg>`;
       b.setAttribute("aria-label", [nazev(k), s.menstruace && `menstruace ${s.menstruace} ${dnu(s.menstruace)}`, s.ceka.length && `odhad od ${s.ceka.map(kratce).join(" a ")}`].filter(Boolean).join(", "));
@@ -757,7 +909,7 @@ function vykresliSouhrn(v) {
   }
   const s = souhrn(data, v, r, m, dnes), top = seznam => Object.entries(s.priznaky).filter(([p]) => EMOCE.includes(p) === seznam).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, n]) => `${p} ${n}×`).join(", ");
   const radky = [["Menstruace", s.menstruace && `${s.menstruace} ${dnu(s.menstruace)}`], ["Menstruace začne asi", s.ceka.map(kratce).join(", ")], ["Ovulace asi", s.ovulace.map(kratce).join(", ")],
-    ["Emoce", top(true)], ["Tělo", top(false)], ["Sex", s.sex && `${s.sex}×`], ["Zapsané dny", s.dni]].filter(([, x]) => x);
+    ["Emoce", top(true)], ["Tělo", top(false)], ["Silná bolest", s.bolest && `${s.bolest}×`], ["Sex", s.sex && `${s.sex}×`], ["Zapsané dny", s.dni]].filter(([, x]) => x);
   radkyDo("souhrn", radky); $("souhrnPrazdny").hidden = radky.length > 0;
 }
 const posunPrehled = o => {
@@ -769,16 +921,12 @@ $("volbaMesic").onclick = () => { rocne = false; vykresliSouhrn(muj()); }; $("vo
 
 function vykresliTelo(v) {
   const t = data.telo || {};
-  $("tRok").value = t.rok ?? ""; $("tVyska").value = t.vyska ?? ""; $("tVaha").value = t.vaha ?? ""; $("tHormony").checked = !!t.hormony;
-  $("teloText").textContent = [t.hormony && "Ovulaci, plodné dny a graf nálady teď neukazuju, s hormonální antikoncepcí by neseděly.",
-    v.cykly.length > 2 ? "Máš zapsané aspoň tři cykly, počítám už jen z nich." : t.rok && `Zatím počítám s cyklem ${v.delka} ${dnu(v.delka)}.`].filter(Boolean).join(" ");
+  radkyDo("oTobe", [["Menstruace trvá", t.trva && `${t.trva} ${dnu(t.trva)}`], ["Délka cyklu", t.cyklus && `${t.cyklus} ${dnu(t.cyklus)}`], ["Bolest", t.bolest], ["Síla", t.sila], ["Rok narození", t.rok], ["Výška", t.vyska && `${t.vyska} cm`], ["Váha", t.vaha && `${t.vaha} kg`], ["Hormonální antikoncepce", t.hormony && "ano"]].filter(([, x]) => x));
+  $("teloText").textContent = [!data.telo && "Zatím tu nic není. Pár odpovědí pomůže s odhadem, hlavně na začátku.",
+    t.hormony && "Ovulaci, plodné dny a graf nálady teď neukazuju, s hormonální antikoncepcí by neseděly.",
+    t.bolest === "hodně bolí" && "Bolest, která ti brání v normálním dni, nemusíš vydržet. Řekni o ní doktorovi.",
+    v.cykly.length > 2 ? "Máš zapsané aspoň tři cykly, počítám už jen z nich." : (t.rok || t.cyklus) && `Zatím počítám s cyklem ${v.delka} ${dnu(v.delka)}.`].filter(Boolean).join(" ");
 }
-for (const id of ["tRok", "tVyska", "tVaha", "tHormony"]) $(id).onchange = () => {
-  if (!$(id).reportValidity()) return;
-  const cislo = x => $(x).value && $(x).checkValidity() ? +$(x).value : undefined, telo = cistTelo({ rok: cislo("tRok"), vyska: cislo("tVyska"), vaha: cislo("tVaha"), hormony: $("tHormony").checked });
-  const { telo: _, ...zbytek } = data;
-  zmena({ ...zbytek, ...(Object.keys(telo).length && { telo }) });
-};
 
 function vykresliPrehled(v) {
   vykresliSouhrn(v); vykresliTelo(v);
@@ -798,20 +946,43 @@ function vykresli() {
   vykresliStav(v); vykresliPlanB(); vykresliKalendar(v); vykresliNaladu(v); vykresliPrehled(v);
 }
 
-function otevri(n) {
-  otevreny = n;
-  const v = muj(), x = data.obdobi.find(y => n >= y.od && n <= konec(y, v.typ, dnes)), z = data.dny[naIso(n)] || { p: [], t: "" };
-  $("denNazev").textContent = datum(n, { weekday: "long", day: "numeric", month: "long" });
-  $("zacala").hidden = x?.od === n;
-  $("skoncila").hidden = !kUkonceni(data.obdobi, n) || x?.do === n;
-  $("smazat").hidden = !x;
-  for (const c of $("pocity").querySelectorAll("input")) c.checked = z.p.includes(c.value);
-  for (const k in VOLBY) for (const c of $(k).querySelectorAll("input")) c.checked = z[k] === c.value;
-  $("pocity").open = z.p.length > 0;
-  $("cas").value = z.cas || ""; $("casPole").hidden = z.sex !== "nechráněný";
-  $("dalsi").open = !!(z.vytok || z.test);
-  $("poznamka").value = z.t;
-  $("den").showModal();
+const bezPohybu = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+// Okno po krocích. Poslední krok je shrnutí, z něj jde skočit na jednu otázku a zpátky.
+function pruvodce(id, { vynech = () => false, poKroku = () => {} } = {}) {
+  const d = $(id), kroky = [...d.querySelectorAll(".krok")], posledni = kroky.length - 1, zpet = d.querySelector("[data-zpet]"), dal = d.querySelector("[data-dal]");
+  let i = 0, skok = false;
+  const vedle = o => { let k = i + o; while (k > 0 && k < posledni && vynech(kroky[k])) k += o; return k; };
+  const popisek = () => {
+    const vyplneno = [...kroky[i].querySelectorAll("input, textarea")].some(x => x.type === "checkbox" ? x.checked : x.value);
+    dal.textContent = kroky[i].dataset.tlacitko ?? (skok ? "Hotovo" : vyplneno ? "Pokračovat" : "Přeskočit");
+    dal.classList.toggle("tichy", dal.textContent === "Přeskočit");
+  };
+  const ukaz = (k, smer) => {
+    if (smer) poKroku(k === posledni);
+    i = k; kroky.forEach((x, j) => { x.hidden = j !== i; });
+    zpet.style.visibility = i && (i < posledni || id === "uvod") ? "" : "hidden";
+    d.querySelector(".postup").style.visibility = i < posledni && !skok ? "" : "hidden";
+    d.querySelector(".postup i").style.transform = `scaleX(${(i + 1) / kroky.length})`;
+    popisek(); kroky[i].scrollTop = 0;
+    if (smer && !bezPohybu()) kroky[i].animate([{ opacity: 0, transform: `translateX(${smer * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease-out" });
+    kroky[i].querySelector("h2").focus({ preventScroll: true });
+  };
+  const jdiDal = () => {
+    if ([...kroky[i].querySelectorAll("input")].some(x => !x.reportValidity())) return;
+    if (i === posledni) return d.close();
+    const byl = skok; skok = false; ukaz(byl ? posledni : vedle(1), 1);
+  };
+  dal.onclick = jdiDal;
+  zpet.onclick = () => { const byl = skok; skok = false; ukaz(byl ? posledni : vedle(-1), -1); };
+  d.querySelector("[data-zavrit]").onclick = () => d.close();
+  d.addEventListener("click", e => { if (e.target === d && id !== "uvod") d.close(); });
+  d.addEventListener("input", popisek);
+  // u otázky s jednou odpovědí jde appka dál sama; nechráněný sex se ještě ptá na čas
+  d.addEventListener("change", e => {
+    const tady = i;
+    if (e.target.checked && e.target.closest("[data-sam]") && e.target.value !== "nechráněný") setTimeout(() => { if (d.open && i === tady && e.target.checked) jdiDal(); }, 220);
+  });
+  return { otevri: k => { skok = false; d.showModal(); ukaz(k < 0 ? posledni : k, 0); }, skoc: k => { skok = true; ukaz(k, 1); }, dal: jdiDal, kroky };
 }
 
 function cip(kam, p) {
@@ -819,28 +990,98 @@ function cip(kam, p) {
   l.className = "cip"; i.type = "checkbox"; i.value = p; s.textContent = p; l.append(i, s); $(kam).append(l);
   return i;
 }
-for (const p of PRIZNAKY) cip(EMOCE.includes(p) ? "emoce" : "priznaky", p);
 // zaškrtávátka místo přepínačů, aby šla volba dalším klepnutím zrušit
-for (const k in VOLBY) for (const p of VOLBY[k]) {
-  const i = cip(k, p);
-  i.onchange = () => { for (const c of $(k).querySelectorAll("input")) if (c !== i) c.checked = false; if (k === "sex") $("casPole").hidden = !(p === "nechráněný" && i.checked); };
+const jedno = (id, moznosti) => { for (const p of moznosti) { const i = cip(id, p); i.onchange = () => { for (const c of $(id).querySelectorAll("input")) if (c !== i) c.checked = false; }; } };
+const vybrane = id => $(id).querySelector("input:checked")?.value;
+const nastav = (id, hodnoty) => { for (const c of $(id).querySelectorAll("input")) c.checked = hodnoty.includes(c.value); };
+for (const p of PRIZNAKY) cip(EMOCE.includes(p) ? "emoce" : "priznaky", p);
+for (const k in VOLBY) jedno(k, VOLBY[k]);
+$("sex").addEventListener("change", () => { $("casPole").hidden = vybrane("sex") !== "nechráněný"; });
+
+const zaznam = () => {
+  const p = [...$("den").querySelectorAll("#emoce input:checked, #priznaky input:checked")].map(i => i.value), t = $("poznamka").value.trim();
+  const volby = vyber({ ...Object.fromEntries(Object.keys(VOLBY).map(k => [k, vybrane(k)])), cas: $("cas").value });
+  return p.length || t || Object.keys(volby).length ? { p, t, ...volby } : undefined;
+};
+// ukládá se po každém kroku i při zavření, třeba přes Esc nebo klepnutí vedle
+function ulozDen() {
+  const klic = naIso(otevreny), { [klic]: stary, ...dny } = data.dny, novy = zaznam();
+  if (novy) dny[klic] = novy;
+  if (JSON.stringify(stary) !== JSON.stringify(novy)) zmena({ ...data, dny });
+}
+const denKroky = pruvodce("den", { poKroku: konci => { ulozDen(); if (konci) vykresliDen(); } });
+function vykresliDen() {
+  const n = otevreny, x = data.obdobi.find(y => n >= y.od && n <= konec(y, muj().typ, dnes)), z = zaznam() ?? { p: [] };
+  $("zacala").hidden = $("zacalaTed").hidden = x?.od === n;
+  $("skoncila").hidden = !kUkonceni(data.obdobi, n) || x?.do === n;
+  $("smazat").hidden = !x;
+  const co = [z.p.filter(p => EMOCE.includes(p)).join(", "), z.bolest, z.p.filter(p => !EMOCE.includes(p)).join(", "), z.krvaceni, z.antikoncepce, z.sex, [z.vytok && `výtok ${z.vytok}`, z.test && `test ${z.test}`, z.t && "poznámka"].filter(Boolean).join(", ")];
+  $("denRadky").replaceChildren(...co.map((text, k) => {
+    const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("span");
+    b.type = "button"; b.textContent = denKroky.kroky[k].dataset.nazev; s.textContent = text || "+"; if (!text) s.setAttribute("aria-label", "nic, přidat");
+    b.append(s); b.onclick = () => denKroky.skoc(k); li.append(b); return li;
+  }));
+}
+// postupne = projít otázky od první, jinak rovnou shrnutí dne
+function otevri(n, postupne) {
+  otevreny = n;
+  const z = data.dny[naIso(n)] || { p: [], t: "" };
+  $("denNazev").textContent = datum(n, { weekday: "long", day: "numeric", month: "long" });
+  for (const h of $("den").querySelectorAll("[data-dnes]")) { h.dataset.jindy ??= h.textContent; h.textContent = n === dnes ? h.dataset.dnes : h.dataset.jindy; }
+  nastav("emoce", z.p); nastav("priznaky", z.p);
+  for (const k in VOLBY) nastav(k, [z[k]]);
+  $("cas").value = z.cas || ""; $("casPole").hidden = z.sex !== "nechráněný"; $("poznamka").value = z.t;
+  vykresliDen(); denKroky.otevri(postupne ? 0 : -1);
 }
 $("zacala").onclick = () => { zmenObdobi(zacni(data.obdobi, otevreny)); $("den").close(); };
+$("zacalaTed").onclick = () => { zmenObdobi(zacni(data.obdobi, otevreny)); vykresliDen(); denKroky.dal(); };
 $("skoncila").onclick = () => { zmenObdobi(ukonci(data.obdobi, otevreny)); $("den").close(); };
 $("smazat").onclick = () => {
   if (!confirm("Smazat celou tuhle menstruaci?")) return;
-  const typ = typDelka(data.obdobi);
+  const typ = muj().typ;
   zmenObdobi(data.obdobi.filter(x => !(otevreny >= x.od && otevreny <= konec(x, typ, dnes)))); $("den").close();
 };
-$("hotovo").onclick = () => $("den").close();
-$("den").onclick = e => { if (e.target === $("den")) $("den").close(); };
-// příznaky a poznámka se uloží při každém zavření, i přes Esc nebo klepnutí vedle
-$("den").onclose = () => {
-  const klic = naIso(otevreny), p = [...$("pocity").querySelectorAll("input:checked")].map(i => i.value), t = $("poznamka").value.trim();
-  const volby = vyber({ ...Object.fromEntries(Object.keys(VOLBY).map(k => [k, $(k).querySelector("input:checked")?.value])), cas: $("cas").value });
-  const { [klic]: stary, ...dny } = data.dny;
-  if (p.length || t || Object.keys(volby).length) dny[klic] = { p, t, ...volby };
-  if (JSON.stringify(stary) !== JSON.stringify(dny[klic])) zmena({ ...data, dny });
+$("den").onclose = ulozDen;
+
+// ---- úvodní otázky ----
+jedno("uTrva", ["2", "3", "4", "5", "6", "7", "8"]); jedno("uBolest", BYVA.bolest); jedno("uSila", BYVA.sila); jedno("uHormony", ["ano", "ne"]);
+const CISLA = { rok: "tRok", vyska: "tVyska", vaha: "tVaha", cyklus: "uCyklus" };
+function ulozUvod() {
+  const telo = cistTelo({ ...Object.fromEntries(Object.entries(CISLA).map(([k, id]) => [k, +$(id).value])), trva: +vybrane("uTrva"), bolest: vybrane("uBolest"), sila: vybrane("uSila"), hormony: vybrane("uHormony") === "ano" });
+  const { telo: stare, ...zbytek } = data, od = $("uDatum").value && $("uDatum").checkValidity() && !data.obdobi.length ? naCislo($("uDatum").value) : null;
+  if (od != null || JSON.stringify(stare ?? {}) !== JSON.stringify(telo)) zmena({ ...zbytek, obdobi: od != null ? zacni([], od) : data.obdobi, ...(Object.keys(telo).length && { telo }) });
+}
+const uvodKroky = pruvodce("uvod", { vynech: k => k.id === "uvodPosledni" && data.obdobi.length > 0, poKroku: konci => {
+  if (!konci) return;
+  ulozUvod();
+  const v = muj();
+  $("uvodKonec").textContent = v.menstruace.length ? `Další menstruaci čekej asi ${kratce(v.pristi)} ± ${nejistota(v, 0)} ${dnu(nejistota(v, 0))}. S každým zápisem se to zpřesní.` : data.obdobi.length ? "S každým zápisem se odhad zpřesní." : "Až ti začne menstruace, klepni na Začala dnes. Pak začnu odhadovat.";
+} });
+function otevriUvod() {
+  const t = data.telo || {};
+  for (const k in CISLA) $(CISLA[k]).value = t[k] ?? "";
+  $("uDatum").value = ""; $("uDatum").max = naIso(dnes); $("uDatum").min = naIso(dnes - 400);
+  nastav("uTrva", [String(t.trva)]); nastav("uBolest", [t.bolest]); nastav("uSila", [t.sila]); nastav("uHormony", [t.hormony ? "ano" : data.telo ? "ne" : ""]);
+  uvodKroky.otevri(0);
+}
+$("uvod").onclose = () => { ulozUvod(); try { localStorage.setItem(KLIC + "-uvod", "1"); } catch {} };
+$("upravit").onclick = otevriUvod;
+
+// ---- přenos z jiné appky ----
+$("prenest").onclick = $("uvodPrenos").onclick = () => { $("prenosStav").textContent = ""; $("prenos").showModal(); };
+$("prenosZavrit").onclick = () => $("prenos").close();
+$("prenosVyber").onclick = () => $("prenosSoubor").click();
+$("prenosSoubor").onchange = async () => {
+  const f = $("prenosSoubor").files[0], stav = $("prenosStav");
+  if (!f) return;
+  $("prenosVyber").disabled = true; stav.textContent = "Čtu soubor. U exportu ze Zdraví to může chvíli trvat.";
+  try {
+    const { nova, pridane, dnu: zapisu } = spoj(data, await precti(f), dnes);
+    if (!pridane.length && !zapisu) stav.textContent = "V souboru nic nového není.";
+    else if (confirm(`Nové menstruace: ${pridane.length}${pridane.length ? ` (od ${datum(pridane[0].od, { day: "numeric", month: "numeric", year: "numeric" })})` : ""}. Nové zápisy dnů: ${zapisu}. Přidat je?`)) { zmena(nova); stav.textContent = "Přidáno. Projdi si to v kalendáři."; if ($("uvod").open) { $("prenos").close(); uvodKroky.dal(); } }
+    else stav.textContent = "";
+  } catch (e) { stav.textContent = e instanceof SyntaxError ? "Tomuhle souboru nerozumím. Vyber export z Flo, Clue nebo Zdraví." : `Nejde to: ${e.message}.`; }
+  $("prenosVyber").disabled = false; $("prenosSoubor").value = "";
 };
 const zalozky = [...document.querySelectorAll("nav button")];
 function ukaz(id) {
@@ -852,7 +1093,7 @@ function ukaz(id) {
 }
 // klepnutí na kapku: poskočí a vyletí srdíčka
 $("kapka").onclick = () => {
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  if (bezPohybu()) return;
   $("kapka").animate([{ transform:"none" }, { transform:"scale(1.1,.88)" }, { transform:"translateY(-22px) scale(.95,1.07)" }, { transform:"scale(1.06,.94)" }, { transform:"none" }], { duration:600, easing:"ease-out" });
   if (pozitivni(data) != null) return; // u pozitivního testu jen poskočí
   for (let i = 0; i < 6; i++) {
@@ -901,7 +1142,7 @@ $("soubor").onchange = async () => {
 };
 $("smazatVse").onclick = () => {
   if (!confirm("Smazat všechny zápisy z telefonu? Bez zálohy to nejde vrátit.")) return;
-  localStorage.removeItem(KLIC + "-poskozene"); poskozeno = false; zmena({ obdobi: [], dny: {} });
+  localStorage.removeItem(KLIC + "-poskozene"); localStorage.removeItem(KLIC + "-uvod"); poskozeno = false; zmena({ obdobi: [], dny: {} }); ukaz("sDnes"); otevriUvod();
 };
 // appka otevřená přes noc: po návratu přepočítat dnešek
 document.addEventListener("visibilitychange", () => { if (!document.hidden && dnes !== dnesek()) { dnes = dnesek(); mesic = null; vykresli(); } else if (!document.hidden) vykresliPlanB(); });
@@ -910,7 +1151,7 @@ if (chcePlochu(navigator)) {
   $("plocha").hidden = false; $("krokSafari").hidden = /Version\/.*Safari\//.test(navigator.userAgent); // Instagram apod. přidání na plochu neumí
   document.querySelector("main").hidden = document.querySelector("nav").hidden = true;
   $("stareZapisy").hidden = !data.obdobi.length && !Object.keys(data.dny).length; $("zalohaPlocha").onclick = $("zaloha").onclick;
-}
+} else if (!poskozeno && !data.obdobi.length && !data.telo && !Object.keys(data.dny).length && !localStorage.getItem(KLIC + "-uvod")) otevriUvod();
 </script>
 </body>
 </html>
