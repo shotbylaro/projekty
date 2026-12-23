@@ -4,26 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff7ec">
-<title>Projekty</title>
+<meta name="robots" content="noindex">
+<title>Heslo</title>
 <style>
-  body { margin:0 auto; max-width:560px; background:#fff7ec; color:#1f1b16; font:17px/1.4 -apple-system, system-ui, sans-serif; padding:max(28px, env(safe-area-inset-top)) 16px 40px; }
-  h1 { color:#e25f00; font-size:38px; font-weight:900; margin:0 0 20px; }
-  a { display:block; text-decoration:none; color:inherit; background:#ff7a1a; border-radius:18px; padding:22px; margin-top:12px; }
-  a strong { display:block; font-size:22px; color:#fff; }
-  a span { color:#1f1b16; }
-  a + a { background:#ffd23f; }
-  a + a strong { color:#1f1b16; }
-  a[href="vinted/cokoliv.html"] { background:#0d9488; }
-  a[href="vinted/cokoliv.html"] strong, a[href="vinted/cokoliv.html"] span { color:#fff; }
-  a[href="bowtie/"] { background:#ffc9dc; }
+  body { margin:0; min-height:100dvh; display:grid; place-items:center; padding:16px; box-sizing:border-box; background:#fff7ec; color:#1f1b16; font:17px/1.4 -apple-system, system-ui, sans-serif; }
+  form { display:grid; gap:10px; width:100%; max-width:320px; }
+  input, button { font:inherit; padding:14px; border-radius:14px; border:2px solid #1f1b16; background:#fff; color:inherit; }
+  button { background:#ffd23f; font-weight:700; cursor:pointer; }
+  #chyba { min-height:1.4em; color:#b3261e; }
 </style>
 </head>
 <body>
-<h1>Projekty</h1>
-<a href="vinted/"><strong>Vinted checker</strong><span>Vyfoť kousek a zjisti, za kolik se prodává.</span></a>
-<a href="vinted/cokoliv.html"><strong>Levný dvojník</strong><span>Vyfoť drahou věc a najdi jí levného dvojníka.</span></a>
-<a href="kalorie/"><strong>Kalorie</strong><span>Zapiš, co jíš, a koukni, jak na tom jsi.</span></a>
-<a href="karty/"><strong>Karty</strong><span>Věrnostní karty a co ještě zapnout.</span></a>
-<a href="bowtie/"><strong>Bowtie</strong><span>Kalendář cyklu a vtipná věta na každý den.</span></a>
+<form id="f"><label for="p">Heslo</label><input id="p" type="password" autofocus autocomplete="current-password"><button>Vstoupit</button><div id="chyba" role="alert"></div></form>
+<script>
+const u = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), KLIC = "rozcestnik-heslo";
+async function otevri(heslo) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(heslo), "PBKDF2", false, ["deriveKey"]);
+  const klic = await crypto.subtle.deriveKey({ name:"PBKDF2", salt:u("lxawt2gGT1pgWkLTZZMxaQ=="), iterations:300000, hash:"SHA-256" }, k, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name:"AES-GCM", iv:u("SoKgclAGznulDL41") }, klic, u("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")));
+  try { localStorage.setItem(KLIC, heslo); } catch {}
+  document.open(); document.write(html); document.close();
+}
+const f = document.getElementById("f"), p = document.getElementById("p"), chyba = document.getElementById("chyba");
+f.onsubmit = e => { e.preventDefault(); chyba.textContent = ""; otevri(p.value.trim()).catch(() => chyba.textContent = "Špatné heslo"); };
+try { const s = localStorage.getItem(KLIC); if (s) otevri(s).catch(() => localStorage.removeItem(KLIC)); } catch {}
+</script>
 </body>
 </html>
