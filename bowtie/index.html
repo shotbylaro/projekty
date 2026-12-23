@@ -27,21 +27,23 @@
   #stav.plodne { --stav:#ffedb8; }
   #stav.zpozdeni { --stav:#dccdff; }
   .vrsek { display:flex; flex-direction:column-reverse; align-items:center; gap:12px; margin-bottom:14px; }
-  #kapka { width:168px; flex:none; }
+  /* velikost podle výšky displeje, ať se Dnes vejde bez posouvání */
+  #kapka { height:clamp(72px, 22dvh, 190px); width:auto; flex:none; }
   #kapka g { display:none; }
   .klid .usmev, .menstruace .spi, .plodne .srdicka, .zpozdeni .nejista { display:inline !important; }
   #stav h1 { font-size:clamp(42px, 14vw, 68px); line-height:1; letter-spacing:-.03em; font-weight:800; margin:0; overflow-wrap:normal; }
   #stav p { margin:0 0 6px; max-width:36ch; }
-  #stav #veta { margin-top:18px; font-weight:600; }
+  #stav #veta { margin-top:12px; font-weight:600; }
+  #tlacitka { display:flex; gap:10px; width:100%; margin-top:8px; }
+  #tlacitka .btn { flex:1; padding:12px 8px; }
+  #stav #planBRadek { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; padding:10px 18px; background:#fff; color:var(--ink); font-size:15px; text-align:left; }
+  @media (max-height:680px) { #kapka { height:18dvh; } #stav { padding-top:max(14px, env(safe-area-inset-top)); padding-bottom:14px; } }
+  @media (max-height:600px) { #kapka { height:72px; } #stav #veta { display:none; } #stav p { font-size:15px; } }
+  #planBRadek b { color:var(--cervena); white-space:nowrap; }
   .btn { display:block; width:100%; min-height:52px; border:0; border-radius:26px; padding:12px 20px; margin-top:12px; font-weight:700; background:var(--ink); color:#fff; }
   a.btn { text-align:center; text-decoration:none; }
-  #planB { width:100%; margin-top:16px; padding:16px; border-radius:22px; background:#fff; color:var(--ink); text-align:left; }
-  #planB h2 { font-size:18px; font-weight:800; margin:0 0 8px; }
-  #planB dl { margin-bottom:10px; }
+  #planB dl { margin:16px 0; }
   #planB dd { color:var(--cervena); }
-  #planB p { max-width:none; font-size:15px; }
-  #planB div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  #planB .btn { min-height:46px; margin-top:6px; padding:8px; font-size:15px; background:var(--jemna) !important; color:var(--ink) !important; }
   #cas, .cas { display:block; width:100%; min-height:48px; margin-top:8px; border:1px solid #b07f9a; border-radius:16px; padding:8px 14px; background:#fff; font-weight:400; }
   .btn.tichy { background:var(--jemna); color:var(--ink); }
   .btn.pryc { background:none; color:var(--cervena); }
@@ -167,15 +169,12 @@
     </svg>
   </div>
   <p id="popis" role="status"></p>
-  <section id="planB" hidden aria-label="Nouzová antikoncepce">
-    <h2>Nouzová antikoncepce</h2>
-    <dl id="lhuty"></dl>
-    <p id="planBText"></p>
-    <div><button type="button" class="btn" id="vzalaPlanB">Už ji mám</button><button type="button" class="btn" id="jinaMetoda">Nepotřebuju ji</button></div>
-  </section>
   <p id="veta"></p>
-  <button type="button" class="btn" id="hlavni"></button>
-  <button type="button" class="btn tichy" id="zapsat"></button>
+  <button type="button" class="btn" id="planBRadek" hidden><span>Nouzová antikoncepce</span><b id="planBZbyva"></b></button>
+  <div id="tlacitka">
+    <button type="button" class="btn" id="hlavni"></button>
+    <button type="button" class="btn tichy" id="zapsat"></button>
+  </div>
 </header>
 </section>
 
@@ -335,6 +334,15 @@
   </details>
   <label class="pole">Poznámka<textarea id="poznamka" maxlength="500"></textarea></label>
   <button type="button" class="btn" id="hotovo">Hotovo</button>
+</dialog>
+
+<dialog id="planB" aria-labelledby="planBNazev">
+  <h2 id="planBNazev">Nouzová antikoncepce</h2>
+  <dl id="lhuty"></dl>
+  <p id="planBText"></p>
+  <button type="button" class="btn" id="vzalaPlanB">Už ji mám</button>
+  <button type="button" class="btn tichy" id="jinaMetoda">Nepotřebuju ji</button>
+  <button type="button" class="btn pryc" id="planBZavrit">Zavřít</button>
 </dialog>
 
 <dialog id="kalendare" aria-labelledby="kalendareNazev">
@@ -592,29 +600,29 @@ function vykresliStav(v) {
   // dva týdny po začátku se další nečeká, tlačítko by svádělo k překlepu (v kalendáři to jde pořád)
   hlavni.hidden = !!x && dnes - x.od < 15; hlavni.textContent = "Začala dnes"; hlavni.onclick = () => zmenObdobi(zacni(data.obdobi, dnes));
   if (test != null) {
-    hlavni.hidden = true; velke = "Test je pozitivní"; popis = `Zapsaný ${kratce(test)}, další menstruaci proto neodhaduju. Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned.`;
+    hlavni.hidden = true; velke = "Test je pozitivní"; popis = `Další menstruaci neodhaduju. Domluv se s doktorem, ať se rozhodneš jakkoli. Když krvácíš nebo tě bolí břicho, zavolej mu hned.`;
   } else if (!x) {
-    velke = "Ahoj"; popis = "Kdy ti naposledy začala menstruace? Vyber ten den v kalendáři. Můžeš přidat i starší, odhad bude lepší.";
+    velke = "Ahoj"; popis = "Kdy ti naposledy začala menstruace?";
   } else if (dnes >= x.od && dnes <= konec(x, v.typ, dnes)) {
     trida = "menstruace"; velke = `${dnes - x.od + 1}. den`;
     popis = x.do == null ? `Obvykle trvá ${v.typ} ${dnu(v.typ)}.` : "Dneska je poslední den.";
     hlavni.textContent = "Dneska končí"; hlavni.hidden = x.do != null; hlavni.onclick = () => zmenObdobi(ukonci(data.obdobi, dnes));
   } else if (v.zpozdeni > 45) {
-    velke = "Dlouho nic"; popis = `Poslední zápis je z ${kratce(x.od)}. Doplň v kalendáři, co chybí. Jestli menstruace opravdu nepřišla, zajdi k doktorovi.`;
+    velke = "Dlouho nic"; popis = `Poslední zápis je z ${kratce(x.od)}. Když menstruace opravdu nepřišla, zajdi k doktorovi.`;
   } else if (v.zpozdeni) {
     trida = "zpozdeni"; velke = `+${v.zpozdeni} ${dnu(v.zpozdeni)}`; popis = `Čekala se ${kratce(v.pristi)}. Odhad se může o pár dní splést.`;
   } else {
     const za = v.pristi - dnes, plodne = druh(data.obdobi, v, dnes, dnes) === "f";
     trida = plodne ? "plodne" : "klid"; velke = za === 0 ? "Dnes" : za === 1 ? "Zítra" : `Za ${za} ${dnu(za)}`;
     const ovu = v.ovulace.find(n => n >= dnes && n < v.pristi);
-    popis = "Menstruace přijde asi " + `${kratce(v.pristi)} ± ${nejistota(v, 0)} ${dnu(nejistota(v, 0))}.`
-      + (v.cykly.length ? "" : ` Zatím počítám s ${v.delka} dny, s dalším zápisem se to zpřesní.`) + (ovu ? ` Ovulace asi ${ovu === dnes ? "dnes" : kratce(ovu)}.` : "") + (plodne ? " Teď jsou spíš plodné dny." : "");
+    popis = "Menstruace asi " + `${kratce(v.pristi)} ± ${nejistota(v, 0)} ${dnu(nejistota(v, 0))}.`
+      + (ovu ? ` ${plodne ? "Spíš plodné dny, ovulace" : "Ovulace"} asi ${ovu === dnes ? "dnes" : kratce(ovu)}.` : plodne ? " Spíš plodné dny." : "");
   }
   if (poskozeno) popis = "Uložené zápisy nejdou přečíst. Obnov je ze zálohy na stránce Více.";
   $("stav").className = trida; $("velke").textContent = velke; $("popis").textContent = popis;
   $("veta").hidden = test != null; // vtip se sem nehodí
   $("veta").textContent = VETY[dnes % VETY.length];
-  $("zapsat").textContent = x ? "Zapsat dnešek" : "Vybrat den v kalendáři";
+  $("zapsat").textContent = x ? "Zapsat dnešek" : "Jiný den";
   $("zapsat").onclick = () => x ? otevri(dnes) : ukaz("sKalendar");
   barvaListy();
 }
@@ -626,11 +634,11 @@ function barvaListy() {
 
 function vykresliPlanB() {
   const ted = Date.now(), p = pozitivni(data) == null && planB(data.dny, ted, data.telo?.hormony);
-  $("planB").hidden = !p;
-  if (!p) return;
-  $("veta").hidden = true;
+  $("planBRadek").hidden = !p;
+  if (!p) return $("planB").close();
   const radky = [["Pilulka s levonorgestrelem", p.levonorgestrel], ["Pilulka s ulipristalem nebo měděné tělísko", p.ulipristal]].filter(([, t]) => t > ted);
-  $("lhuty").replaceChildren(...radky.flatMap(([a, t]) => { const x = document.createElement("dt"), y = document.createElement("dd"); x.textContent = a; y.textContent = zbyva(t - ted); return [x, y]; }));
+  $("planBZbyva").textContent = `${zbyva(radky[0][1] - ted)} ›`;
+  radkyDo("lhuty", radky.map(([a, t]) => [a, zbyva(t - ted)]));
   $("planBText").textContent = "Čím dřív, tím líp funguje. Pilulku mají v lékárně bez receptu, tělísko zavádí gynekolog." + (p.bezCasu ? " Počítám od půlnoci, čas můžeš doplnit u toho dne." : "");
   const oznac = antikoncepce => zmena({ ...data, dny: { ...data.dny, ...Object.fromEntries(p.klice.map(k => [k, { ...data.dny[k], ...vyber({ ...data.dny[k], antikoncepce }) }])) } });
   $("vzalaPlanB").onclick = () => oznac("nouzová"); $("jinaMetoda").onclick = () => oznac("jiná metoda");
@@ -826,6 +834,9 @@ $("doKalendare").onclick = () => {
   $("gMenstruace").href = google(m); $("gOvulace").hidden = !o; if (o) $("gOvulace").href = google(o);
   $("kalendare").showModal();
 };
+$("planBRadek").onclick = () => $("planB").showModal();
+$("planBZavrit").onclick = () => $("planB").close();
+$("planB").onclick = e => { if (e.target === $("planB")) $("planB").close(); };
 $("kalendareZavrit").onclick = () => $("kalendare").close();
 $("kalendare").onclick = e => { if (e.target === $("kalendare")) $("kalendare").close(); };
 $("obnovit").onclick = () => $("soubor").click();
