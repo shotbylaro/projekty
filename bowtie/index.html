@@ -407,6 +407,10 @@
   <button type="button" class="btn tichy" id="obnovit">Obnovit ze zálohy</button>
   <input type="file" id="soubor" accept=".json,application/json" hidden>
   <button type="button" class="btn pryc" id="smazatVse">Smazat všechno</button>
+
+  <h3>Verze</h3>
+  <p class="note" id="verze"></p>
+  <button type="button" class="btn tichy" id="aktualizovat">Načíst nejnovější verzi</button>
 </section>
 </main>
 
@@ -676,7 +680,10 @@ const EN = {
   "Face ID se nepodařilo zapnout. Kód funguje dál.": "Face ID couldn't be turned on. Your code still works.",
   "Face ID nebo otisk": "Face ID or fingerprint",
   "Smazat číslici": "Delete digit",
+  "Verze": "Version", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
+// zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
+const VERZE = { cislo: "1.0", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -1219,6 +1226,7 @@ function vykresli() {
 function vykresliNastaveni(v) {
   for (const e of document.querySelectorAll("[data-intimni]")) e.hidden = !intimni();
   for (const e of document.querySelectorAll("[data-plodne]")) e.hidden = !nast.plodne || !!v.hormony;
+  $("verze").textContent = tr("Bowtie Beta {0}, vydáno {1}", VERZE.cislo, datum(naCislo(VERZE.den), { day: "numeric", month: "numeric", year: "numeric" }));
   $("pPlodne").checked = nast.plodne; $("pIntimni").checked = intimni();
   $("do15").hidden = ukazIntimni(null, data.telo?.rok, dnes);
   document.documentElement.toggleAttribute("data-tmavy", nast.vzhled === "tmavy" || (nast.vzhled === "auto" && tmavyTelefon.matches));
@@ -1475,6 +1483,9 @@ for (const b of document.querySelectorAll("[data-vzhled]")) b.onclick = () => zm
 $("pPlodne").onchange = () => zmenNastaveni({ plodne: $("pPlodne").checked });
 $("pIntimni").onchange = () => zmenNastaveni({ intimni: $("pIntimni").checked });
 tmavyTelefon.addEventListener("change", vykresli);
+
+// jiná adresa obejde kopii, kterou si telefon pamatuje; zápisy zůstávají
+$("aktualizovat").onclick = () => location.replace(`${location.pathname}?v=${Date.now()}`);
 
 // ---- zámek ----
 // Je to závora před zvědavýma očima: zápisy v telefonu nešifruje, čtyři číslice by stejně šly uhodnout.
