@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- connect-src chybí schválně: prohlížeč pak stránce nedovolí nic nikam poslat -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bowtie">
 <meta name="theme-color" content="#fbedf2">
@@ -61,11 +61,16 @@
   #plocha .jazyky { margin:0; background:var(--stavM); }
   #plocha .jazyky button { min-height:44px; padding:0 18px; font-size:15px; }
   body:has(#plocha:not([hidden])) { padding:0; }
+  #plocha:has(#navodObraz:not([hidden])):not(:has(#stareZapisy:not([hidden]))) { height:100dvh; }
+  #plocha #navodObraz { flex:0 1 36dvh; min-height:0; height:auto; aspect-ratio:300/330; border-radius:22px; animation:none; }
+  #plocha li { transition:box-shadow .2s; }
+  #plocha li.ted { box-shadow:inset 0 0 0 2px var(--cervena); }
+  .sdilet { height:1.15em; width:auto; vertical-align:-.2em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   #plocha > svg { height:clamp(56px, 18dvh, 150px); width:auto; flex:none; }
   #plocha h1 { font-size:clamp(24px, 7.4vw, 32px); line-height:1.1; font-weight:700; letter-spacing:-.02em; margin:0; }
   #plocha ol { list-style:none; counter-reset:krok; width:100%; margin:0; padding:0; text-align:left; }
-  #plocha li { counter-increment:krok; display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:center; background:var(--papir); border-radius:18px; padding:clamp(7px, 1.5dvh, 13px) 14px; line-height:1.3; }
-  #plocha li + li { margin-top:6px; }
+  #plocha li:not([hidden]) { counter-increment:krok; display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:center; background:var(--papir); border-radius:18px; padding:clamp(7px, 1.5dvh, 13px) 14px; line-height:1.3; }
+  #plocha li { margin-top:6px; }
   #stareZapisy { width:100%; }
   #plocha .btn { margin-top:8px; min-height:46px; padding:8px; }
   #plocha li::before { content:counter(krok); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--cervena); color:#fff; font-size:15px; font-weight:700; }
@@ -240,7 +245,8 @@
 </head>
 <body>
 <section id="plocha" hidden>
-  <svg viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <svg id="navodObraz" viewBox="0 290 300 330" aria-hidden="true" hidden></svg>
+  <svg id="plochaKapka" viewBox="0 0 120 128" aria-hidden="true" fill="none" stroke="#4a1535" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M60 22C74 44 104 58 104 86a44 36 0 0 1-88 0C16 58 46 44 60 22Z" fill="#fff"/>
       <ellipse cx="33" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><ellipse cx="87" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/>
       <g class="masle"><path d="M60 24C48 8 32 8 34 22s18 12 26 2C72 8 88 8 86 22s-18 12-26 2Z" fill="#ff7fab"/><circle cx="60" cy="24" r="6" fill="#ffc53d"/></g>
@@ -249,15 +255,27 @@
   <div class="volba jazyky" role="group" aria-label="Jazyk"><button type="button" data-jazyk="cs" lang="cs">Čeština</button><button type="button" data-jazyk="en" lang="en">English</button></div>
   <h1>Dej si Bowtie na plochu</h1>
   <ol>
-    <li id="krokSafari" hidden><span>Otevři tuhle stránku v <strong>Safari</strong></span></li>
-    <li><span>Klepni na <strong>Sdílet</strong> (může být pod třemi tečkami)</span></li>
-    <li><span>Vyber <strong>Přidat na plochu</strong></span></li>
-    <li><span>Otevři Bowtie z plochy</span></li>
+    <li data-navod="jiny"><span>Otevři tuhle stránku v <strong>Safari</strong></span></li>
+    <li data-navod="safari jiny"><span>Klepni na <strong>Sdílet</strong> (může být pod třemi tečkami)</span></li>
+    <li data-navod="safari jiny"><span>Vyber <strong>Přidat na plochu</strong></span></li>
+    <li data-navod="novy"><span>Klepni na tři tečky <strong>•••</strong> dole</span></li>
+    <li data-navod="novy"><span>Vyber <strong>Sdílet</strong></span></li>
+    <li data-navod="stary"><span>Klepni dole na <strong>Sdílet</strong> <svg class="sdilet" viewBox="0 0 20 22" aria-hidden="true"><path d="M6 8H3v12h14V8h-3M10 14V2M6 5.5 10 2l4 3.5"/></svg></span></li>
+    <li data-navod="novy stary"><span>Posuň dolů a vyber <strong>Přidat na plochu</strong></span></li>
+    <li data-navod="novy stary"><span>Klepni na <strong>Přidat</strong> a otevři Bowtie z plochy</span></li>
+    <li data-navod="android vAppce"><span>Klepni na tři tečky <strong>⋮</strong> nahoře</span></li>
+    <li data-navod="android"><span>Vyber <strong>Přidat na plochu</strong> nebo <strong>Nainstalovat</strong></span></li>
+    <li data-navod="samsung"><span>Klepni na tři čárky <strong>☰</strong> dole</span></li>
+    <li data-navod="samsung"><span>Vyber <strong>Přidat stránku na</strong> a pak <strong>Domovská obrazovka</strong></span></li>
+    <li data-navod="vAppce"><span>Vyber <strong>Otevřít v prohlížeči</strong> a pokračuj tam</span></li>
+    <li data-navod="safari jiny android samsung"><span>Otevři Bowtie z plochy</span></li>
   </ol>
   <div id="stareZapisy" hidden>
     <p>Už tu máš zápisy. Ulož zálohu a v appce z plochy ji nahraj na stránce Více.</p>
     <button type="button" class="btn" id="zalohaPlocha">Uložit zálohu</button>
   </div>
+  <button type="button" class="btn tichy" id="jinyNavod" hidden></button>
+  <button type="button" class="btn tichy" id="bezPlochy" hidden>Pokračovat v prohlížeči</button>
 </section>
 <main>
 <section id="sDnes">
@@ -562,11 +580,65 @@
   <button type="button" class="btn pryc" id="zamekJinak"></button>
 </dialog>
 
+<script id="animace">
+// Animovaný návod „přidat na plochu“. Snímek závisí jen na čase, takže z něj animace.mjs dělá i GIF a video.
+function animaceNavodu(svg, novy, tr) {
+  const o = novy ? 0 : 1.5, INK = "#4a1535", SEDA = "#e6dce1", sdilet = "M-6-3H-9V10H9V-3H6M0 4V-11M-5-7 0-11 5-7";
+  const text = (x, y, t, a = "") => `<text x="${x}" y="${y}" ${a}>${t}</text>`, cara = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="8" rx="4" fill="${SEDA}"/>`;
+  const kapka = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22C74 44 104 58 104 86a44 36 0 0 1-88 0C16 58 46 44 60 22Z" fill="#fff"/><ellipse cx="33" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><ellipse cx="87" cy="92" rx="8" ry="5" fill="#ff9dbd" stroke="none"/><path d="M60 24C48 8 32 8 34 22s18 12 26 2C72 8 88 8 86 22s-18 12-26 2Z" fill="#ff7fab"/><circle cx="60" cy="24" r="6" fill="#ffc53d"/><path d="M44 80v3M76 80v3" stroke-width="8"/><path d="M52 92q8 8 16 0"/></g>`;
+  const ikona = (x, y, v) => `<rect x="${x}" y="${y}" width="${v}" height="${v}" rx="${v * .24}" fill="#ffc9dc"/>${kapka(x + v * .12, y + v * .09, v * .0063)}`;
+  const ctverce = [300, 376, 452].flatMap((y, r) => [0, 1, 2, 3].map(i => r === 2 && i ? "" : `<rect x="${22 + i * 69}" y="${y}" width="49" height="49" rx="12" fill="#fff" opacity=".6"/>`)).join("");
+  svg.innerHTML = `<g fill="${INK}" font-family="-apple-system, system-ui, sans-serif" font-size="15" font-weight="600">
+    <rect width="300" height="620" fill="#fbedf2"/>
+    <g>${kapka(84, 318, 1.1)}</g>
+    ${novy
+      ? `<g fill="#fff"><circle cx="36" cy="582" r="21"/><rect x="66" y="561" width="168" height="42" rx="21"/><circle cx="264" cy="582" r="21"/></g>${text(150, 587, "Bowtie", 'text-anchor="middle"')}<path d="M39 575l-7 7 7 7" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="582" r="2.6"/><circle cx="264" cy="582" r="2.6"/><circle cx="272" cy="582" r="2.6"/>`
+      : `<rect y="494" width="300" height="126" fill="#fff"/><rect x="16" y="506" width="268" height="38" rx="12" fill="#f4eaef"/>${text(150, 530, "Bowtie", 'text-anchor="middle"')}<g fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 572l-8 9 8 9M86 572l8 9-8 9" opacity=".35"/><path d="${sdilet}" transform="translate(150 582)"/><path d="M200 574q9-4 10 2 1-6 10-2v15q-9-3-10 1-1-4-10-1ZM210 576v14" opacity=".35"/><path d="M260 577h14v14h-14ZM265 577v-5h14v14h-5" opacity=".35"/></g>`}
+    <g data-c="menu"><rect x="112" y="388" width="174" height="160" rx="24" fill="#fff"/>
+      <path d="${sdilet}" transform="translate(140 416)" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${text(164, 421, tr("Sdílet"))}
+      ${[452, 484, 516].map((y, i) => `<circle cx="140" cy="${y + 4}" r="7" fill="${SEDA}"/>${cara(164, y, [92, 70, 84][i])}`).join("")}</g>
+    <rect data-c="stin" width="300" height="620" fill="${INK}"/>
+    <g data-c="list"><rect y="318" width="300" height="340" rx="26" fill="#fff"/>${ikona(18, 334, 42)}${text(72, 360, "Bowtie")}
+      <clipPath id="orez"><rect y="388" width="300" height="240"/></clipPath><rect y="388" width="300" height="1.5" fill="${SEDA}"/>
+      <g clip-path="url(#orez)"><g data-c="rady">${[0, 1, 2, 3, 4, 6].map(i => `${cara(24, 412 + i * 46, [120, 150, 96, 136, 110, 0, 128][i])}<circle cx="268" cy="${416 + i * 46}" r="8" fill="${SEDA}"/>`).join("")}
+        <rect x="12" y="624" width="276" height="44" rx="14" fill="#faeaf0"/>${text(24, 651, tr("Přidat na plochu"))}<g fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"><rect x="259" y="637" width="18" height="18" rx="5"/><path d="M268 642v8M264 646h8"/></g></g></g></g>
+    <g data-c="okno"><rect y="318" width="300" height="340" rx="26" fill="#fff"/><path d="M26 345l12 12M38 345l-12 12" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="206" y="334" width="80" height="34" rx="17" fill="#0a7aff"/>${text(246, 356, tr("Přidat"), 'text-anchor="middle" fill="#fff"')}
+      <rect x="14" y="388" width="272" height="70" rx="18" fill="#f8f1f4"/>${ikona(26, 398, 50)}${text(90, 428, "Bowtie")}
+      ${novy ? `<rect x="14" y="470" width="272" height="50" rx="18" fill="#f8f1f4"/>${text(26, 499, tr("Otevřít jako webovou aplikaci"), 'font-size="13"')}<rect x="236" y="483" width="40" height="24" rx="12" fill="#34c759"/><circle cx="264" cy="495" r="10" fill="#fff"/>` : ""}</g>
+    <g data-c="plocha"><rect width="300" height="620" fill="#ffd9e6"/>${ctverce}<g data-c="ikona">${ikona(91, 452, 49)}${text(115.5, 517, "Bowtie", 'text-anchor="middle" font-size="12"')}</g><rect x="14" y="544" width="272" height="64" rx="24" fill="#fff" opacity=".6"/></g>
+    <circle data-c="kruh" fill="none" stroke="#c2185b" stroke-width="4"/>
+    <circle data-c="prst" r="15" fill="${INK}" fill-opacity=".35" stroke="#fff" stroke-width="3"/></g>`;
+  const c = Object.fromEntries([...svg.querySelectorAll("[data-c]")].map(e => [e.dataset.c, e]));
+  const k = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  // klepnutí: čas a místo; mezi nimi prst přejíždí, před třetím ještě posune seznam
+  const klepy = [novy && [1.4, 264, 582], [2.9 - o, ...(novy ? [244, 418] : [150, 582])], [5.9 - o, 212, 520], [7.6 - o, 268, 362]].filter(Boolean);
+  const body = [[0, 190, 520], ...klepy.slice(0, -2), [3.9 - o, 170, 570], [4.8 - o, 170, 440], ...klepy.slice(-2), [9 - o, 250, 420]];
+  const meze = klepy.map(x => x[0] + .3);
+  return { delka: 10.4 - o, popisky: meze.length, snimek(t) {
+    const list = k(t, 3.2 - o, 3.7 - o), okno = k(t, 6.2 - o, 6.7 - o), doma = k(t, 7.9 - o, 8.2 - o), menu = novy ? k(t, 1.65, 1.95) * (1 - k(t, 3.1, 3.3)) : 0;
+    c.menu.style.opacity = menu; c.menu.setAttribute("transform", `translate(${264 * (1 - menu) * .4} ${560 * (1 - menu) * .4}) scale(${.6 + .4 * menu})`);
+    c.stin.style.opacity = list * .25; c.list.setAttribute("transform", `translate(0 ${310 * (1 - list)})`); c.okno.setAttribute("transform", `translate(0 ${310 * (1 - okno)})`);
+    c.rady.setAttribute("transform", `translate(0 ${-126 * k(t, 4 - o, 4.8 - o)})`);
+    c.plocha.style.opacity = doma;
+    const s = .3 + .7 * k(t, 8.2 - o, 8.5 - o) + .16 * k(t, 8.3 - o, 8.5 - o) * (1 - k(t, 8.5 - o, 8.8 - o)); c.ikona.setAttribute("transform", `translate(${115.5 * (1 - s)} ${476 * (1 - s)}) scale(${s})`); c.ikona.style.opacity = k(t, 8.2 - o, 8.35 - o);
+    const i = Math.max(1, body.findIndex(b => b[0] > t) + 1 || body.length) - 1, [t0, x0, y0] = body[Math.max(0, i - 1)], [t1, x1, y1] = body[i], posun = t1 === 4.8 - o, p = k(t, posun ? t0 + .1 : Math.max(t0 + .35, t1 - .75), posun ? t1 : t1 - .15);
+    const blizko = klepy.reduce((m, x) => Math.max(m, 1 - Math.abs(t - x[0]) / .16), 0), posledni = klepy.findLast(x => x[0] <= t), od = posledni ? (t - posledni[0]) / .45 : 2;
+    c.prst.setAttribute("transform", `translate(${x0 + (x1 - x0) * p} ${y0 + (y1 - y0) * p}) scale(${1 - .28 * Math.max(0, blizko)})`); c.prst.style.opacity = k(t, .3, .6) * (1 - k(t, 7.9 - o, 8.1 - o));
+    c.kruh.style.opacity = od < 1 ? 1 - od : 0; if (od < 1) { c.kruh.setAttribute("cx", posledni[1]); c.kruh.setAttribute("cy", posledni[2]); c.kruh.setAttribute("r", 14 + 20 * od); }
+    return Math.min(meze.length - 1, meze.filter(m => t >= m).length);
+  } };
+}
+</script>
 <script id="kod">
 // Anglicky: klíč je český text přesně tak, jak je v appce. {0}, {1} jsou dosazené hodnoty. Ukládají se pořád české hodnoty.
 const EN = {
   "Dej si Bowtie na plochu": "Add to Home Screen", "Otevři tuhle stránku v": "Open this page in", "Klepni na": "Tap", "Sdílet": "Share", "(může být pod třemi tečkami)": "(or tap ••• first)",
   "Vyber": "Choose", "Přidat na plochu": "Add to Home Screen", "Otevři Bowtie z plochy": "Open Bowtie from there",
+  "Klepni dole na": "At the bottom, tap", "Posuň dolů a vyber": "Scroll down and choose", "Přidat": "Add", "a otevři Bowtie z plochy": "and open Bowtie from there", "Otevřít jako webovou aplikaci": "Open as Web App",
+  "Nemám tři tečky": "I don’t see three dots", "Mám tři tečky": "I see three dots",
+  "Klepni na tři tečky": "Tap the three dots", "nahoře": "at the top", "nebo": "or", "Nainstalovat": "Install", "Klepni na tři čárky": "Tap the three lines", "dole": "at the bottom",
+  "Přidat stránku na": "Add page to", "a pak": "and then", "Domovská obrazovka": "Home screen", "Otevřít v prohlížeči": "Open in browser", "a pokračuj tam": "and carry on there", "Pokračovat v prohlížeči": "Continue in browser",
   "Už tu máš zápisy. Ulož zálohu a v appce z plochy ji nahraj na stránce Více.": "You have entries here. Save a backup and restore it in the new app, under More.",
   "Uložit zálohu": "Save a backup", "Nouzová antikoncepce": "Emergency contraception",
   "Kalendář": "Calendar", "Měsíce": "Months", "Předchozí": "Previous", "Další": "Next", "Stránky": "Pages", "Jazyk": "Language",
@@ -722,7 +794,7 @@ const EN = {
   "Červeně je menstruace, tečka je odhad ovulace. Klepni na cyklus a uvidíš víc.": "Red is your period, the dot is estimated ovulation. Tap a cycle to see more.", "Červeně je menstruace. Klepni na cyklus a uvidíš víc.": "Red is your period. Tap a cycle to see more.", "Víc": "More", "Další nálady": "More moods", "Bowtie Beta {0}, vydáno {1}": "Bowtie Beta {0}, released {1}", "Načíst nejnovější verzi": "Load the latest version",
 };
 // zvýšit při každém nahrání na web, hlídá to test.mjs: oprava 1.0.1, nová funkce 1.1
-const VERZE = { cislo: "1.2.2", den: "2026-12-23" };
+const VERZE = { cislo: "1.2.3", den: "2026-12-23" };
 let jazyk = "cs";
 const tr = (s, ...x) => ((jazyk === "en" && EN[s]) || String(s ?? "")).replace(/\{(\d)\}/g, (_, i) => x[i]);
 // kdo si jazyk nevybral: podle telefonu, ale komu už appka česky běží, tomu česká zůstane
@@ -865,8 +937,17 @@ function emoceVeFazich({ obdobi, dny }, v) {
   }
   return pocty.map(f => Object.entries(f).sort((a, b) => b[1] - a[1]));
 }
-// iPhone a iPad mimo appku z plochy (iPad se hlásí jako Mac s dotykem)
-const chcePlochu = n => n.standalone !== true && (/iPhone|iPad|iPod/.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1));
+// jaký návod na přidání na plochu ukázat, null = žádný (počítač nebo appka už běží z plochy); iPad se hlásí jako Mac s dotykem
+const navodNaPlochu = (n, zPlochy) => {
+  const u = n.userAgent;
+  if (n.standalone === true || zPlochy) return null;
+  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && n.maxTouchPoints > 1)) {
+    const v = u.match(/Version\/(\d+).*Safari\//); // iPad má Sdílet nahoře, iPhone od Safari 26 pod třemi tečkami
+    return !v ? "jiny" : !/iPhone|iPod/.test(u) ? "safari" : v[1] >= 26 ? "novy" : "stary";
+  } // Instagram apod. přidání na plochu neumí
+  if (!/Android/.test(u)) return null;
+  return /; wv\)|Instagram|FBAN|FBAV/.test(u) ? "vAppce" : /SamsungBrowser/.test(u) ? "samsung" : "android";
+};
 // v každé skupině jde vybrat nejvýš jedno
 const VOLBY = {
   bolest: ["žádná", "mírná", "střední", "silná"],
@@ -1689,13 +1770,46 @@ function nastavJazyk(j) {
 }
 for (const b of document.querySelectorAll("[data-jazyk]")) b.onclick = () => { try { localStorage.setItem(KLIC + "-jazyk", b.dataset.jazyk); } catch {} nastavJazyk(b.dataset.jazyk); };
 let ulozenyJazyk = null; try { ulozenyJazyk = localStorage.getItem(KLIC + "-jazyk"); } catch {}
-// ?lang= dává pozvánka invite/cz a invite/en; vlastní volba v appce má přednost
-nastavJazyk(vychoziJazyk(ulozenyJazyk ?? new URLSearchParams(location.search).get("lang"), navigator.language, poskozeno || data.obdobi.length > 0 || !!data.telo || Object.keys(data.dny).length > 0));
-if (chcePlochu(navigator)) {
-  $("plocha").hidden = false; $("krokSafari").hidden = /Version\/.*Safari\//.test(navigator.userAgent); // Instagram apod. přidání na plochu neumí
-  document.querySelector("main").hidden = document.querySelector("nav").hidden = true;
-  $("stareZapisy").hidden = !data.obdobi.length && !Object.keys(data.dny).length; $("zalohaPlocha").onclick = $("zaloha").onclick;
-} else if (!poskozeno && !data.obdobi.length && !data.telo && !Object.keys(data.dny).length && !localStorage.getItem(KLIC + "-uvod")) otevriUvod();
+const maZapisy = poskozeno || data.obdobi.length > 0 || !!data.telo || Object.keys(data.dny).length > 0;
+// ?lang= dává pozvánka invite/cz a invite/en; vlastní volba v appce má přednost. Uloží se, protože appka z plochy na Androidu startuje bez něj
+if (!ulozenyJazyk && !maZapisy && /^(cs|en)$/.test(ulozenyJazyk = new URLSearchParams(location.search).get("lang"))) try { localStorage.setItem(KLIC + "-jazyk", ulozenyJazyk); } catch {}
+nastavJazyk(vychoziJazyk(ulozenyJazyk, navigator.language, maZapisy));
+function start() { if (!maZapisy && !localStorage.getItem(KLIC + "-uvod")) otevriUvod(); }
+const navod = navodNaPlochu(navigator, matchMedia("(display-mode: standalone)").matches), naAndroidu = /Android/.test(navigator.userAgent);
+// manifest jen pro Android: iPhonu by vzal jazyk z odkazu a stačí mu značky v hlavičce
+if (naAndroidu) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "manifest.webmanifest" }));
+function brana(ano) {
+  $("plocha").hidden = !ano; document.querySelector("main").hidden = document.querySelector("nav").hidden = ano;
+  barvaListy();
+}
+if (navod && !(naAndroidu && localStorage.getItem(KLIC + "-plocha"))) {
+  for (const li of document.querySelectorAll("[data-navod]")) li.hidden = !li.dataset.navod.split(" ").includes(navod);
+  // na Androidu sdílí ikona zápisy s prohlížečem a ne každý ji umí otevřít jako appku, proto jde pokračovat i bez ní; v okně Instagramu by se zápisy ztratily
+  if (navod === "novy" || navod === "stary") {
+    let novy = navod === "novy", beh = 0;
+    const kresli = () => {
+      for (const li of document.querySelectorAll("[data-navod]")) li.hidden = !li.dataset.navod.split(" ").includes(novy ? "novy" : "stary");
+      $("jinyNavod").textContent = novy ? tr("Nemám tři tečky") : tr("Mám tři tečky");
+      const ted = ++beh, kroky = [...document.querySelectorAll("[data-navod]:not([hidden])")], a = animaceNavodu($("navodObraz"), novy, tr);
+      let od;
+      const krok = cas => {
+        if (ted !== beh || $("plocha").hidden) return;
+        const i = a.snimek(bezPohybu() ? 1.1 : ((cas - (od ??= cas)) / 1000) % a.delka);
+        kroky.forEach((li, n) => li.classList.toggle("ted", n === i && !bezPohybu()));
+        if (!bezPohybu()) requestAnimationFrame(krok);
+      };
+      requestAnimationFrame(krok);
+    };
+    $("navodObraz").toggleAttribute("hidden", false); $("plochaKapka").toggleAttribute("hidden", true); $("jinyNavod").hidden = false;
+    $("jinyNavod").onclick = () => { novy = !novy; kresli(); };
+    for (const b of $("plocha").querySelectorAll("[data-jazyk]")) b.addEventListener("click", kresli);
+    setTimeout(kresli);
+  }
+  $("bezPlochy").hidden = !naAndroidu || (navod === "vAppce" && !maZapisy);
+  $("bezPlochy").onclick = () => { try { localStorage.setItem(KLIC + "-plocha", "1"); } catch {} brana(false); start(); };
+  $("stareZapisy").hidden = !maZapisy || navod === "android" || navod === "samsung"; $("zalohaPlocha").onclick = $("zaloha").onclick;
+  brana(true);
+} else start();
 zamkni(); zeptejSeFace();
 </script>
 </body>
