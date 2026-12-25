@@ -3,4 +3,4 @@
 cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vinted-checker/cokoliv.html vinted/ \
   && mkdir -p kalorie/supabase && cp ../kalorie/index.html ../kalorie/logika.js ../kalorie/potraviny.js kalorie/ && cp ../kalorie/supabase/zdroje.js kalorie/supabase/ \
   && mkdir -p karty && cp ../karty/index.html karty/ \
-  && mkdir -p bowtie && cp ../kolem/index.html ../kolem/sw.js ../kolem/ikona*.png ../kolem/manifest.webmanifest bowtie/ && cp -R ../kolem/invite bowtie/
+  && mkdir -p bowtie && cp ../kolem/index.html ../kolem/sw.js ../kolem/ikona*.png ../kolem/manifest.webmanifest ../kolem/LICENSE.md bowtie/ && cp -R ../kolem/invite bowtie/
