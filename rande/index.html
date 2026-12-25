@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kam na rande</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --soft: #f6f8fc; --ink: #1d2a4d; --muted: #7a83a0;
+    --blue: #2349a8; --pink: #ff5f8a; --pink-soft: #ffe8ef; --mint: #3cc6a0; --line: #e6eaf3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Fredoka, system-ui, sans-serif; }
+  h1, h2, h3 { margin: 0; font-weight: 700; }
+  button { border: 0; border-radius: 999px; font: 600 15px Fredoka, sans-serif; cursor: pointer; }
+
+  /* --- úvod --- */
+  #hero { min-height: 100vh; display: grid; place-items: center; padding: 16px; text-align: center; position: relative; overflow: hidden; }
+  #hero::before, #hero::after { content: ""; position: absolute; border-radius: 50%; z-index: -1; }
+  #hero::before { width: 520px; height: 520px; background: var(--pink-soft); top: -200px; right: -160px; }
+  #hero::after { width: 380px; height: 380px; background: #e3f7f1; bottom: -160px; left: -120px; }
+  .badge { display: inline-block; background: var(--blue); color: #fff; border-radius: 999px; padding: 4px 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  #hero h1 { font-size: clamp(44px, 9vw, 84px); line-height: 1; color: var(--blue); margin: 14px 0 6px; }
+  #hero h1 span { color: var(--pink); }
+  #hero p { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+
+  /* --- načítání: goofy pár, schválně trhaně (steps) jako levná animovaná groteska --- */
+  #loading { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; justify-content: center; z-index: 1000; overflow: hidden; }
+  #loading.on { display: flex; }
+  #loading p { text-align: center; color: var(--blue); font: 700 26px "Comic Neue", "Comic Sans MS", cursive; margin-top: 26px; animation: wobbleTxt .5s steps(2) infinite; }
+  @keyframes wobbleTxt { 50% { transform: rotate(-2deg) scale(1.03); } }
+  .track { position: relative; height: 170px; border-bottom: 4px dotted var(--line); }
+  .couple { position: absolute; bottom: -4px; left: -170px; width: 160px; animation: walk 9s steps(36) infinite; }
+  @keyframes walk { to { left: 100%; } }
+  .couple .all { animation: bounce .44s steps(2) infinite; transform-origin: 50% 100%; }
+  @keyframes bounce { 50% { transform: translateY(-7px) rotate(-3deg); } }
+  .head { transform-box: fill-box; transform-origin: 50% 90%; animation: nod .66s steps(3) infinite alternate; }
+  .head.g { animation-delay: -.3s; }
+  @keyframes nod { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  .leg { transform-box: fill-box; transform-origin: 50% 0; animation: swing .44s steps(2) infinite alternate; }
+  .leg.b { animation-direction: alternate-reverse; }
+  @keyframes swing { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+  .tail { transform-box: fill-box; transform-origin: 0 0; animation: flick .22s steps(2) infinite alternate; }
+  @keyframes flick { to { transform: rotate(25deg); } }
+  .spring { transform-box: fill-box; transform-origin: 50% 100%; animation: boing .3s steps(2) infinite alternate; }
+  @keyframes boing { to { transform: scaleY(1.5) rotate(15deg); } }
+  .heart { animation: pop 1.3s steps(5) infinite; }
+  .heart.h2 { animation-delay: -.65s; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(0) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { .couple { animation-duration: 25s; } }
+
+  /* --- výsledky --- */
+  #app { display: none; height: 100vh; grid-template-columns: 430px 1fr; }
+  #app.on { display: grid; }
+  aside { overflow-y: auto; padding: 18px; background: #fff; }
+  aside header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  aside h2 { color: var(--blue); font-size: 30px; }
+  #back { padding: 8px 14px; font-size: 13px; background: var(--soft); color: var(--blue); }
+  #info { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; background: var(--soft); padding: 4px; border-radius: 999px; }
+  .tabs button { flex: 1 0 auto; padding: 9px; font-size: 15px; background: transparent; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--blue); box-shadow: 0 2px 8px #2349a81a; }
+  .card { border: 2px solid var(--line); border-radius: 22px; padding: 12px 16px; margin-bottom: 10px; cursor: pointer; transition: transform .15s, border-color .15s; display: flex; gap: 12px; align-items: flex-start; }
+  .card:hover { transform: translateY(-2px); border-color: var(--pink); }
+  .num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pink-soft); font-size: 20px; }
+  .card h3 { font-size: 17px; font-weight: 600; }
+  .note { color: var(--muted); font-size: 14px; }
+  .links { margin-top: 4px; }
+  .links a { font-size: 13px; color: var(--pink); margin-right: 12px; text-decoration: none; font-weight: 500; }
+  .links a:hover { text-decoration: underline; }
+  .src { color: var(--muted); font-size: 12px; }
+  #map { height: 100%; }
+  .pin { font-size: 20px; width: 38px; height: 38px; display: grid; place-items: center; background: #fff; border: 3px solid var(--pink); border-radius: 50%; box-shadow: 0 4px 10px #2349a833; cursor: pointer; }
+  .maplibregl-popup-content { font-family: Fredoka, sans-serif; border-radius: 14px; }
+  .pin.n { font-size: 17px; font-weight: 700; color: #fff; background: var(--pink); border-color: #fff; }
+  #sekce { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+  #sekce button { padding: 11px 4px; background: var(--pink-soft); color: var(--ink); }
+  #sekce button.on { background: var(--blue); color: #fff; }
+  .card.on { border-color: var(--pink); background: #fffafb; }
+  .card > div:last-child { min-width: 0; flex: 1; }
+  .stav { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .stav.ano { color: #147257; } .stav.ne { color: #b3264f; }
+  .krok { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: 100%; text-align: left; background: var(--soft); color: var(--ink); border-radius: 12px; padding: 7px 12px; margin-top: 5px; font-size: 14px; }
+  .krok:hover { background: var(--pink-soft); }
+  .chuze { font-size: 12px; color: var(--muted); padding: 4px 0 0 12px; }
+  .fakt { background: #e3f7f1; border-radius: 18px; padding: 12px 16px; font-size: 14px; margin-bottom: 12px; }
+  .fakt a { color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .big { padding: 16px 34px; font-size: 20px; background: var(--pink); color: #fff; box-shadow: 0 10px 30px #ff5f8a55; transition: transform .15s; }
+  .big:hover { transform: scale(1.05) rotate(-1deg); }
+  .empty { color: var(--muted); text-align: center; padding: 30px 0; }
+
+  @media (max-width: 800px) {
+    #app.on { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; height: auto; min-height: 100vh; }
+    #map { grid-row: 1; position: sticky; top: 0; height: 42vh; z-index: 2; }
+    aside { grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+
+<section id="hero">
+  <div>
+    <span class="badge">Jihlava · první rande</span>
+    <h1>Kam by šel <span>Romča</span><br>na rande?</h1>
+    <p>Kam jít, v jakém pořadí a co přinést. Ty už jen přijď včas.</p>
+    <button id="go" class="big">Ukaž mi to ♥</button>
+  </div>
+</section>
+
+<div id="loading">
+  <div class="track">
+    <svg class="couple" viewBox="0 0 160 150" aria-hidden="true">
+      <text class="heart" x="70" y="40" font-size="20" fill="#ff5f8a">♥</text>
+      <text class="heart h2" x="84" y="30" font-size="14" fill="#ff5f8a">♥</text>
+      <g class="all">
+        <!-- nohy -->
+        <rect class="leg"   x="34" y="98" width="7" height="34" rx="3.5" fill="#1d2a4d"/>
+        <rect class="leg b" x="45" y="98" width="7" height="34" rx="3.5" fill="#1d2a4d"/>
+        <rect class="leg"   x="106" y="100" width="6" height="32" rx="3" fill="#ffcfae"/>
+        <rect class="leg b" x="116" y="100" width="6" height="32" rx="3" fill="#ffcfae"/>
+        <!-- kluk: tělo -->
+        <rect x="28" y="66" width="30" height="38" rx="12" fill="#2349a8"/>
+        <!-- holka: šaty -->
+        <path d="M104 66 h20 l12 40 h-44z" fill="#ff5f8a"/>
+        <!-- ruce za ruku -->
+        <path d="M56 78 Q80 98 104 78" stroke="#ffcfae" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- kluk: hlava (velká, goofy) -->
+        <g class="head">
+          <path class="spring" d="M44 14 q-6 -8 2 -12 q8 -2 2 -8" stroke="#6b3e26" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="43" cy="40" r="26" fill="#ffcfae"/>
+          <path d="M18 34 q25 -30 50 0 q-12 -8 -25 -6 q-13 -2 -25 6z" fill="#6b3e26"/>
+          <circle cx="35" cy="40" r="6" fill="#fff"/><circle cx="37" cy="41" r="3" fill="#1d2a4d"/>
+          <circle cx="52" cy="40" r="6" fill="#fff"/><circle cx="54" cy="41" r="3" fill="#1d2a4d"/>
+          <path d="M36 52 q8 9 16 0" stroke="#1d2a4d" stroke-width="2.5" fill="#ff8fa8" stroke-linecap="round"/>
+          <circle cx="28" cy="50" r="4" fill="#ff9bb0" opacity=".6"/><circle cx="60" cy="50" r="4" fill="#ff9bb0" opacity=".6"/>
+        </g>
+        <!-- holka: hlava + culík -->
+        <g class="head g">
+          <path class="tail" d="M134 30 q22 2 18 24 q-8 -10 -18 -12z" fill="#c0612b"/>
+          <circle cx="114" cy="42" r="24" fill="#ffcfae"/>
+          <path d="M90 40 q24 -32 48 0 q-10 -12 -24 -10 q-14 -2 -24 10z" fill="#c0612b"/>
+          <circle cx="134" cy="26" r="5" fill="#ff5f8a"/>
+          <circle cx="106" cy="42" r="5.5" fill="#fff"/><circle cx="104" cy="43" r="2.8" fill="#1d2a4d"/>
+          <circle cx="121" cy="42" r="5.5" fill="#fff"/><circle cx="119" cy="43" r="2.8" fill="#1d2a4d"/>
+          <path d="M106 53 q7 6 14 0" stroke="#1d2a4d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="99" cy="51" r="4" fill="#ff9bb0" opacity=".7"/><circle cx="129" cy="51" r="4" fill="#ff9bb0" opacity=".7"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <p id="loadtxt">šlapeme šlapeme…</p>
+</div>
+
+<main id="app">
+  <aside>
+    <header>
+      <h2>Jihlava</h2>
+      <button id="back">← Zpět</button>
+    </header>
+    <nav id="sekce"></nav>
+    <p id="info"></p>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+    <p class="src">Místa a hodiny ověřené 25. 12. 2026, před cestou se radši mrkni na web podniku. Hodnocení je z Firmy.cz, v závorce počet. Mapa © OpenFreeMap, data © OpenStreetMap přispěvatelé.</p>
+  </aside>
+  <div id="map"></div>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="places.js"></script>
+<script src="trasy.js"></script>
+<script src="hodiny.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PLACES = window.PLACES.filter(p => plati(p, new Date()));
+const PLANY = window.PLANY.filter(p => plati(p, new Date()));
+const misto = id => PLACES.find(p => p.id === id);
+const CATS = { all: ['💘', 'Vše'], kavarna: ['☕', 'Kavárny'], venku: ['🌳', 'Venku'], zazitek: ['🎳', 'Zážitky'],
+               vecer: ['🍷', 'Večer'], sladke: ['🍦', 'Sladké'], obchod: ['🎁', 'Dárky'] };
+const PRO = { oba: ['💘', 'Vše'], ona: ['👧', 'Pro ni'], on: ['👦', 'Pro něj'] };
+const SEKCE = { plany: 'Plány', mista: 'Místa', darky: 'Co přinést' };
+const CENTER = [15.5915, 49.3961]; // Masarykovo náměstí, [lon, lat]
+let map, hotovo = false, markers = [], sekce = 'plany', cat = 'all', pro = 'oba', plan = null;
+
+const TEXTS = ['šlapeme šlapeme…', 'Romča hledá kafíčko ☕', 'už tam budem?', 'zkoušíme lavičky 🌳', 'ona chce ještě dortík…', 'skoro tam ♥'];
+$('#go').onclick = async () => {
+  $('#hero').style.display = 'none';
+  $('#loading').classList.add('on');
+  let i = 0; $('#loadtxt').textContent = TEXTS[0];
+  const iv = setInterval(() => $('#loadtxt').textContent = TEXTS[++i % TEXTS.length], 1500);
+  await sleep(3500); // jen kvůli animaci, data jsou lokální
+  clearInterval(iv);
+  $('#loading').classList.remove('on');
+  $('#app').classList.add('on');
+  initMap();
+  render();
+};
+$('#back').onclick = () => { $('#app').classList.remove('on'); $('#hero').style.display = ''; };
+
+// Vlastní barvy pro vektorový styl OpenFreeMap: bílý základ, mátové parky, pastelová voda.
+function restyle(style) {
+  for (const l of style.layers) {
+    const id = l.id, p = l.paint || (l.paint = {});
+    if (l.type === 'background') p['background-color'] = '#ffffff';
+    else if (/water/.test(id) && l.type === 'fill') p['fill-color'] = '#cfe6ff';
+    else if (/water/.test(id) && l.type === 'line') p['line-color'] = '#cfe6ff';
+    else if (/park|wood|grass|landcover|landuse/.test(id) && l.type === 'fill') p['fill-color'] = /park|grass|wood/.test(id) ? '#d6f3e7' : '#f7f8fb';
+    else if (/building/.test(id) && l.type === 'fill') { p['fill-color'] = '#eef0f6'; delete p['fill-outline-color']; }
+    else if (/highway|road|street|bridge|tunnel/.test(id) && l.type === 'line') p['line-color'] = /casing|outline/.test(id) ? '#e3e6f0' : '#ffffff';
+    else if (l.type === 'symbol' && l.paint) { p['text-color'] = '#7a83a0'; p['text-halo-color'] = '#ffffff'; }
+  }
+  return style;
+}
+
+async function initMap() {
+  if (map) return map.resize();
+  try {
+    const r = await fetch('https://tiles.openfreemap.org/styles/positron');
+    if (!r.ok) throw new Error(r.status);
+    map = new maplibregl.Map({ container: 'map', style: restyle(await r.json()), center: CENTER, zoom: 14.5, attributionControl: { compact: true } });
+  } catch {
+    $('#map').innerHTML = '<p class="empty">Mapa se nenačetla, zkontroluj internet. Seznam funguje i bez ní.</p>';
+    return;
+  }
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  map.on('load', () => {
+    map.addSource('trasa', { type: 'geojson', data: cara([]) });
+    map.addLayer({ id: 'trasa', type: 'line', source: 'trasa', layout: { 'line-cap': 'round', 'line-join': 'round' },
+                   paint: { 'line-color': '#ff5f8a', 'line-width': 5, 'line-dasharray': [0.1, 1.8] } });
+    hotovo = true;
+    render();
+  });
+}
+
+const cara = body => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: body } });
+
+// Špendlíky na mapě; u plánu jsou očíslované a spojené trasou.
+function naMapu(mista, trasa) {
+  if (!hotovo) return;
+  markers.forEach(m => m.remove());
+  markers = mista.map((p, i) => {
+    const el = document.createElement('div');
+    el.className = trasa ? 'pin n' : 'pin';
+    el.textContent = trasa ? i + 1 : CATS[p.cat][0];
+    const m = new maplibregl.Marker({ element: el }).setLngLat([p.pos[1], p.pos[0]])
+      .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML(`<b>${esc(p.name)}</b><br>${esc(p.adresa)}`)).addTo(map);
+    m.id = p.id;
+    return m;
+  });
+  map.getSource('trasa').setData(cara(trasa || []));
+  const b = new maplibregl.LngLatBounds();
+  mista.filter(p => !p.daleko || mista.length === 1).forEach(p => b.extend([p.pos[1], p.pos[0]]));
+  (trasa || []).forEach(x => b.extend(x));
+  if (!b.isEmpty()) map.fitBounds(b, { padding: 60, maxZoom: 16.5 });
+}
+
+function ukaz(id) {
+  const p = misto(id);
+  if (!p || !hotovo) return;
+  if (!markers.some(m => m.id === id)) naMapu([p]);
+  markers.forEach(m => m.getPopup().remove());
+  markers.find(m => m.id === id).togglePopup();
+  map.flyTo({ center: [p.pos[1], p.pos[0]], zoom: 17 });
+}
+
+const zalozky = (o, on) => Object.entries(o).map(([k, v]) =>
+  `<button data-k="${k}" aria-pressed="${k === on}" class="${k === on ? 'on' : ''}">${Array.isArray(v) ? v.join(' ') : v}</button>`).join('');
+
+function render() {
+  $('#sekce').innerHTML = zalozky(SEKCE, sekce);
+  $('#tabs').style.display = sekce === 'plany' ? 'none' : '';
+  if (sekce === 'plany') {
+    $('#info').textContent = 'Vyber si plán a na mapě uvidíš trasu.';
+    $('#list').innerHTML = FAKT_PLANY + PLANY.map(kartaPlanu).join('');
+    const p = PLANY.find(x => x.id === plan);
+    if (p) naMapu(p.zastavky.map(misto), window.TRASY[p.id].cara);
+    else naMapu([...new Set(PLANY.flatMap(x => x.zastavky))].map(misto));
+  } else if (sekce === 'mista') {
+    const { obchod, ...kategorie } = CATS;
+    const list = PLACES.filter(p => cat === 'all' ? p.cat !== 'obchod' : p.cat === cat);
+    $('#info').textContent = 'Klikni na místo a ukáže se na mapě.';
+    $('#tabs').innerHTML = zalozky(kategorie, cat);
+    $('#list').innerHTML = list.map(kartaMista).join('');
+    naMapu(list);
+  } else {
+    const list = window.DARKY.filter(d => pro === 'oba' || d.pro === pro || d.pro === 'oba');
+    $('#info').textContent = 'Malé, levné a do kapsy. A kde to v Jihlavě koupíš.';
+    $('#tabs').innerHTML = zalozky(PRO, pro);
+    $('#list').innerHTML = FAKT_DARKY + list.map(kartaDarku).join('');
+    naMapu([...new Set(list.flatMap(d => d.kde))].map(misto));
+  }
+}
+
+$('#sekce').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { sekce = b.dataset.k; plan = null; render(); } };
+$('#tabs').onclick = e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  if (sekce === 'mista') cat = b.dataset.k; else pro = b.dataset.k;
+  render();
+};
+$('#list').onclick = e => {
+  if (e.target.closest('a')) return;
+  const m = e.target.closest('[data-id]'), p = e.target.closest('[data-plan]');
+  if (p && plan !== p.dataset.plan) { plan = p.dataset.plan; render(); }
+  if (m) ukaz(m.dataset.id);
+};
+$('#list').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.card')) e.target.click(); };
+
+const FAKT_PLANY = `<div class="fakt"><b>Proč zrovna kafe a park?</b> V průzkumu 8 tisíc Čechů bylo ideální první rande
+  v přírodě (73 %) a v kavárně (67 %). Restaurace měla 51 %, bar jen 17 %.
+  <a href="https://www.yoo.cz/pruzkumy/vysledky-pruzkumu-cesi-a-randeni/" target="_blank" rel="noopener">Yoo.cz, 2024</a></div>`;
+const FAKT_DARKY = `<div class="fakt"><b>Čemu se vyhnout:</b> peníze, plyšáci a alkohol. To byly nejhorší dárky ve valentýnské anketě Picodi (2021).
+  Na dárky přímo na první rande žádný průzkum není, takže tipy ber jako tipy.</div>`;
+
+function stavHtml(p) {
+  const s = stav(p, new Date());
+  return s ? `<span class="stav ${s.otevreno === null ? '' : s.otevreno ? 'ano' : 'ne'}">${esc(s.text)}</span>` : '';
+}
+const krok = (p, cislo) => `<button class="krok" data-id="${p.id}"><b>${cislo ? cislo + '. ' : ''}${esc(p.name)}</b>${stavHtml(p)}</button>`;
+
+function kartaMista(p) {
+  const q = encodeURIComponent(`${p.name} Jihlava`);
+  return `<div class="card" data-id="${p.id}" tabindex="0" role="button">
+    <div class="num">${CATS[p.cat][0]}</div>
+    <div>
+      <h3>${esc(p.name)}</h3>
+      ${stavHtml(p)}
+      <div class="note">${esc(p.desc)}</div>
+      <div class="note">📍 ${esc(p.adresa)}${p.hodnoceni ? ` · ⭐ ${esc(p.hodnoceni)}` : ''}</div>
+      <div class="links">
+        <a href="${esc(p.gmaps || 'https://www.google.com/maps/search/?api=1&query=' + q)}" target="_blank" rel="noopener">Google recenze</a>
+        <a href="https://mapy.com/fnc/v1/search?query=${q}" target="_blank" rel="noopener">Mapy.cz</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function kartaPlanu(x) {
+  const z = x.zastavky.map(misto), useky = window.TRASY[x.id].useky;
+  const bod = p => p.pos.join(',');
+  const nav = `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${bod(z[0])}&destination=${bod(z.at(-1))}` +
+              (z.length > 2 ? `&waypoints=${z.slice(1, -1).map(bod).join('%7C')}` : '');
+  return `<div class="card ${x.id === plan ? 'on' : ''}" data-plan="${x.id}" tabindex="0" role="button">
+    <div class="num">${x.emoji}</div>
+    <div>
+      <h3>${esc(x.name)}</h3>
+      <div class="note">${esc(x.desc)}</div>
+      ${z.map((p, i) => krok(p, i + 1) + (useky[i] ? `<div class="chuze">🚶 ${useky[i].min} min pěšky</div>` : '')).join('')}
+      <div class="note" style="margin-top:6px">🕒 ${esc(x.kdy)}<br>💸 ${esc(x.cena)}</div>
+      <div class="links"><a href="${nav}" target="_blank" rel="noopener">Navigovat v Google Maps</a></div>
+    </div>
+  </div>`;
+}
+
+function kartaDarku(d) {
+  return `<div class="card" style="cursor:default">
+    <div class="num">${d.emoji}</div>
+    <div><h3>${esc(d.name)}</h3><div class="note">${esc(d.desc)}</div>${d.kde.map(id => krok(misto(id))).join('')}</div>
+  </div>`;
+}
+</script>
+</body>
+</html>
