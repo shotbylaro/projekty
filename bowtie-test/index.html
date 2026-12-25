@@ -2101,5 +2101,38 @@ if (navod && !(naAndroidu && localStorage.getItem(KLIC + "-plocha"))) {
 } else start();
 zamkni(); zeptejSeFace();
 </script>
+<script>
+// jen testovací kopie: náhodné zápisy na vyzkoušení souhrnu pro gynekologa
+{
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn tichy"; b.id = "ukazkova"; b.textContent = "Vyplnit ukázkovými daty (test)";
+  b.onclick = () => {
+    if (!confirm("Přepsat testovací zápisy náhodnými daty?")) return;
+    const n = (a, z) => a + Math.floor(Math.random() * (z - a + 1)), z = p => p[n(0, p.length - 1)], sance = p => Math.random() < p;
+    const dnes = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
+    const obdobi = [], dny = {};
+    let od = dnes - n(8, 18);
+    for (let c = 0; c < 9; c++) {
+      const trva = n(4, 8);
+      obdobi.unshift({ od: iso(od), do: iso(od + trva - 1) });
+      for (let i = 0; i < trva; i++) {
+        const d = dny[iso(od + i)] = { p: [], t: "", krvaceni: i < 2 ? z(["střední", "silné", "silné"]) : z(["špinění", "slabé", "střední"]), bolest: i < 2 ? z(["mírná", "střední", "silná"]) : z(["žádná", "mírná"]) };
+        if (sance(.6)) d.p.push(z(["křeče", "bolest zad", "bolest hlavy", "únava"]));
+        if (d.krvaceni === "silné") for (const [p, s] of [["sraženiny", .4], ["proteklo to", .3], ["výměna do 2 hodin", .4], ["výměna v noci", .25]]) if (sance(s)) d.p.push(p);
+        if (d.bolest === "silná") { d.lek = z(["pomohl", "pomohl trochu", "nepomohl"]); for (const [p, s] of [["nešla jsem do školy nebo práce", .35], ["musela jsem si lehnout", .6], ["bolí velká", .2], ["bolí čůrání", .1]]) if (sance(s)) d.p.push(p); }
+      }
+      const delka = n(26, 33);
+      for (let k = 0; k < 6; k++) {
+        const x = od - n(1, delka - trva - 1);
+        dny[iso(x)] = { p: [z(["podrážděnost", "smutek", "chutě", "akné", "citlivá prsa", "nafouknutí", "dobrá nálada", "klid", "špatný spánek", "úzkost"])], t: "", ...(sance(.08) && { krvaceni: "špinění" }), ...(sance(.1) && { bolest: "střední" }) };
+      }
+      od -= delka;
+    }
+    localStorage.setItem(KLIC, JSON.stringify({ obdobi, dny, telo: { rok: 2007, vyska: 168, vaha: 60 }, doktor: { prvni: 12, leky: "ibuprofen při bolesti", alergie: "pyly", rodina: "štítná žláza u mámy", dedicne: "teta má endometriózu", otazky: "silné bolesti první dva dny" } }));
+    localStorage.setItem(KLIC + "-uvod", "1");
+    location.reload();
+  };
+  document.getElementById("souhrnDoktor").after(b);
+}
+</script>
 </body>
 </html>
