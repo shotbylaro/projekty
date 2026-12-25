@@ -1,6 +1,6 @@
 #!/bin/sh
 # Zdroje appek jsou ../vinted-checker a ../kalorie, tady jsou jen kopie pro projekty.shotbylaro.eu
 cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vinted-checker/cokoliv.html vinted/ \
-  && mkdir -p kalorie/supabase && cp ../kalorie/index.html ../kalorie/logika.js kalorie/ && cp ../kalorie/supabase/zdroje.js kalorie/supabase/ \
+  && mkdir -p kalorie/supabase && cp ../kalorie/index.html ../kalorie/logika.js ../kalorie/potraviny.js kalorie/ && cp ../kalorie/supabase/zdroje.js kalorie/supabase/ \
   && mkdir -p karty && cp ../karty/index.html karty/ \
   && mkdir -p bowtie && cp ../kolem/index.html ../kolem/ikona*.png ../kolem/manifest.webmanifest bowtie/ && cp -R ../kolem/invite bowtie/
