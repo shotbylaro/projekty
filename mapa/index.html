@@ -1,16 +1,20 @@
 <!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Heslo</title>
 <style>body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#2f6a47;color:#fff;font:17px/1.4 "Avenir Next",system-ui,sans-serif}form{display:grid;gap:10px;width:100%;max-width:320px}input,button{font:inherit;padding:14px;border-radius:4px;border:2px solid #17382a;background:#fff;color:#17382a}button{background:#ffd400;font-weight:700;cursor:pointer}#chyba{min-height:1.4em}</style>
-<form id="f"><label for="p">Heslo</label><input id="p" type="password" autofocus autocomplete="current-password"><button>Vstoupit</button><div id="chyba" role="alert"></div></form>
+<form id="f"><label for="p" id="popis">Heslo</label><input id="p" type="password" autofocus autocomplete="current-password"><button id="tl">Vstoupit</button><div id="chyba" role="alert"></div></form>
 <script>{
 const URL_='https://jjlqudkxwqvuhitiqicr.supabase.co/functions/v1/mapa',KLIC='mapa-heslo',f=document.getElementById('f'),p=document.getElementById('p'),chyba=document.getElementById('chyba');
+const posli=telo=>fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(telo)});
+let nove=false;
 const otevri=async heslo=>{
-  const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({heslo,stranka:true})}),o=await r.json();
+  const r=await posli({heslo,nove,stranka:true}),o=await r.json();
   if(r.status==401)localStorage.removeItem(KLIC);
   if(!r.ok)throw Error(o.chyba);
-  localStorage.setItem(KLIC,heslo);window.MAPA={heslo,data:o.data,sha:o.sha};
+  localStorage.setItem(KLIC,heslo);window.MAPA={heslo,data:o.data,verze:o.verze};
   document.open();document.write(o.stranka);document.close();
 };
 const zkus=heslo=>{chyba.textContent='Otevírám…';otevri(heslo).catch(e=>chyba.textContent=e instanceof TypeError?'Server neodpovídá, zkus to za chvíli.':e.message)};
 f.onsubmit=e=>{e.preventDefault();zkus(p.value.trim())};
 const s=localStorage.getItem(KLIC);if(s)zkus(s);
+// Dokud heslo nikdo nezvolil, stránka ho nabídne nastavit.
+else posli({stav:true}).then(r=>r.json()).then(o=>{if(o.maHeslo===false){nove=true;document.getElementById('popis').textContent='Zvol si heslo, aspoň 6 znaků';document.getElementById('tl').textContent='Nastavit heslo';p.minLength=6;p.required=true;p.autocomplete='new-password'}}).catch(()=>{});
 }</script></html>
