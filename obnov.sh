@@ -4,4 +4,5 @@ cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vi
   && mkdir -p kalorie/supabase && cp ../kalorie/index.html ../kalorie/logika.js ../kalorie/potraviny.js kalorie/ && cp ../kalorie/supabase/zdroje.js kalorie/supabase/ \
   && mkdir -p karty && cp ../karty/index.html karty/ \
   && mkdir -p bowtie && cp ../kolem/index.html ../kolem/sw.js ../kolem/ikona*.png ../kolem/manifest.webmanifest ../kolem/LICENSE.md bowtie/ && cp -R ../kolem/invite bowtie/ \
-  && mkdir -p rande && cp "../Kam na rande/index.html" "../Kam na rande/places.js" "../Kam na rande/trasy.js" "../Kam na rande/hodiny.js" rande/
+  && mkdir -p rande && cp "../Kam na rande/index.html" "../Kam na rande/places.js" "../Kam na rande/trasy.js" "../Kam na rande/hodiny.js" rande/ \
+  && mkdir -p mapa && cp ../mrd-mapa/web/index.html mapa/
