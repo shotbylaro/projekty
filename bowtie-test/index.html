@@ -68,7 +68,7 @@
   #plocha .btn { margin-top:8px; min-height:46px; padding:8px; }
   #plocha li::before { content:counter(krok); display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--cervena); color:#fff5f8; font-size:15px; font-weight:700; }
   nav { position:fixed; z-index:1; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 28px), 420px); display:grid; grid-template-columns:repeat(4, 1fr); padding:6px; border-radius:32px; background:var(--bila); box-shadow:0 4px 20px rgb(74 21 53 / .1); }
-  nav button { min-height:52px; border:0; border-radius:26px; padding:5px 0; background:none; color:var(--dim); font-size:11px; font-weight:500; }
+  nav button { min-height:52px; border:0; border-radius:26px; padding:5px 0; background:none; color:var(--dim); font-size:13px; font-weight:500; }
   nav svg { display:block; width:24px; height:24px; margin:0 auto 1px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   nav [aria-current] { background:var(--jemna); color:var(--akcent); }
   .tip { background:var(--jemna); border-radius:16px; padding:12px 16px; margin:16px 0 0; font-size:15px; }
@@ -422,7 +422,7 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
   :root[data-velke] main, :root[data-velke] dialog:not(#zamek) { zoom:1.18; }
   :root[data-velke] #sKalendar:not([hidden]) { height:auto; }
   :root[data-velke] :is(#sit, #rokKal) { flex:none; height:56dvh; }
-  :root[data-velke] nav button { font-size:13px; }
+  :root[data-velke] nav button { font-size:14px; }
   :root[data-kontrast] { --ink:#14000a; --dim:#14000a; --ln:#6a4a58; --papir:#fff; --jemna:#f6e3ea; --cervena:#9c003c; --akcent:#8a0035; --ruz:#9c003c; --ruzova:#ffb0cb; --stav:#fff; --stavM:#fff; --stavP:#fff; --stavZ:#fff; --odh:#ffd9e6; --odhad:#9c003c; --plod:#dccbff; }
   :root[data-kontrast][data-tmavy] { --ink:#fff; --dim:#fff; --ln:#d9b8c8; --papir:#000; --jemna:#26121b; --cervena:#c2004c; --akcent:#ffb3cd; --stav:#000; --stavM:#000; --stavP:#000; --stavZ:#000; --odh:#4d0d28; --odhad:#ffb3cd; --plod:#3a2470; }
   [data-kontrast] .karta, [data-kontrast] .menstruace .karta, [data-kontrast] .plodne .karta, [data-kontrast] .zpozdeni .karta { background:#5c0f30; }
@@ -482,7 +482,7 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
   #blizko strong { font-size:clamp(18px, 5.5vw, 22px); line-height:1.2; white-space:nowrap; }
   #stav #naladaDnes h2 { margin:0 0 8px; font-size:17px; font-weight:700; line-height:1.25; }
   #maslicky { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
-  #maslicky button { min-width:0; min-height:48px; padding:8px 0 6px; border:0; border-radius:16px; background:var(--jemna); color:var(--ink); font-size:11px; font-weight:500; line-height:1.2; }
+  #maslicky button { min-width:0; min-height:48px; padding:8px 0 6px; border:0; border-radius:16px; background:var(--jemna); color:var(--ink); font-size:13px; font-weight:500; line-height:1.2; }
   #maslicky button[aria-pressed=true] { background:var(--cervena); color:#fff5f8; }
   #maslicky svg { display:block; width:38px; max-width:90%; height:28px; margin:0 auto 2px; color:var(--akcent); }
   #maslicky svg path, #maslicky svg .uzel { fill:var(--pudr); }
@@ -511,6 +511,9 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
   #stav.prazdny h1 { color:var(--ink); }
   #stav.prazdny #tlacitka { flex-direction:column; max-width:340px; align-self:center; }
   #stav.prazdny #tlacitka .btn { flex:none; }
+  #stav:not(.prazdny) > .soukromi { display:none; }
+  #stav.prazdny > .soukromi { align-self:center; }
+  @media (max-width:360px) { nav button, #maslicky button { font-size:11px; } }
   @media (max-height:760px) { #stav .motto { display:none; } #stav .karta { padding:14px 18px; } .drazka { margin:10px 0 4px; } #blizko > div { padding:8px 12px; } #stav .btn { min-height:48px; } }
   @media (max-height:700px) { #stav #blizko { display:none; } #popis .ovu { display:inline; } }
   @media (max-height:600px) { #stav { gap:8px; } #stav .stitek, #stav #postup { display:none; } #stav h1 { margin-top:0; } #stav .karta { padding:10px 16px; } #stav .karta #popis { font-size:14px; line-height:1.3; }
@@ -581,6 +584,7 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
     <button type="button" class="btn" id="hlavni"></button>
     <button type="button" class="btn tichy" id="zapsat"></button>
   </div>
+  <p class="soukromi">Tahle appka neukládá tvoje údaje na žádný cloud ani server, jsou jen v tomhle telefonu. Zálohu na iCloud si můžeš uložit jen ty sama.</p>
   <p class="motto">Tvoje tělo, tvoje tempo</p>
 </header>
 </section>
