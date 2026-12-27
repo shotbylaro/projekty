@@ -14,7 +14,17 @@ const otevri=async heslo=>{
 };
 const zkus=heslo=>{chyba.textContent='Otevírám…';otevri(heslo).catch(e=>chyba.textContent=e instanceof TypeError?'Server neodpovídá, zkus to za chvíli.':e.message)};
 f.onsubmit=e=>{e.preventDefault();zkus(p.value.trim())};
-const s=localStorage.getItem(KLIC);if(s)zkus(s);
+// Odkaz na jedno otevření se spotřebuje až kliknutím, náhled v chatu ho nezruší. Uložené heslo se nepoužije ani nezmění.
+const odkaz=location.hash.slice(1),s=localStorage.getItem(KLIC);
+onhashchange=()=>location.reload();
+if(odkaz){
+  p.remove();document.getElementById('popis').textContent='Tenhle odkaz jde otevřít jen jednou.';document.getElementById('tl').textContent='Otevřít mapu';
+  f.onsubmit=async e=>{e.preventDefault();const tl=document.getElementById('tl');tl.disabled=true;chyba.textContent='Otevírám…';
+    try{const r=await posli({odkaz}),o=await r.json();if(!r.ok){chyba.textContent=o.chyba;tl.disabled=r.status==410;return}
+      window.MAPA={data:o.data,jenCteni:true};onhashchange=null;document.open();document.write(o.stranka);document.close()
+    }catch{chyba.textContent='Server neodpovídá, zkus to za chvíli.';tl.disabled=false}};
+}
+else if(s)zkus(s);
 // Dokud heslo nikdo nezvolil, stránka ho nabídne nastavit.
 else posli({stav:true}).then(r=>r.json()).then(o=>{if(o.maHeslo===false){nove=true;document.getElementById('popis').textContent='Zvol si heslo, aspoň 6 znaků';document.getElementById('tl').textContent='Nastavit heslo';p.minLength=6;p.required=true;p.autocomplete='new-password'}}).catch(()=>{});
 }</script></html>
