@@ -490,7 +490,14 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
   #maslicky [aria-pressed=true] svg :is(path, .uzel) { fill:none; }
   #maslicky span { display:block; white-space:nowrap; }
   #stav #prasky, #stav #tlacitka, #stav #tlacitka .btn, #stav > .btn, #stav #planBRadek { margin:0; }
-  #stav .motto { margin-top:auto; font-size:13px; font-weight:500; color:var(--dim); text-align:center; }
+  #stav .motto { margin-top:auto; font:italic 500 15px/1.4 var(--serif); color:var(--akcent); text-align:center; }
+  /* patkové písmo na pozdrav a nadpisy, vlnky v pozadí (přání kamarádky) */
+  :root { --serif:ui-serif, "New York", "Noto Serif", Georgia, serif; }
+  #stav #pozdrav, .stranka > h2, .kalHlava h2, #stav.prazdny h1 { font-family:var(--serif); letter-spacing:-.01em; }
+  #pozdrav::after, #stav .motto::after { content:" \2661\FE0E"; font-weight:400; }
+  #stav { isolation:isolate; }
+  #stav > .vlny { position:absolute; inset:0; height:100%; z-index:-1; fill:var(--jemna); -webkit-mask-image:linear-gradient(transparent, #000 10%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 10%, #000 80%, transparent); }
+  [data-kontrast] #stav > .vlny { display:none; }
   .oAppce { text-align:center; }
   .oAppce #ig { display:inline-grid; place-items:center; width:40px; height:40px; margin-top:8px; border-radius:50%; background:var(--jemna); color:var(--akcent); }
   /* Dnes nikdy neroluje: na nižším telefonu se postupně schová motto, dlaždice (ovulace přejde do karty) a nadpisy */
@@ -552,6 +559,7 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
 <main>
 <section id="sDnes">
 <header id="stav">
+  <svg class="vlny" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><path d="M400 90C330 130 290 150 200 200s-130 40-200 90V0h400Z"/><path d="M0 590c60 10 90 80 170 100s150-30 230-90v200H0Z"/></svg>
   <div class="pozdrav"><div><p id="pozdrav"></p><p id="dnesDatum"></p></div>
     <div class="vrsek"><img class="logo" id="kapka" src="ikona-512.png" width="512" height="512" alt=""></div></div>
   <div class="karta">
