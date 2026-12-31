@@ -196,18 +196,41 @@
   #prubeh .akce button { min-height:44px; font-size:13px; padding:6px 12px; border:0; border-radius:14px; background:#fff; font-weight:700; }
   #prubeh .btn.citron { min-height:62px; font-size:20px; }
   #prubeh input { width:110px; text-align:center; }
+  .vyzva { min-height:40px; border:0; border-radius:999px; background:#fff; padding:6px 14px; font-weight:800; }
+  .vyzva.ceka { background:var(--citron); }
+  .cesta { list-style:none; padding:0; margin:10px 0; }
+  .cesta li { display:flex; align-items:center; gap:12px; position:relative; padding:5px 0; }
+  .cesta li::before { content:""; position:absolute; left:21px; top:0; bottom:0; width:2px; background:var(--linka); }
+  .cesta b { position:relative; flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--linka); }
+  .cesta li.ano b { background:var(--zelena); color:#fff; }
+  .cesta li.ted b { background:var(--ink); color:var(--citron); outline:3px solid var(--citron); }
+  .cesta small { display:block; color:var(--seda); }
+  .odznaky { display:flex; flex-wrap:wrap; gap:6px; }
+  .odznaky span { border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; border:1.5px dashed var(--linka); color:var(--seda); }
+  .odznaky span.mam { border:1.5px solid var(--ink); background:var(--citron); color:var(--ink); }
+  .fotky { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .fotky figure { margin:0; text-align:center; font-size:12.5px; color:var(--seda); }
+  .fotky img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:14px; }
+  #prubeh .kroky.kompakt .nz { min-width:110px; font-weight:700; }
+  #prubeh input.pozn { width:100%; text-align:left; margin-top:8px; }
+  #pokrokCviky details { border-bottom:1px solid var(--linka); }
+  #pokrokCviky details .radek { border:0; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
 
 <main id="trenink">
-  <div class="hlava"><h1>Dnes</h1><span class="mal" id="tydenPopis"></span></div>
+  <div class="hlava"><h1>Dnes</h1><button class="vyzva" id="tlVyzva" data-list="lVyzva"></button></div>
   <section class="karta" id="start"></section>
   <button class="karta jidlo" id="jidloDnes"></button>
   <section class="karta" id="rano"></section>
   <div class="dlazdice"><button data-list="lPlan">Plán</button><button data-list="lCil" id="tlCil">Cíl</button><button data-list="lTrener">Trenér</button><button data-list="lRezim">Režim</button></div>
   <dialog id="prubeh" aria-label="Trénink krok po kroku"></dialog>
+  <dialog class="list" id="lVyzva">
+    <button class="zavrit" data-zavrit aria-label="Zavřít">✕</button>
+    <section id="vyzva"></section>
+  </dialog>
   <dialog class="list" id="lPlan">
     <button class="zavrit" data-zavrit aria-label="Zavřít">✕</button>
     <section id="dnesniTrenink"></section>
@@ -249,6 +272,13 @@
   <section class="uct" id="pokrokVaha"></section>
   <section class="karta" id="pokrokCviky"></section>
   <section class="karta" id="pokrokCile" hidden></section>
+  <section class="karta">
+    <h2>Fotky postavy</h2>
+    <p class="mal">Zůstávají jen v tomhle telefonu. Nezálohují se a nikam se neposílají. Smazáním appky zmizí.</p>
+    <div class="fotky" id="fotky"></div>
+    <label class="btn druhe">Přidat fotku<input class="skryty" type="file" id="postava" accept="image/*"></label>
+    <p class="stav" id="fotkyStav" role="status"></p>
+  </section>
 </main>
 
 <main id="dnes" hidden>
@@ -406,7 +436,9 @@
 import { POTRAVINY } from './potraviny.js';
 import { ZDROJE, cil, eanPlatny, najdi, polozka, rozeber, mesic, poradi, priznaky, platnaData, skaluj, soucet, zalohuj, znamka } from './logika.js';
 import { HODNOTY } from './supabase/zdroje.js';
-import { PLAN, TYPY, START, CILE, typCile, posledniCil, konecObdobi, otazkaNaCil, nastavCil, jeNabeh, PARTIE, MISTA, pauza, minutCviku, krok, vRade, zbyvaMinut, planNaDnes, tempoKCili, pripominka, cisloTydne, dalsiTyp, dnyTydne, doporuceni, minule, pocetSerii, pokrokCviku, trendVahy } from './trenink.js';
+import { PLAN, TYPY, START, CILE, typCile, posledniCil, konecObdobi, otazkaNaCil, nastavCil, jeNabeh, PARTIE, MISTA, pauza, minutCviku, krok, vRade, zbyvaMinut, planNaDnes, tempoKCili, pripominka, dalsiTyp, dnyTydne, doporuceni, minule, pocetSerii, pokrokCviku, trendVahy } from './trenink.js';
+import { DELKA, CVIKY_TESTU, denVyzvy, datumDne, cesta, zmenaVahy, tydnyVRade, cekaTest, rekordy, historieCviku, objem, odznaky } from './vyzva.js';
+import * as fotky from './fotky.js';
 import { piktogram, tip } from './piktogramy.js';
 
 const $ = (id) => document.getElementById(id);
@@ -716,8 +748,7 @@ const odcvicene = () => (data.treninky || []).filter((t) => t.hotovo && PLAN[t.t
 function kresliTrenink() {
   data.treninky ||= []; data.dny ||= [];
   const dnes = den(), u = $('dnesniTrenink'), tr = otevreny();
-  const tyden = cisloTydne(dnes);
-  $('tydenPopis').textContent = tyden ? `${tyden}. týden plánu.` : `plán od ${zDne(START).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}`;
+  kresliCip();
   const typ = tr?.typ || vybrany || dalsiTyp(data.treninky);
   const misto = tr?.misto || localStorage.getItem(MISTO) || 'gym';
   const hotovych = odcvicene().length;
@@ -839,10 +870,82 @@ function kresliTyden() {
   bod(c ? `Bílkoviny ${cz(snedene.bilkoviny)} z ${cz(c.bilkovinyOd)} g` : 'Bílkoviny (vyplň profil)', !!c && snedene.bilkoviny >= c.bilkovinyOd, () => jdi(c ? 'dnes' : 'profil'));
   for (const [k, text] of [['chuze', CILE[typCile(data.cile)].chuze], ['spanek', 'Spánek 7 hodin a víc (minulá noc)']]) {
     bod(text, !!dnesni[k], () => {
-      data.dny = [...data.dny.filter((x) => x.datum !== dnes), { ...dnesni, [k]: !dnesni[k] }];
-      uloz(); kresliTyden();
+      zapisDne({ [k]: !dnesni[k] }); kresliTyden();
     });
   }
+  const zapisVodu = (zmena) => { zapisDne(zmena); kresliTyden(); };
+  const voda = el('div', 'kroky'), sklenic = dnesni.voda || 0;
+  const uber = tl('−', null, () => zapisVodu({ voda: Math.max(0, sklenic - 1) })), pridejV = tl('+', null, () => zapisVodu({ voda: sklenic + 1 }));
+  uber.setAttribute('aria-label', 'Ubrat sklenici vody'); pridejV.setAttribute('aria-label', 'Přidat sklenici vody');
+  voda.append(uber, el('input'), pridejV);
+  voda.children[1].readOnly = true; voda.children[1].value = `Voda: ${sklenic} skl.`; voda.children[1].setAttribute('aria-label', 'Vypitá voda');
+  const kroku = el('input'); kroku.inputMode = 'numeric'; kroku.placeholder = 'Kroky dnes (opiš z telefonu)'; kroku.setAttribute('aria-label', 'Kroky dnes'); kroku.value = dnesni.kroky || '';
+  kroku.onchange = () => zapisVodu({ kroky: Math.round(cis(kroku.value) || 0) });
+  kroku.style.marginTop = '8px';
+  box.append(voda, kroku);
+}
+
+// ---------- 90denní výzva ----------
+const dniTydne = () => posledniCil(data.cile)?.dni || 3;
+function kresliCip() {
+  const dnes = den(), n = denVyzvy(dnes), vrade = tydnyVRade(data.treninky, dniTydne(), dnes), b = $('tlVyzva');
+  b.textContent = (!n ? `Start ${datumCz(START)}` : n > DELKA ? `${DELKA} dní za tebou` : `Den ${n}/${DELKA}`) + (vrade ? ` 🔥${vrade}` : '');
+  b.classList.toggle('ceka', !!cekaTest(data.treninky, dnes));
+}
+function kresliVyzvu() {
+  const box = $('vyzva'), dnes = den(), n = denVyzvy(dnes), vaha = zmenaVahy(data.vahy), vrade = tydnyVRade(data.treninky, dniTydne(), dnes);
+  box.replaceChildren(el('h2', null, !n ? `Výzva začíná ${datumCz(START)}` : n > DELKA ? 'Výzva je hotová' : `Den ${n} z ${DELKA}`),
+    el('p', 'pod', [vaha && `start ${cz(vaha.start, 1)} kg, změna ${vaha.rozdil > 0 ? '+' : ''}${cz(vaha.rozdil, 1)} kg`, `týdnů v řadě: ${vrade}`].filter(Boolean).join(' · ')));
+
+  const test = cekaTest(data.treninky, dnes);
+  if (test) {
+    const f = el('form', 'karta'); f.style.border = '2px solid var(--ink)';
+    const pole = CVIKY_TESTU.map(([nazev, popis]) => {
+      const l = el('label', null, popis), v = el('input'); v.inputMode = 'numeric'; l.append(v); f.append(l); return [nazev, v];
+    });
+    const stav = el('p', 'stav'), ulozit = el('button', 'btn citron', 'Uložit test');
+    f.prepend(el('h2', null, `Silový test, den ${test}`), el('p', 'mal', 'Rozcvič se. Vyplň, co zvládneš, ostatní nech prázdné. Skonči, když se ti bude špatně dýchat.'));
+    f.append(ulozit, stav);
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const cviky = pole.map(([nazev, v]) => ({ n: nazev, s: [{ kg: null, op: Math.round(cis(v.value) || 0), ok: true }] })).filter((c) => c.s[0].op > 0);
+      if (!cviky.length) { stav.textContent = 'Vyplň aspoň jedno číslo.'; return; }
+      data.treninky.push({ id: `${Date.now()}`, datum: dnes, typ: 'T', hotovo: true, cviky });
+      uloz(); kresliVyzvu(); kresliTrenink();
+    };
+    box.append(f);
+  }
+
+  const odz = el('div', 'odznaky');
+  for (const o of odznaky(data.treninky, dniTydne(), dnes)) { const x = el('span', o.mam ? 'mam' : null, o.nazev); x.title = o.mam ? 'získáno' : 'ještě nezískáno'; odz.append(x); }
+  box.append(el('h3', null, 'Odznaky'), odz, el('h3', null, 'Cesta'));
+  const ol = el('ol', 'cesta');
+  for (const d of cesta(data.treninky, data.vahy, dnes)) {
+    const li = el('li', [d.typ && 'ano', d.dnes && 'ted'].filter(Boolean).join(' ')), popis = el('span');
+    const co = d.typ ? d.typ.split('').map((t) => (t === 'T' ? 'silový test' : `trénink ${t}`)).join(', ') : d.dnes ? 'dnes' : d.bylo ? 'volno' : [1, 30, 60, 90].includes(d.n) ? 'silový test' : '';
+    popis.append(el('span', null, co), el('small', null, datumCz(d.datum) + (d.kg ? `, ${cz(d.kg, 1)} kg` : '')));
+    li.append(el('b', null, d.n), popis); ol.append(li);
+  }
+  box.append(ol);
+}
+
+// ---------- fotky postavy ----------
+let adresyFotek = [];
+async function kresliFotky() {
+  const box = $('fotky');
+  let vse;
+  try { vse = (await fotky.vsechny()).sort((a, b) => a.id - b.id); }
+  catch { $('fotkyStav').textContent = 'Fotky tady nejde ukládat (anonymní režim?).'; return; }
+  adresyFotek.forEach(URL.revokeObjectURL); adresyFotek = [];
+  // první a poslední vedle sebe = před a po
+  box.replaceChildren(...vse.map((f, i) => {
+    const fig = el('figure'), img = el('img'), url = URL.createObjectURL(f.foto);
+    adresyFotek.push(url); img.src = url; img.alt = `Fotka z ${datumCz(f.datum)}`;
+    fig.style.order = i === 0 ? 0 : i === vse.length - 1 ? 1 : 2;
+    fig.append(img, el('figcaption', null, `${vse.length > 1 && i === 0 ? 'Před, ' : vse.length > 1 && i === vse.length - 1 ? 'Po, ' : ''}${datumCz(f.datum)}${denVyzvy(f.datum) ? `, den ${denVyzvy(f.datum)}` : ''}`),
+      tl('Smazat fotku', 'maly', async () => { if (confirm('Smazat tuhle fotku? Nejde vrátit.')) { await fotky.smaz(f.id); kresliFotky(); } }));
+    return fig;
+  }));
 }
 
 // ---------- vedený trénink ----------
@@ -863,6 +966,7 @@ function kresliStart() {
     if (!rozdelany) Object.assign(t, { misto, minut: minutTed, datum: dnes });
     // plán od trenéra se Startem nepřepisuje
     t.plan ||= plan.map((c) => ({ ...c }));
+    if (!rozdelany) t.od = Date.now();
     uloz();
     navigator.wakeLock?.request('screen').catch(() => {});
     $('prubeh').showModal();
@@ -898,7 +1002,7 @@ function kresliKrok(faze, zbyva) {
   const nadpis = (x) => el('h2', null, x), tlacitko = (x, fn) => tl(x, 'btn citron', fn);
   const akce = (...volby) => { const a = el('div', 'akce'); a.append(...volby.filter(Boolean).map(([n, fn]) => tl(n, null, fn))); return a; };
   const neco = t.cviky.some((c) => c.s.length);
-  const uloz_ = () => { t.hotovo = true; t.cviky = t.cviky.filter((c) => c.s.length); delete t.poradi; vybrany = null; uloz(); };
+  const uloz_ = () => { t.hotovo = true; t.cviky = t.cviky.filter((c) => c.s.length); delete t.poradi; delete t.od; delete t.pozn; vybrany = null; uloz(); };
   // vrátí poslední odkliknutou sérii
   const zpet = t.poradi?.length ? ['Zpět o sérii', () => { const n = t.poradi.pop(); t.cviky.find((x) => x.n === n)?.s.pop(); uloz(); kresliKrok(); }] : null;
   const skoncit = neco ? ['Skončit a uložit', () => { if (confirm('Skončit trénink a uložit, co máš?')) { uloz_(); zavriPrubeh(); } }] : null;
@@ -924,7 +1028,8 @@ function kresliKrok(faze, zbyva) {
   }
   if (!k) {
     const serie = t.cviky.reduce((s, c) => s + c.s.length, 0), kg = Math.round(t.cviky.reduce((s, c) => s + c.s.reduce((a, x) => a + (x.kg || 0) * x.op, 0), 0));
-    box.replaceChildren(nadpis('Hotovo, dobrá práce'), el('div', 'velke', String(serie)), el('p', 'pod', `sérií${kg ? `, celkem ${cz(kg)} kg` : ''}`),
+    box.replaceChildren(nadpis('Hotovo, dobrá práce'), el('div', 'velke', String(serie)), el('p', 'pod', `sérií${kg ? `, celkem ${cz(kg)} kg` : ''}${t.od ? `, ${Math.max(1, Math.round((Date.now() - t.od) / 60000))} minut` : ''}`),
+      ...rekordy(data.treninky, t).map((r) => el('p', 'veta', `🏆 Rekord: ${r.n} ${r.kg ? cz(r.kg, 1) + ' kg × ' : ''}${r.op}`)),
       el('p', 'veta', t.misto === 'venku' ? 'Na závěr si dej 20 minut rychlé chůze.' : 'Na závěr pár minut vydýchej a protáhni se.'),
       tlacitko('Uložit trénink', () => { uloz_(); zavriPrubeh(); }), akce(zpet));
     return;
@@ -950,25 +1055,40 @@ function kresliKrok(faze, zbyva) {
   minus.setAttribute('aria-label', 'Ubrat'); plus.setAttribute('aria-label', 'Přidat'); stepper.append(minus, pocet, plus);
   const kg = c.krok > 0 ? el('input') : null;
   if (kg) { kg.inputMode = 'decimal'; const x = predchozi?.kg ?? rada.kg; kg.value = x == null ? '' : vPole(x); kg.placeholder = 'kg'; kg.setAttribute('aria-label', 'váha v kg'); }
+  // vlastní poznámka ke cviku (pamatuje se na příště)
+  const minulaPozn = [...odcvicene()].reverse().flatMap((x) => x.cviky).find((x) => x.n === nazev && x.pozn)?.pozn;
+  const poznamka = el('input', 'pozn'); poznamka.maxLength = 120; poznamka.placeholder = 'Poznámka ke cviku'; poznamka.setAttribute('aria-label', 'Poznámka ke cviku');
+  poznamka.value = t.pozn?.[nazev] ?? t.cviky.find((x) => x.n === nazev)?.pozn ?? minulaPozn ?? '';
+  poznamka.onchange = () => { (t.pozn ||= {})[nazev] = poznamka.value.trim(); const z = t.cviky.find((x) => x.n === nazev); if (z) z.pozn = poznamka.value.trim(); uloz(); };
+  const hodinyEl = el('span'), hotovych_ = t.cviky.reduce((s, c) => s + c.s.length, 0);
   const naKonec = k.i < t.plan.length - 1 ? ['Na konec', () => { t.plan.push(...t.plan.splice(k.i, 1)); uloz(); kresliKrok(); }] : null;
   const vymenit = t.misto === 'gym' && c.doma && c.doma !== nazev ? ['Vyměnit', () => { t.plan[k.i] = { ...c, gym: c.doma }; uloz(); kresliKrok(); }] : null;
   const vynechat = ['Vynechat', () => { if (confirm('Dnes tenhle cvik vynechat?')) { t.plan.splice(k.i, 1); uloz(); kresliKrok(); } }];
   const karticka = el('div', 'karta');
   karticka.append(nadpis(nazev), obr, el('p', 'veta', tip(nazev)), stepper,
-    el('p', 'pod', `${sekundy ? 'sekund' : 'opakování'} (cíl ${c.od}–${c.az}), série ${k.serie + 1} z ${c.serie}`), ...(kg ? [kg] : []));
+    el('p', 'pod', `${sekundy ? 'sekund' : 'opakování'} (cíl ${c.od}–${c.az}), série ${k.serie + 1} z ${c.serie}`), ...(kg ? [kg] : []), poznamka.value ? poznamka : tl('Poznámka', 'maly', (e) => { e.target.replaceWith(poznamka); poznamka.focus(); }));
   const vedlejsi = [zpet, skoncit].filter(Boolean).map(([n, fn]) => tl(n, 'maly', fn));
-  box.replaceChildren(zavrit, el('p', 'mal', `Cvik ${k.i + 1} z ${t.plan.length}, zbývá asi ${zbyvaMinut(t.plan, t.cviky, t.misto)} minut`), karticka,
+  box.replaceChildren(zavrit, hodinyEl, karticka,
     tlacitko('Série hotová', () => {
       let z = t.cviky.find((x) => x.n === nazev);
       if (!z) { z = { n: nazev, s: [] }; t.cviky.push(z); }
       z.s.push({ kg: kg ? cis(kg.value) : null, op, ok: true });
+      if (poznamka.value.trim()) z.pozn = poznamka.value.trim();
       (t.poradi ||= []).push(nazev);
       uloz(); kresliKrok(krok(t.plan, t.cviky, t.misto) ? 'pauza' : null, pauza(c));
     }),
     akce(naKonec, vymenit, vynechat), el('p', 'mal', rada.text), ...vedlejsi);
+  hodinyEl.className = 'mal';
+  const tikHodin = () => { const s = Math.max(0, Math.floor((Date.now() - t.od) / 1000)); hodinyEl.textContent = `Cvik ${k.i + 1}/${t.plan.length} · ${t.od ? `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ` : ''}${hotovych_} z ${t.plan.reduce((a, x) => a + x.serie, 0)} sérií${objem(t.cviky) ? ` · ${cz(objem(t.cviky))} kg` : ''}`; };
+  tikHodin(); odpocet = setInterval(tikHodin, 1000);
 }
 
 // ---------- ranní odškrtávání ----------
+function zapisDne(zmena) {
+  const dnes = den();
+  data.dny = [...data.dny.filter((x) => x.datum !== dnes), { ...data.dny.find((x) => x.datum === dnes), datum: dnes, ...zmena }];
+  uloz();
+}
 const navyky = () => data.navyky || ['Kreatin 3–5 g'];
 function kresliRano() {
   kresliJidloDnes();
@@ -978,8 +1098,7 @@ function kresliRano() {
   for (const n of navyky()) {
     const b = tl((hotove.includes(n) ? '✓ ' : '') + n, null, () => {
       const splneno = hotove.includes(n) ? hotove.filter((x) => x !== n) : [...hotove, n];
-      data.dny = [...data.dny.filter((x) => x.datum !== dnes), { ...dnesni, splneno }];
-      uloz(); kresliRano();
+      zapisDne({ splneno }); kresliRano();
     });
     b.setAttribute('aria-pressed', hotove.includes(n)); cipy.append(b);
   }
@@ -1213,11 +1332,13 @@ function kresliPokrok() {
   if (!cviky.length) box.append(el('p', 'veta', 'Zatím žádný dokončený trénink.'));
   const serie = (s) => `${s.kg ? cz(s.kg, 1) + ' kg × ' : ''}${s.op}`;
   for (const c of cviky) {
-    const r = el('div', 'radek'), nz = el('span', 'nz', c.n);
+    const d = el('details'), sum = el('summary'), r = el('div', 'radek'), nz = el('span', 'nz', c.n);
     nz.append(el('small', null, c.pocet > 1 ? `začátek ${serie(c.prvni)}` : 'první záznam'));
     r.append(nz, el('span', 'tecky'), el('b', null, serie(c.posledni)));
-    box.append(r);
+    sum.append(r); d.append(sum, ...historieCviku(data.treninky, c.n).map((h) => el('p', 'mal', `${datumCz(h.datum)}: ${h.serie.map(serie).join(', ')}`)));
+    box.append(d);
   }
+  kresliFotky();
 }
 
 // ---------- profil ----------
@@ -1703,7 +1824,20 @@ function ukaz(obr) {
   OBRAZOVKY[obr]();
   window.scrollTo(0, 0);
 }
-for (const b of document.querySelectorAll('[data-list]')) b.onclick = () => $(b.dataset.list).showModal();
+for (const b of document.querySelectorAll('[data-list]')) b.onclick = () => {
+  if (b.dataset.list === 'lVyzva') kresliVyzvu();
+  $(b.dataset.list).showModal();
+  if (b.dataset.list === 'lVyzva') $('vyzva').querySelector('li.ted')?.scrollIntoView({ block: 'center' });
+};
+$('postava').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const b64 = await zmensi(f);
+    await fotky.pridej({ id: Date.now(), datum: den(), foto: await (await fetch('data:image/jpeg;base64,' + b64)).blob() });
+    $('fotkyStav').textContent = 'Uloženo.'; kresliFotky();
+  } catch { $('fotkyStav').textContent = 'Fotku se nepovedlo uložit.'; }
+};
 for (const b of document.querySelectorAll('[data-zavrit]')) b.onclick = () => b.closest('dialog').close();
 for (const b of document.querySelectorAll('.pod-jidlo button')) b.onclick = () => ukaz(b.dataset.obr);
 for (const b of document.querySelectorAll('nav [data-obr]')) b.onclick = () => ukaz(b.dataset.obr);
@@ -1781,7 +1915,7 @@ $('verze').textContent = `Aktualizováno ${new Date(document.lastModified).toLoc
 $('aktualizovat').onclick = async () => {
   $('aktualizovat').disabled = true; $('verzeStav').textContent = 'Stahuju…';
   try {
-    for (const f of [location.href, 'logika.js', 'trenink.js', 'piktogramy.js', 'potraviny.js', 'supabase/zdroje.js']) {
+    for (const f of [location.href, 'logika.js', 'trenink.js', 'piktogramy.js', 'potraviny.js', 'vyzva.js', 'fotky.js', 'supabase/zdroje.js']) {
       const r = await fetch(f, { cache: 'reload' });
       if (!r.ok) throw new Error();
     }
@@ -1794,9 +1928,10 @@ $('zapomenKod').onclick = () => {
 };
 $('kodProfil').oninput = () => { const k = $('kodProfil').value.trim(); if (k) { localStorage.setItem(KOD, k); naplanuj(1500); } };
 $('smazatVse').onclick = () => {
-  if (!confirm('Opravdu smazat všechna jídla, tréninky, váhu i profil, tady i v záloze na serveru? Starší denní kopie na serveru zůstanou.')) return;
+  if (!confirm('Opravdu smazat všechna jídla, tréninky, váhu, fotky i profil, tady i v záloze na serveru? Starší denní kopie na serveru zůstanou.')) return;
   data = { profil: {}, zapisy: [], vahy: [], treninky: [], dny: [], cile: [] };
   sync.smazat = true;
+  fotky.smazVse().catch(() => {});
   uloz(); $('profilForm').reset(); kresliProfil(); $('dataStav').textContent = 'Smazáno.';
 };
 
@@ -1806,6 +1941,7 @@ document.addEventListener('visibilitychange', () => {
   novyDen(); ukaz(obrazovka); naplanuj(0);
 });
 kresliTrenink();
+if (location.hash === '#jidlo') ukaz('dnes');
 // se zálohou se nejdřív stáhnou data ze serveru, ať se dotazník neptá na to, co už ví
 if (localStorage.getItem(KOD)) synchronizuj().then(() => { if (chybiUdaje()) dotaznik(); });
 else { naplanuj(0); if (chybiUdaje()) dotaznik(); }
