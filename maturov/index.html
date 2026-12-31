@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #popisky{pointer-events:none;overflow:hidden}
 #app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
 .tri #app{pointer-events:none}
-.tri #app :is(header,.zalozky,footer,.lista,.karta,.konec .tl,.list-domu,.zk,.vysledek){pointer-events:auto}
+.tri #app :is(header,.zalozky,.knihbtn,footer,.lista,.karta,.konec .tl,.list-domu,.zk,.vysledek){pointer-events:auto}
 .tri header,.tri .zalozky{background:#140c33d0}
 .hvezdy{position:absolute;inset:0;pointer-events:none;background-image:
   radial-gradient(1.5px 1.5px at 20% 12%,#fff,transparent),radial-gradient(1px 1px at 70% 8%,#fff,transparent),
@@ -120,6 +120,20 @@ footer{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) +
 .zk .kombo{min-width:52px}
 .vysledek,.tri .vysledek{background:linear-gradient(#0f2440,#1f4068);padding-top:calc(env(safe-area-inset-top) + 18px)}
 .vysledek h2{font-size:56px}
+/* moje zápisky */
+.knih h3{font-size:22px;font-weight:900;align-self:stretch;text-align:left;padding-right:48px;min-height:44px;display:flex;align-items:center}
+.knih>.x{position:absolute;top:calc(env(safe-area-inset-top) + 18px);right:18px}
+.knih label.tl{display:block;cursor:pointer}
+.knih p,.knih .seznam p{font-size:14px}
+.knih small{opacity:.7;font-size:12px}
+.knih input,.knih textarea{font:inherit;font-size:16px;width:100%;border-radius:12px;border:2px solid #e3d5b8;background:#fff;color:var(--text);padding:9px 11px}
+.knih textarea{resize:vertical}
+.knih button.sada{display:block;width:100%;text-align:left;background:var(--karta);color:var(--text);border-radius:14px;padding:13px 14px;font-weight:800;min-height:52px}
+.knih .uprava{display:grid;grid-template-columns:1fr 44px;gap:6px}
+.knih .uprava textarea{grid-column:1}
+.knih .uprava .x{grid-column:2;grid-row:1/span 2;align-self:center;background:#0001}
+.knih .prepis{white-space:pre-wrap}
+.knihbtn{display:block;margin:0 auto;background:var(--karta);color:var(--text);border-radius:20px;padding:10px 18px;font-weight:900;min-height:44px}
 .seznam{flex:1;min-height:0;overflow-y:auto;align-self:stretch;text-align:left;display:grid;gap:8px;align-content:start}
 .seznam div{background:var(--karta);color:var(--text);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
 .seznam b{display:block}
@@ -136,11 +150,19 @@ footer{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) +
 const app = document.getElementById('app');
 const $ = (s, el = app) => el.querySelector(s);
 let stav = nacti(localStorage);
-let predmet = DATA.predmety.find(p => p.id === stav.predmet) || DATA.predmety[0];
-const domKarty = new Map(DATA.predmety.flatMap(p => p.domy.flatMap(d => d.karty.map(k => [k.id, d]))));
+// vyfocené zápisky jsou třetí „předmět“: každá sada je dům
+let zapisky = nactiSady(localStorage), domKarty, vsechnyKarty, predmet;
+const VESTAVENE = DATA.predmety, MOJE = { id: 'moje', nazev: 'Moje', domy: [] };
+function obnov() {
+  MOJE.domy = zapisky.map(s => domZeSady(s, DATA.pooly));
+  DATA.predmety = MOJE.domy.length ? [...VESTAVENE, MOJE] : VESTAVENE;
+  domKarty = new Map(DATA.predmety.flatMap(p => p.domy.flatMap(d => d.karty.map(k => [k.id, d]))));
+  vsechnyKarty = DATA.predmety.flatMap(p => p.domy.flatMap(d => d.karty));
+  predmet = DATA.predmety.find(p => p.id === stav.predmet) || VESTAVENE[0];
+}
+obnov();
 const ulozit = () => uloz(localStorage, stav);
 const karty = () => predmet.domy.flatMap(d => d.karty);
-const vsechnyKarty = DATA.predmety.flatMap(p => p.domy.flatMap(d => d.karty));
 const cilDne = (ted = Date.now()) => ({ dnes: dnesOdpovedi(stav, ted), cil: denniCil(vsechnyKarty, stav, ted) });
 
 /* ---------- zvuk (vlastní, z oscilátoru) ---------- */
@@ -210,21 +232,24 @@ function vesnice() {
   const doNajezdu = Math.max(0, 3 - (stav.kola - stav.najezd)), molTu = videne >= 10 && !doNajezdu;
   const domy = predmet.domy.map(d => domData(d, ted));
   app.innerHTML = `${hudHtml()}
-  <nav class="zalozky">${DATA.predmety.map(p => `<button data-p="${p.id}" aria-selected="${p === predmet}">${p.nazev}</button>`).join('')}</nav>
-  <main>${videne ? '' : '<p class="uvod">Ťukni na dům a postav vesnici. Mol Zapomínák ti ji bude chtít sežrat.</p>'}${tri ? '' : `<div class="ves">${domy.map(h => `<button class="parcela" data-d="${h.id}"><b>${h.nazev}</b><span>${h.hori ? '🔥 oprav: ' + h.oprava : h.naucene + '/' + h.celkem}</span></button>`).join('')}</div>`}</main>
+  <nav class="zalozky">${[...VESTAVENE, MOJE].map(p => `<button data-p="${p.id}" aria-selected="${p === predmet}">${p === MOJE ? '📷 ' : ''}${p.nazev}</button>`).join('')}</nav>
+  <main>${predmet === MOJE ? '<button class="knihbtn">📚 Knihovna a nová fotka</button>' : ''}${videne ? '' : '<p class="uvod">Ťukni na dům a postav vesnici. Mol Zapomínák ti ji bude chtít sežrat.</p>'}${tri ? '' : `<div class="ves">${domy.map(h => `<button class="parcela" data-d="${h.id}"><b>${h.nazev}</b><span>${h.hori ? '🔥 oprav: ' + h.oprava : h.naucene + '/' + h.celkem}</span></button>`).join('')}</div>`}</main>
   <footer><button class="tl velke" id="ucit">▶ UČIT SE</button>
   <button class="tl naj ${molTu ? 'hned' : ''}" id="najezd" ${videne < 10 ? 'disabled' : ''}>Nájezd<br><small>${videne < 10 ? 'od 10 otázek' : doNajezdu ? 'mol za ' + doNajezdu + (doNajezdu === 1 ? ' kolo' : ' kola') : 'mol je tu!'}</small></button>
-  <button class="tl zkt" id="zkouska">Zkouška<br><small>nanečisto</small></button></footer>`;
+  <button class="tl zkt" id="zkouska" ${karty().some(jeVyber) ? '' : 'disabled'}>Zkouška<br><small>nanečisto</small></button></footer>`;
   app.querySelectorAll('.zalozky button').forEach(b => b.onclick = () => {
-    predmet = DATA.predmety.find(p => p.id === b.dataset.p); stav.predmet = predmet.id; ulozit(); ton(440, 0.06); vesnice();
+    const p = DATA.predmety.find(p => p.id === b.dataset.p);
+    if (!p) return knihovna(); // ještě žádné zápisky
+    predmet = p; stav.predmet = p.id; ulozit(); ton(440, 0.06); vesnice();
   });
+  if (predmet === MOJE) $('.knihbtn').onclick = () => knihovna();
   app.querySelectorAll('.parcela').forEach(b => b.onclick = () => kartaDomu(b.dataset.d));
   $('#ucit').onclick = () => ucit();
   $('#najezd').onclick = najezd;
   $('#zkouska').onclick = zkouska;
   $('#zvuk').onclick = () => { stav.ticho = !stav.ticho; ulozit(); ton(660); vesnice(); };
   const nav = $('.zalozky');
-  if (tri) SVET.vesnice(domy, { sada: predmet.id, mol: molTu, horni: nav.offsetTop + nav.offsetHeight, dolni: $('footer').offsetHeight });
+  if (tri) SVET.vesnice(domy, { sada: predmet === MOJE ? domy.map(d => d.id + d.nazev).join() : predmet.id, /* nová sada = postavit ostrov znovu */ mol: molTu, horni: nav.offsetTop + nav.offsetHeight, dolni: $('footer').offsetHeight });
 }
 
 // vizitka domu po ťuknutí
@@ -429,6 +454,105 @@ function zkouska() {
     if (pct >= 80) { zvukVyhra(); castice(innerWidth / 2, innerHeight / 5, 40); } else ton(392, 0.25);
   }
   dalsi();
+}
+
+/* ---------- moje zápisky: fotka -> kontrola -> dům ---------- */
+const FUNKCE = 'https://jjlqudkxwqvuhitiqicr.supabase.co/functions/v1/maturov';
+const KLIC_KODU = 'maturov-kod';
+function obrazovka(html) {
+  app.innerHTML = '';
+  const el = app.appendChild(document.createElement('div'));
+  el.className = 'konec vysledek knih';
+  el.innerHTML = '<button class="x" aria-label="zavřít">✕</button>' + html;
+  $('.x', el).onclick = vesnice;
+  return el;
+}
+function knihovna(zprava = '') {
+  const kod = localStorage.getItem(KLIC_KODU);
+  const el = obrazovka(`<h3>Moje zápisky</h3>
+    <div class="seznam">${zapisky.map((s, i) => `<button class="sada" data-i="${i}">${s.nazev}<br><small>${s.karty.length} otázek · zkontrolovat a upravit</small></button>`).join('') || '<p>Vyfoť stránku ze sešitu. Udělají se z ní otázky, ty je zkontroluješ a přidáš do hry.</p>'}</div>
+    <p class="zprava" role="status">${zprava}</p>
+    ${kod ? '' : '<input id="kod" aria-label="přístupový kód" placeholder="Přístupový kód (stačí jednou)" autocapitalize="off" autocorrect="off" spellcheck="false">'}
+    <label class="tl">📷 Vyfotit zápisky<input type="file" accept="image/*" multiple hidden></label>
+    <small>Najednou nejvýš 4 fotky. Přečte je Gemini od Googlu, ve hře se neukládají.</small>`);
+  el.querySelectorAll('.sada').forEach(b => b.onclick = () => detail(zapisky[b.dataset.i]));
+  $('input[type=file]', el).onchange = e => {
+    const k = kod || $('#kod', el).value.trim();
+    if (!k) { e.target.value = ''; return $('.zprava', el).textContent = 'Nejdřív napiš přístupový kód.'; }
+    nahraj([...e.target.files], k);
+  };
+}
+// dlouhou stranu na 2000 px a JPEG: menší posílání a iPhonový HEIC se tím převede
+async function zmensi(soubor) {
+  const url = URL.createObjectURL(soubor), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const m = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth * m; c.height = img.naturalHeight * m;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function nahraj(soubory, kod) {
+  if (!soubory.length) return;
+  const el = obrazovka('<h3>Čtu zápisky…</h3><p>Může to trvat i minutu. Nech hru otevřenou.</p>');
+  let chyba = 'Bez internetu, nebo se fotka nenačetla. Zkus to znovu.';
+  try {
+    const obrazky = await Promise.all(soubory.slice(0, 4).map(zmensi));
+    const r = await fetch(FUNKCE, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-kod': kod }, body: JSON.stringify({ obrazky }), signal: AbortSignal.timeout(150000) });
+    const j = await r.json().catch(() => ({}));
+    if (!el.isConnected) return; // mezitím odešel jinam
+    if (r.status === 401) localStorage.removeItem(KLIC_KODU);
+    else if (r.ok) localStorage.setItem(KLIC_KODU, kod);
+    if (r.ok) {
+      const sada = novaSada(j, Date.now());
+      if (sada) return detail(sada, true);
+      chyba = 'Na fotce jsem nenašla nic k učení. Zkus ji ostřejší a zblízka.';
+    } else chyba = j.chyba || 'Nepovedlo se, zkus to znovu.';
+  } catch { /* hláška je nachystaná */ }
+  if (el.isConnected) knihovna(chyba);
+}
+// co AI přečetla: opravit, smazat, teprve pak do hry
+function detail(sada, nova = false) {
+  const el = obrazovka(`<h3>${nova ? 'Zkontroluj, co jsem přečetla' : 'Úprava sady'}</h3>
+    <input class="nazev" aria-label="název sady" maxlength="40">
+    <div class="seznam"><div><details><summary>Přepis fotky</summary><p class="prepis"></p></details></div>
+    ${sada.karty.map(() => '<div class="uprava"><textarea class="q" rows="2" aria-label="otázka"></textarea><textarea class="a" rows="2" aria-label="odpověď"></textarea><button class="x" aria-label="smazat otázku">✕</button></div>').join('')}</div>
+    <p class="zprava" role="status"></p>
+    <button class="tl" id="ulozit">${nova ? 'Přidat do hry' : 'Uložit'}</button><button class="tl bila" id="pryc">${nova ? 'Zahodit' : 'Smazat sadu'}</button>`);
+  // nová sada ještě není uložená: omylem zahozená by znamenala fotit a čekat znovu
+  const zahodit = () => { if (!nova || confirm('Zahodit přečtené otázky?')) knihovna(); };
+  $('.x', el).onclick = zahodit;
+  $('.nazev', el).value = sada.nazev;
+  $('.prepis', el).textContent = sada.prepis;
+  el.querySelectorAll('.uprava').forEach((r, i) => {
+    const k = sada.karty[i];
+    Object.assign(r.dataset, { id: k.id, druh: k.druh });
+    $('.q', r).value = k.q; $('.a', r).value = k.a;
+    $('.x', r).onclick = () => r.remove();
+  });
+  $('#ulozit', el).onclick = () => {
+    const nove = [...el.querySelectorAll('.uprava')].map(r => cistaKarta({ ...r.dataset, q: $('.q', r).value, a: $('.a', r).value })).filter(Boolean);
+    if (!nove.length) return $('.zprava', el).textContent = 'Nezbyla žádná otázka.';
+    const hotova = { ...sada, nazev: cisty($('.nazev', el).value, 40) || sada.nazev, karty: nove };
+    const sady = nova ? [...zapisky, hotova] : zapisky.map(s => s.id === sada.id ? hotova : s);
+    // opravená nebo smazaná otázka se učí od začátku
+    const stejne = new Set(nove.filter(k => sada.karty.some(s => s.id === k.id && s.q === k.q && s.a === k.a)).map(k => k.id));
+    if (!ulozSady(localStorage, sady)) return $('.zprava', el).textContent = 'Nejde uložit, v telefonu není místo.';
+    zapisky = sady;
+    for (const k of sada.karty) if (!stejne.has(k.id)) delete stav.k[k.id];
+    stav.predmet = MOJE.id; ulozit(); obnov(); ton(660); vesnice();
+  };
+  $('#pryc', el).onclick = () => {
+    if (nova) return zahodit();
+    if (!confirm(`Smazat „${sada.nazev}“ i se všemi otázkami?`)) return;
+    const sady = zapisky.filter(s => s.id !== sada.id);
+    if (!ulozSady(localStorage, sady)) return;
+    zapisky = sady;
+    for (const k of sada.karty) delete stav.k[k.id];
+    delete stav.rozbite[sada.id]; ulozit(); obnov(); knihovna('Smazáno.');
+  };
 }
 
 vesnice();
