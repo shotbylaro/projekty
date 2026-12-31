@@ -3,10 +3,12 @@ const DEN = 86400000;
 // odstup: dní do dalšího opakování podle krabičky (0 = chyba, hned); novych: kolik nových má kolo aspoň
 const NASTAVENI = { odstup: [0, 1, 2, 4, 9, 21], novych: 6, maxChyb: 3, zaver: 0 };
 const ZKOUSKA = new Date(2027, 4, 17).getTime(); // přibližně: ústní bývají v druhé polovině května
+const START = new Date(2027, 0, 1, 12).getTime(); // od kdy se počítá tempo
 const KLIC = 'maturov';
 const OPRAVA = 3; // tolik správných odpovědí opraví spálený dům
 
-const novyStav = () => ({ v: 1, k: {}, kola: 0, najezd: 0, rozbite: {}, ubraneno: 0, xp: 0, rada: 0, den: '', ticho: false, dny: {}, testy: [] });
+// cil a zkouska: vlastní denní cíl a datum maturity z nastavení (0 = spočítat / výchozí)
+const novyStav = () => ({ v: 1, k: {}, kola: 0, najezd: 0, rozbite: {}, ubraneno: 0, xp: 0, rada: 0, den: '', ticho: false, dny: {}, testy: [], cil: 0, zkouska: 0 });
 
 function nacti(uloziste) {
   try {
@@ -58,7 +60,7 @@ function vyber(karty, stav, ted, n = 10, noveKarty = karty, rnd = Math.random) {
   const opak = [...chyby.slice(0, NASTAVENI.maxChyb), ...zrale, ...chyby.slice(NASTAVENI.maxChyb)];
   const nove = noveZ(noveKarty, stav, rnd);
   // v posledních dnech před zkouškou se už nové nepřidávají, dokud je co opakovat
-  const misto = doZkousky(ted) <= NASTAVENI.zaver ? 0 : Math.min(NASTAVENI.novych, nove.length);
+  const misto = doZkousky(ted, stav.zkouska) <= NASTAVENI.zaver ? 0 : Math.min(NASTAVENI.novych, nove.length);
   const kolo = opak.slice(0, n - misto);
   const zbytek = [
     ...nove, ...opak.slice(kolo.length), ...noveZ(karty, stav, rnd),
@@ -156,12 +158,19 @@ function odmena(stav, spravne, kombo, ted) {
 
 const dnesOdpovedi = (stav, ted) => stav.dny[den(ted)] || 0;
 const dnuZe14 = (stav, ted) => Object.keys(stav.dny).filter(d => den(ted) - d < 14).length;
-const doZkousky = ted => Math.max(0, den(ZKOUSKA) - den(ted));
+const doZkousky = (ted, zkouska) => Math.max(0, den(zkouska || ZKOUSKA) - den(ted));
 
 // kolik odpovědí denně, aby se do zkoušky každá karta stihla zhruba třikrát
 function denniCil(karty, stav, ted) {
+  if (stav.cil) return stav.cil;
   const zbyva = karty.reduce((s, k) => s + (stav.k[k.id] ? (stav.k[k.id].b < 3 ? 1 : 0) : 3), 0);
-  return Math.min(100, Math.max(30, Math.ceil(zbyva / Math.max(14, doZkousky(ted)) / 10) * 10));
+  return Math.min(100, Math.max(30, Math.ceil(zbyva / Math.max(14, doZkousky(ted, stav.zkouska)) / 10) * 10));
+}
+
+// kolik otázek je dobré mít aspoň viděných do včerejška: rovnoměrně od startu tak, ať jsou všechny 45 dní před maturitou
+function tempo(celkem, ted, zkouska) {
+  const dnu = den(zkouska || ZKOUSKA) - 45 - den(START), uplynulo = den(ted) - den(START);
+  return Math.ceil(celkem * Math.min(1, Math.max(0, uplynulo / Math.max(1, dnu))));
 }
 
 // kolo z tlačítka Učit (nové z nejslabšího domu a k tomu výběr ze 4 odkudkoli) nebo z jednoho domu
@@ -233,7 +242,7 @@ function ulozSady(uloziste, sady) {
 if (typeof module !== 'undefined') {
   module.exports = {
     cisty, cistaKarta, novaSada, domZeSady, nactiSady, ulozSady, KLIC_ZAPISKU,
-    DEN, KLIC, NASTAVENI, ZKOUSKA, den, radaTed, dnesOdpovedi, dnuZe14, doZkousky, denniCil, ucebniKolo, losujZkousku, novyStav, nacti, uloz, vyber, vyberNajezd, odpovez, vratit, moznosti,
+    DEN, KLIC, NASTAVENI, ZKOUSKA, den, radaTed, dnesOdpovedi, dnuZe14, doZkousky, denniCil, tempo, ucebniKolo, losujZkousku, novyStav, nacti, uloz, vyber, vyberNajezd, odpovez, vratit, moznosti,
     prehledDomu, dalsiDum, spalit, opravit, jeVyber, odmena, uroven, rozlozeni,
   };
 }

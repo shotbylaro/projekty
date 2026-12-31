@@ -137,6 +137,13 @@ footer{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) +
 .seznam{flex:1;min-height:0;overflow-y:auto;align-self:stretch;text-align:left;display:grid;gap:8px;align-content:start}
 .seznam div{background:var(--karta);color:var(--text);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
 .seznam b{display:block}
+/* postup a nastavení */
+.dny{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:8px}
+.dny i{flex:1;min-height:2px;background:var(--fialova);border-radius:2px}
+.seznam .pruh{display:block;background:#0002;margin:6px 0}
+.knih label.radek{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.knih .volba{display:inline-block;width:auto;margin-top:6px;background:#fff;border:2px solid #e3d5b8;border-radius:7px;padding:9px 12px;min-height:44px;font:inherit;font-weight:800;color:var(--text)}
+.knih label.radek .volba{margin-top:0;min-width:150px}
 /* low-poly: ostřejší rohy a plošky jako na 3D modelech */
 .tl,.moz button,.zalozky button,.parcela,.knih button.sada,.knihbtn{border-radius:9px;background-image:linear-gradient(172deg,#ffffff24 0 44%,#0000 44% 80%,#0000000d 80%)!important}
 .znak,.stitek,.pruh,.pruh i,.odp,.seznam div,.konec .cisla div,.knih input,.knih textarea{border-radius:5px}
@@ -233,8 +240,8 @@ const misto = el => ({ sy: el.offsetTop + el.offsetHeight / 2, v: el.offsetHeigh
 /* ---------- vesnice ---------- */
 function hudHtml() {
   const u = uroven(stav.xp), ted = Date.now(), { dnes, cil } = cilDne(ted);
-  return `<header><div class="lvl" aria-label="úroveň">${u.n}</div><div class="xp"><b><span>${dnes >= cil ? 'Cíl splněn' : `Dnes ${dnes}/${cil}`}</span><small>zbývá ${doZkousky(ted)} dní</small></b><div class="pruh"><i style="width:${Math.min(1, dnes / cil) * 100}%"></i></div></div>
-  <div class="znak" aria-label="dní v řadě">${plamenek}${radaTed(stav, ted)}</div><button class="znak" id="zvuk" aria-label="zvuk">${stav.ticho ? '🔇' : '🔊'}</button></header>`;
+  return `<header><div class="lvl" aria-label="úroveň">${u.n}</div><div class="xp"><b><span>${dnes >= cil ? 'Cíl splněn' : `Dnes ${dnes}/${cil}`}</span><small>zbývá ${doZkousky(ted, stav.zkouska)} dní</small></b><div class="pruh"><i style="width:${Math.min(1, dnes / cil) * 100}%"></i></div></div>
+  <div class="znak" aria-label="dní v řadě">${plamenek}${radaTed(stav, ted)}</div><button class="znak" id="menu" aria-label="postup a nastavení">⚙️</button></header>`;
 }
 function vesnice() {
   const ted = Date.now(), videne = karty().filter(k => stav.k[k.id]).length;
@@ -242,7 +249,7 @@ function vesnice() {
   const domy = predmet.domy.map(d => domData(d, ted));
   app.innerHTML = `${hudHtml()}
   <nav class="zalozky">${[...VESTAVENE, MOJE].map(p => `<button data-p="${p.id}" aria-selected="${p === predmet}">${p === MOJE ? '📷 ' : ''}${p.nazev}</button>`).join('')}</nav>
-  <main>${predmet === MOJE ? '<button class="knihbtn">📚 Knihovna a nová fotka</button>' : ''}${videne ? '' : '<p class="uvod">Ťukni na dům a postav vesnici. Mol Zapomínák ti ji bude chtít sežrat.</p>'}${tri ? '' : `<div class="ves">${domy.map(h => `<button class="parcela" data-d="${h.id}"><b>${h.nazev}</b><span>${h.hori ? '🔥 oprav: ' + h.oprava : h.naucene + '/' + h.celkem}</span></button>`).join('')}</div>`}</main>
+  <main>${predmet === MOJE ? '<button class="knihbtn">📚 Knihovna a nová fotka</button>' : ''}${videne ? '' : '<p class="uvod">Ťukni na dům a postav vesnici. Mol Zapomínák ti ji bude chtít sežrat. Plán najdeš pod ⚙️.</p>'}${tri ? '' : `<div class="ves">${domy.map(h => `<button class="parcela" data-d="${h.id}"><b>${h.nazev}</b><span>${h.hori ? '🔥 oprav: ' + h.oprava : h.naucene + '/' + h.celkem}</span></button>`).join('')}</div>`}</main>
   <footer><button class="tl velke" id="ucit">▶ UČIT SE</button>
   <button class="tl naj ${molTu ? 'hned' : ''}" id="najezd" ${videne < 10 ? 'disabled' : ''}>Nájezd<br><small>${videne < 10 ? 'od 10 otázek' : doNajezdu ? 'mol za ' + doNajezdu + (doNajezdu === 1 ? ' kolo' : ' kola') : 'mol je tu!'}</small></button>
   <button class="tl zkt" id="zkouska" ${karty().some(jeVyber) ? '' : 'disabled'}>Zkouška<br><small>nanečisto</small></button></footer>`;
@@ -256,7 +263,7 @@ function vesnice() {
   $('#ucit').onclick = () => ucit();
   $('#najezd').onclick = najezd;
   $('#zkouska').onclick = zkouska;
-  $('#zvuk').onclick = () => { stav.ticho = !stav.ticho; ulozit(); ton(660); vesnice(); };
+  $('#menu').onclick = $('.xp').onclick = () => prehled();
   const nav = $('.zalozky');
   if (tri) SVET.vesnice(domy, { sada: predmet === MOJE ? domy.map(d => d.id + d.nazev).join() : predmet.id, /* nová sada = postavit ostrov znovu */ mol: molTu, horni: nav.offsetTop + nav.offsetHeight, dolni: $('footer').offsetHeight });
 }
@@ -463,6 +470,61 @@ function zkouska() {
     if (pct >= 80) { zvukVyhra(); castice(innerWidth / 2, innerHeight / 5, 40); } else ton(392, 0.25);
   }
   dalsi();
+}
+
+/* ---------- postup a nastavení ---------- */
+function prehled(zprava = '') {
+  const ted = Date.now(), { dnes, cil } = cilDne(ted), autoCil = denniCil(vsechnyKarty, { ...stav, cil: 0 }, ted);
+  const dny = Array.from({ length: 14 }, (_, i) => stav.dny[den(ted) - 13 + i] || 0), nejvic = Math.max(cil, ...dny);
+  const d = new Date(stav.zkouska || ZKOUSKA), datum = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const el = obrazovka(`<h3>Postup a nastavení</h3><p class="zprava" role="status">${zprava}</p><div class="seznam">
+    <div><b>Jak na to</b>1. Každý den aspoň 3 kola ▶ Učit se v Češtině a 1 kolo ve Fotografii. Když pak nahoře není „Cíl splněn“, přidej další.<br>2. Když svítí „mol je tu!“, dej Nájezd.<br>3. V neděli Zkoušku nanečisto z češtiny i z fotografie.<br>4. U otočných karet řekni odpověď nahlas a hodnoť po pravdě.${navigator.standalone === false ? '<br><br>⚠️ Nejdřív si hru přidej na plochu (Sdílet → Přidat na plochu) a hraj jen z ikony. Safari a ikona mají každé svůj postup.' : ''}</div>
+    <div><b>Dnes ${dnes} z ${cil} odpovědí</b>Do maturity <span id="zbyva">${doZkousky(ted, stav.zkouska)}</span> dní, dní v řadě: ${radaTed(stav, ted)}.<span class="dny">${dny.map(n => `<i style="height:${n / nejvic * 100}%"></i>`).join('')}</span><small>posledních 14 dní</small></div>
+    ${DATA.predmety.map(p => {
+      const k = p.domy.flatMap(x => x.karty), n = k.filter(x => stav.k[x.id]?.b > 0).length, testy = stav.testy.filter(t => t.p === p.id).slice(-5);
+      const videne = k.filter(x => stav.k[x.id]).length, ma = p === MOJE ? 0 : tempo(k.length, ted, stav.zkouska);
+      return `<div><b>${p.nazev}${ma ? videne >= ma ? ': stíháš' : ': máš skluz' : ''}</b>Viděno ${videne}, naučeno ${n} z ${k.length}.${ma ? ' Do dneška stačí vidět ' + ma + '.' : ''}<span class="pruh"><i style="width:${n / k.length * 100}%"></i></span>${testy.length ? 'Zkoušky: ' + testy.map(t => Math.round(t.ok / t.n * 100) + ' %').join(', ') : ''}</div>`;
+    }).join('')}
+    <div><b>Nastavení</b>
+      <label class="radek">Zvuk<button class="volba" id="zvuk">${stav.ticho ? 'vypnutý 🔇' : 'zapnutý 🔊'}</button></label>
+      <label class="radek">Denní cíl<select class="volba" id="cil">${[0, 30, 50, 70, 100].map(n => `<option value="${n}" ${n === stav.cil ? 'selected' : ''}>${n || 'sám (' + autoCil + ')'}</option>`).join('')}</select></label>
+      <label class="radek">Maturita<input class="volba" type="date" id="datum" value="${datum}"></label></div>
+    <div><b>Postup v telefonu</b>
+      <button class="volba" id="zalohuj">Uložit zálohu</button>
+      <label class="volba">Obnovit ze zálohy<input type="file" accept=".txt,text/plain" hidden></label>
+      <button class="volba" id="nula">Začít od nuly</button></div>
+  </div>`);
+  // po změně překreslit a zůstat na stejném místě
+  const znovu = () => { const y = $('.seznam', el).scrollTop; prehled(); $('.seznam').scrollTop = y; };
+  $('#zvuk', el).onclick = () => { stav.ticho = !stav.ticho; ulozit(); ton(660); znovu(); };
+  $('#cil', el).onchange = e => { stav.cil = +e.target.value; ulozit(); znovu(); };
+  $('#datum', el).onchange = e => {
+    const t = new Date(e.target.value + 'T12:00').getTime();
+    if (e.target.value && !(t > Date.now())) return; // minulé datum by zastavilo nové otázky
+    stav.zkouska = t || 0; ulozit(); $('#zbyva', el).textContent = doZkousky(Date.now(), stav.zkouska);
+  };
+  $('#zalohuj', el).onclick = () => {
+    const soubor = new File([JSON.stringify({ stav, zapisky })], 'maturov-zaloha.txt', { type: 'text/plain' });
+    if (navigator.canShare?.({ files: [soubor] })) return navigator.share({ files: [soubor] }).catch(() => {});
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(soubor), download: soubor.name });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('input[type=file]', el).onchange = async e => {
+    let z;
+    try { z = JSON.parse(await e.target.files[0].text()); } catch { /* hlášku dá kontrola níž */ }
+    if (z?.stav?.v !== 1 || !z.stav.k) return prehled('Tohle není záloha z Maturova.');
+    if (!confirm('Přepsat postup v telefonu zálohou?')) return prehled();
+    // zápisky ze souboru se čistí stejně jako text od AI
+    const sady = (Array.isArray(z.zapisky) ? z.zapisky : []).map(s => ({ id: cisty(s?.id, 40), nazev: cisty(s?.nazev, 40), prepis: cisty(s?.prepis, 8000), karty: (Array.isArray(s?.karty) ? s.karty : []).map(cistaKarta).filter(Boolean) }));
+    if (!uloz(localStorage, z.stav) || !ulozSady(localStorage, sady)) return prehled('Nejde uložit, v telefonu není místo.');
+    location.reload();
+  };
+  $('#nula', el).onclick = () => {
+    if (!confirm('Smazat celý postup (naučené karty, XP, dny v řadě)? Zápisky zůstanou.')) return;
+    const { ticho, cil, zkouska, predmet } = stav;
+    uloz(localStorage, { ...novyStav(), ticho, cil, zkouska, predmet });
+    location.reload();
+  };
 }
 
 /* ---------- moje zápisky: fotka -> kontrola -> dům ---------- */
