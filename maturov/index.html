@@ -137,6 +137,15 @@ footer{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) +
 .seznam{flex:1;min-height:0;overflow-y:auto;align-self:stretch;text-align:left;display:grid;gap:8px;align-content:start}
 .seznam div{background:var(--karta);color:var(--text);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4}
 .seznam b{display:block}
+/* low-poly: ostřejší rohy a plošky jako na 3D modelech */
+.tl,.moz button,.zalozky button,.parcela,.knih button.sada,.knihbtn{border-radius:9px;background-image:linear-gradient(172deg,#ffffff24 0 44%,#0000 44% 80%,#0000000d 80%)!important}
+.znak,.stitek,.pruh,.pruh i,.odp,.seznam div,.konec .cisla div,.knih input,.knih textarea{border-radius:5px}
+.lvl,.x{border-radius:0;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+.lvl{width:46px;height:48px;background:linear-gradient(150deg,#ffe29a 0 40%,#ffc857 40% 70%,#eda935 70%)}
+.karta,.list-domu{border-radius:14px 14px 0 0;background:linear-gradient(197deg,#fffbf2 0 34%,#fff5e2 34% 68%,#fdedcb 68%)}
+.list-domu{border-radius:12px}
+.tri .knih{background:linear-gradient(#0f2440ee 0,#14305ab0 45%,#14305ad9)}
+#obal:has(.knih) #popisky{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
