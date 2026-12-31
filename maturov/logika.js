@@ -1,10 +1,12 @@
 // Čistá logika hry: výběr otázek, vyhodnocení, ukládání. Běží v prohlížeči i v node (test.mjs).
 const DEN = 86400000;
-const ODSTUP = [0, 1, 2, 4, 9, 21]; // dní do dalšího opakování podle krabičky; 0 = chyba, hned
+// odstup: dní do dalšího opakování podle krabičky (0 = chyba, hned); novych: kolik nových má kolo aspoň
+const NASTAVENI = { odstup: [0, 1, 2, 4, 9, 21], novych: 6, maxChyb: 3, zaver: 0 };
+const ZKOUSKA = new Date(2027, 4, 17).getTime(); // přibližně: ústní bývají v druhé polovině května
 const KLIC = 'maturov';
 const OPRAVA = 3; // tolik správných odpovědí opraví spálený dům
 
-const novyStav = () => ({ v: 1, k: {}, kola: 0, najezd: 0, rozbite: {}, ubraneno: 0, xp: 0, rada: 0, den: '', ticho: false });
+const novyStav = () => ({ v: 1, k: {}, kola: 0, najezd: 0, rozbite: {}, ubraneno: 0, xp: 0, rada: 0, den: '', ticho: false, dny: {}, testy: [] });
 
 function nacti(uloziste) {
   try {
@@ -27,8 +29,14 @@ function michej(pole, rnd = Math.random) {
   return a;
 }
 
-// o kolik dní je karta po termínu (záporné = ještě čas)
-const poTerminu = (z, ted) => (ted - z.t) / DEN - ODSTUP[z.b];
+// den podle hodin v telefonu, nový začíná ve 4 ráno (noční učení patří k večeru)
+function den(t) {
+  const d = new Date(t - 4 * 3600000);
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DEN;
+}
+
+// o kolik dní je karta po termínu (záporné = ještě čas); počítají se dny, ne 24 hodin
+const poTerminu = (z, ted) => den(ted) - den(z.t) - NASTAVENI.odstup[z.b];
 
 const jeVyber = k => Boolean(k.p || k.o); // výběr ze 4, jinak otočná karta
 
@@ -41,15 +49,17 @@ function noveZ(karty, stav, rnd) {
   return out;
 }
 
-// Kolo: chyby, pak co je na řadě, pak nové (aspoň 3, pokud nějaké zbývají).
+// Kolo: chyby, pak co je na řadě, pak nové (pár jich zbude vždy, pokud nějaké jsou).
 function vyber(karty, stav, ted, n = 10, noveKarty = karty, rnd = Math.random) {
   const videne = karty.filter(k => stav.k[k.id]);
   const chyby = videne.filter(k => stav.k[k.id].b === 0).sort((a, b) => stav.k[a.id].t - stav.k[b.id].t);
   const zrale = videne.filter(k => stav.k[k.id].b > 0 && poTerminu(stav.k[k.id], ted) >= 0)
     .sort((a, b) => poTerminu(stav.k[b.id], ted) - poTerminu(stav.k[a.id], ted));
-  const opak = [...chyby, ...zrale];
+  const opak = [...chyby.slice(0, NASTAVENI.maxChyb), ...zrale, ...chyby.slice(NASTAVENI.maxChyb)];
   const nove = noveZ(noveKarty, stav, rnd);
-  const kolo = opak.slice(0, n - Math.min(3, nove.length));
+  // v posledních dnech před zkouškou se už nové nepřidávají, dokud je co opakovat
+  const misto = doZkousky(ted) <= NASTAVENI.zaver ? 0 : Math.min(NASTAVENI.novych, nove.length);
+  const kolo = opak.slice(0, n - misto);
   const zbytek = [
     ...nove, ...opak.slice(kolo.length), ...noveZ(karty, stav, rnd),
     ...videne.filter(k => !opak.includes(k)).sort((a, b) => poTerminu(stav.k[b.id], ted) - poTerminu(stav.k[a.id], ted)),
@@ -73,7 +83,7 @@ function vyberNajezd(karty, stav, ted, n = 10, rnd = Math.random) {
 function odpovez(stav, id, spravne, ted, oprava = false) {
   const z = stav.k[id] || { b: 0, t: 0 };
   if (spravne && (oprava || (z.b > 0 && poTerminu(z, ted) < 0))) return;
-  z.b = spravne ? Math.min(z.b + 1, ODSTUP.length - 1) : 0;
+  z.b = spravne ? Math.min(z.b + 1, NASTAVENI.odstup.length - 1) : 0;
   z.t = ted;
   stav.k[id] = z;
 }
@@ -95,7 +105,7 @@ function prehledDomu(dum, stav, ted) {
     videne++;
     if (!z.b) continue;
     naucene++;
-    pamet += Math.max(0, Math.min(1, 1 - poTerminu(z, ted) / ODSTUP[z.b]));
+    pamet += Math.max(0, Math.min(1, 1 - poTerminu(z, ted) / NASTAVENI.odstup[z.b]));
   }
   const podil = naucene / dum.karty.length;
   const patro = !naucene ? 0 : podil < 0.1 ? 1 : podil < 0.25 ? 2 : podil < 0.5 ? 3 : podil < 0.8 ? 4 : 5;
@@ -114,19 +124,61 @@ function opravit(stav, domId) {
   if (stav.rozbite[domId] && !--stav.rozbite[domId]) delete stav.rozbite[domId];
 }
 
-const denKlic = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+// místa domů na ostrově: tři v řadě, poslední řada vycentrovaná
+function rozlozeni(n) {
+  const rad = Math.ceil(n / 3);
+  return Array.from({ length: n }, (_, i) => {
+    const r = Math.floor(i / 3), vRade = r === rad - 1 ? n - r * 3 : 3;
+    return [(i % 3 - (vRade - 1) / 2) * 7.15, (r - (rad - 1) / 2) * 9.6];
+  });
+}
 
-// XP za odpověď a počet dní v řadě
+const denKlic = t => {
+  const d = new Date(t - 4 * 3600000);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+
+// řada platí jen když se hrálo dnes nebo včera
+const radaTed = (stav, ted) => stav.den === denKlic(ted) || stav.den === denKlic(ted - DEN) ? stav.rada : 0;
+
+// XP za odpověď, počet dní v řadě a kolik se toho ten den zodpovědělo
 function odmena(stav, spravne, kombo, ted) {
-  const d = new Date(ted), dnes = denKlic(d);
+  const dnes = denKlic(ted);
   if (stav.den !== dnes) {
-    d.setDate(d.getDate() - 1);
-    stav.rada = stav.den === denKlic(d) ? stav.rada + 1 : 1;
+    stav.rada = stav.den === denKlic(ted - DEN) ? stav.rada + 1 : 1;
     stav.den = dnes;
   }
+  stav.dny[den(ted)] = (stav.dny[den(ted)] || 0) + 1;
   const xp = spravne ? 10 + Math.min(kombo, 5) * 2 : 0;
   stav.xp += xp;
   return xp;
+}
+
+const dnesOdpovedi = (stav, ted) => stav.dny[den(ted)] || 0;
+const dnuZe14 = (stav, ted) => Object.keys(stav.dny).filter(d => den(ted) - d < 14).length;
+const doZkousky = ted => Math.max(0, den(ZKOUSKA) - den(ted));
+
+// kolik odpovědí denně, aby se do zkoušky každá karta stihla zhruba třikrát
+function denniCil(karty, stav, ted) {
+  const zbyva = karty.reduce((s, k) => s + (stav.k[k.id] ? (stav.k[k.id].b < 3 ? 1 : 0) : 3), 0);
+  return Math.min(100, Math.max(30, Math.ceil(zbyva / Math.max(14, doZkousky(ted)) / 10) * 10));
+}
+
+// kolo z tlačítka Učit (nové z nejslabšího domu a k tomu výběr ze 4 odkudkoli) nebo z jednoho domu
+function ucebniKolo(domy, stav, ted, dum, rnd = Math.random) {
+  if (dum) return vyber(dum.karty, stav, ted, 10, dum.karty, rnd);
+  const karty = domy.flatMap(d => d.karty), cil = dalsiDum(domy, stav), zCile = new Set(cil.karty);
+  return vyber(karty, stav, ted, 10, [...cil.karty, ...karty.filter(k => jeVyber(k) && !zCile.has(k))], rnd);
+}
+
+// zkouška nanečisto: fotografie losuje jedno téma jako u ústní, čeština dává 20 otázek s výběrem
+function losujZkousku(predmet, rnd = Math.random) {
+  if (predmet.id === 'fotografie') {
+    const d = predmet.domy[Math.floor(rnd() * predmet.domy.length)];
+    return { nazev: d.nazev, karty: michej(d.karty, rnd), vterin: d.karty.length * 30 };
+  }
+  const karty = michej(predmet.domy.flatMap(d => d.karty).filter(jeVyber), rnd).slice(0, 20);
+  return { nazev: 'Kartičkový test', karty, vterin: karty.length * 30 };
 }
 
 function uroven(xp) {
@@ -136,7 +188,7 @@ function uroven(xp) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    DEN, KLIC, novyStav, nacti, uloz, vyber, vyberNajezd, odpovez, vratit, moznosti,
-    prehledDomu, dalsiDum, spalit, opravit, jeVyber, odmena, uroven,
+    DEN, KLIC, NASTAVENI, ZKOUSKA, den, radaTed, dnesOdpovedi, dnuZe14, doZkousky, denniCil, ucebniKolo, losujZkousku, novyStav, nacti, uloz, vyber, vyberNajezd, odpovez, vratit, moznosti,
+    prehledDomu, dalsiDum, spalit, opravit, jeVyber, odmena, uroven, rozlozeni,
   };
 }

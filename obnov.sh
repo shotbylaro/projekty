@@ -6,4 +6,4 @@ cd "$(dirname "$0")" && mkdir -p vinted && cp ../vinted-checker/index.html ../vi
   && mkdir -p bowtie && cp ../kolem/index.html ../kolem/sw.js ../kolem/ikona*.png ../kolem/manifest.webmanifest ../kolem/LICENSE.md bowtie/ && cp -R ../kolem/invite bowtie/ \
   && mkdir -p rande && cp "../Kam na rande/index.html" "../Kam na rande/places.js" "../Kam na rande/trasy.js" "../Kam na rande/hodiny.js" rande/ \
   && mkdir -p mapa && cp ../mrd-mapa/web/index.html mapa/ \
-  && mkdir -p maturov && (cd ../../SKOLA/ucici-hra && cp index.html logika.js data.js sw.js manifest.webmanifest ikona.png ../../appky/projekty/maturov/)
+  && mkdir -p maturov && (cd ../../SKOLA/ucici-hra && cp index.html logika.js modely.js svet.js data.js sw.js manifest.webmanifest ikona.png ../../appky/projekty/maturov/)
