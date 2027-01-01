@@ -504,7 +504,8 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
   #plocha #souhrnHodnoceni p { font-size:14px; }
   .hvezdy { position:relative; display:inline-block; font-size:22px; letter-spacing:2px; white-space:nowrap; color:var(--ln); vertical-align:middle; }
   .hvezdy b { position:absolute; left:0; top:0; overflow:hidden; font-weight:400; color:var(--akcent); }
-  .hodnoceni { color:var(--akcent); font-weight:600; font-size:15px; padding:6px 10px; }
+  #plocha .hodnoceni { width:100%; max-width:420px; flex:none; min-height:56px; font-size:18px; }
+  @media (max-height:600px) { #plocha #navodObraz { display:none; } } /* na nízkém displeji by z animace byla jen tečka */
   .oAppce #ig { display:inline-grid; place-items:center; width:40px; height:40px; margin-top:8px; border-radius:50%; background:var(--jemna); color:var(--akcent); }
   /* Dnes nikdy neroluje: na nižším telefonu se postupně schová motto, dlaždice (ovulace přejde do karty) a nadpisy */
   /* první otevření: jen logo, jedna otázka a dvě tlačítka, uprostřed */
@@ -567,7 +568,7 @@ textarea.cas { width: 100%; box-sizing: border-box; resize: vertical; font: inhe
     <button type="button" class="btn" id="zalohaPlocha">Uložit zálohu</button>
   </div>
   <div id="souhrnHodnoceni" hidden><p><span class="hvezdy" aria-hidden="true">★★★★★<b>★★★★★</b></span> <strong></strong></p><p></p></div>
-  <a class="hodnoceni" href="https://forms.gle/E1JrgWQyYBzza6P97" target="_blank" rel="noopener noreferrer">Hodnocení a nápady</a>
+  <a class="btn hodnoceni" href="https://forms.gle/E1JrgWQyYBzza6P97" target="_blank" rel="noopener noreferrer">Hodnocení a nápady</a>
   <button type="button" class="btn tichy" id="bezPlochy" hidden><span data-navod="safari jiny novy android samsung vAppce">Pokračovat v prohlížeči</span><span data-navod="pc" hidden>Pokračovat na počítači</span></button>
 </section>
 <main>
